@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>組合スタッフの作品一覧</title>
+<style>
+:root{--green:#339933;--green-deep:#548135;--green-pale:#EAF5E4;--ink:#1f2a1f;--ink-2:#4e5a4e;--paper:#fff;--line:#d6e3d0}
+@media (prefers-color-scheme:dark){:root{--green:#6fbf6f;--green-deep:#A9D18E;--green-pale:#1e2a1e;--ink:#e8efe6;--ink-2:#b3c0b0;--paper:#141a14;--line:#33402f}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:"BIZ UDPGothic","Hiragino Sans","Yu Gothic UI",Meiryo,sans-serif;line-height:1.7}
+header{background:var(--green);color:#fff;padding:20px 16px}
+header h1{margin:0;font-size:1.4rem}
+header p{margin:4px 0 0;font-size:.9rem;opacity:.9}
+main{max-width:800px;margin:0 auto;padding:20px 16px 40px}
+.works{list-style:none;margin:0;padding:0}
+.works li{border:1px solid var(--line);border-left:6px solid var(--green);border-radius:8px;padding:12px 14px;margin:0 0 12px;background:var(--green-pale)}
+.works a{color:var(--green-deep);font-weight:bold;font-size:1.05rem;text-decoration:none}
+.works a:hover{text-decoration:underline}
+.by{display:block;color:var(--ink-2);font-size:.9rem}
+footer{color:var(--ink-2);font-size:.8rem;text-align:center;padding:16px}
+</style>
+</head>
+<body>
+<header>
+<h1>組合スタッフの作品一覧</h1>
+<p>月例会議でナビ太郎と作ったページです。</p>
+</header>
+<main>
+<!-- 作品は1作品1行。下の li を写して、作品名・作者の表示名・リンク先だけ書き換える -->
+<ul class="works">
+<li><a href="works/mihon_sample/">見本の作品</a><span class="by">作者：見本</span></li>
+</ul>
+</main>
+<footer>グローバルイノベーション事業協同組合</footer>
+</body>
+</html>
