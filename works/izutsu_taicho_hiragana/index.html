@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>からだの ぐあいを つたえる ページ</title>
+<style>
+:root{--green:#2e7d4f;--green-light:#e3f2e9;--red:#b71c1c;--red-light:#fdecea;--text:#222;--line:#c9d3cc;}
+*{box-sizing:border-box}
+body{margin:0;font-family:"Hiragino Kaku Gothic ProN","Noto Sans JP","Yu Gothic",sans-serif;color:var(--text);background:#f5f8f6;font-size:20px;line-height:1.7}
+header{background:var(--green);color:#fff;padding:12px 16px;text-align:center}
+header h1{font-size:20px;margin:0}
+main{max-width:560px;margin:0 auto;padding:14px}
+.step{display:none}
+.step.active{display:block}
+h2{font-size:23px;margin:6px 0 10px}
+h3{font-size:20px;margin:0 0 10px}
+.card{background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:14px}
+.alert{background:var(--red-light);border:2px solid var(--red);color:var(--red);border-radius:12px;padding:12px;margin-bottom:14px;font-weight:bold}
+.hint{font-size:18px;color:#555}
+button{font:inherit;cursor:pointer;min-height:56px;border-radius:10px;border:2px solid var(--green);background:#fff;color:var(--green);padding:10px 12px;touch-action:manipulation}
+button.primary{background:var(--green);color:#fff}
+button.wide{width:100%;font-size:22px;margin-top:8px}
+button.ghost{border-color:#888;color:#444}
+button[aria-pressed="true"]{background:var(--green-light);border-width:3px;font-weight:bold}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.figure-wrap{text-align:center}
+svg#body{width:100%;max-width:240px;height:auto}
+svg#body .part{fill:#dcebe2;stroke:var(--green);stroke-width:2;cursor:pointer}
+svg#body .part:hover{fill:#bcdcc8}
+svg#body .part.on{fill:#f4a261;stroke:#b5561a}
+svg#body text{font-size:13px;fill:#333;pointer-events:none;font-family:sans-serif}
+.radio{display:flex;align-items:center;gap:8px;min-height:48px;font-size:20px}
+input[type=number],input[type=text],textarea{width:100%;font:inherit;font-size:20px;padding:10px;border:2px solid #999;border-radius:10px;margin-top:4px}
+textarea{min-height:80px}
+.say{font-size:26px;font-weight:bold;color:var(--green);border-left:6px solid var(--green);padding:10px 12px;background:#fff;border-radius:8px;margin-bottom:14px}
+.row{display:grid;grid-template-columns:120px 1fr;gap:8px;padding:10px 0;border-bottom:1px solid #e3e8e5;font-size:20px}
+.row:last-child{border-bottom:none}
+.row .k{color:#555;font-weight:bold}
+.row .v{word-break:break-word}
+.note{font-size:16px;color:#555;margin-top:14px}
+</style>
+</head>
+<body>
+
+<header>
+  <h1>からだの ぐあいを つたえる ページ</h1>
+</header>
+
+<main>
+
+  <!-- ===== がめん1：どこが いたい？ ===== -->
+  <section class="step active" id="s1">
+    <h2>1. どこが いたいですか？</h2>
+    <p class="hint">えを おすか、ボタンを おして ください。もう一度 おすと きえます。（いくつ でも いいです）</p>
+
+    <div class="card figure-wrap">
+      <svg id="body" viewBox="0 0 200 300" role="group" aria-label="からだの えを おして ください">
+        <g class="part" data-part="head"><circle cx="100" cy="38" r="28"/></g>
+        <g class="part" data-part="throat"><rect x="90" y="66" width="20" height="14" rx="4"/></g>
+        <g class="part" data-part="chest"><rect x="66" y="82" width="68" height="62" rx="12"/></g>
+        <g class="part" data-part="belly"><rect x="72" y="148" width="56" height="50" rx="12"/></g>
+        <g class="part" data-part="arm"><rect x="34" y="84" width="26" height="112" rx="13"/></g>
+        <g class="part" data-part="arm"><rect x="140" y="84" width="26" height="112" rx="13"/></g>
+        <g class="part" data-part="leg"><rect x="70" y="202" width="26" height="92" rx="12"/></g>
+        <g class="part" data-part="leg"><rect x="104" y="202" width="26" height="92" rx="12"/></g>
+        <text x="100" y="42" text-anchor="middle">あたま</text>
+        <text x="100" y="118" text-anchor="middle">むね</text>
+        <text x="100" y="178" text-anchor="middle">おなか</text>
+        <text x="47" y="145" text-anchor="middle">うで</text>
+        <text x="153" y="145" text-anchor="middle">うで</text>
+        <text x="83" y="252" text-anchor="middle">あし</text>
+        <text x="117" y="252" text-anchor="middle">あし</text>
+      </svg>
+    </div>
+
+    <div class="grid">
+      <button class="choice" type="button" data-pick="head" aria-pressed="false">あたま・かお</button>
+      <button class="choice" type="button" data-pick="throat" aria-pressed="false">のど</button>
+      <button class="choice" type="button" data-pick="chest" aria-pressed="false">むね</button>
+      <button class="choice" type="button" data-pick="belly" aria-pressed="false">おなか</button>
+      <button class="choice" type="button" data-pick="arm" aria-pressed="false">うで・て</button>
+      <button class="choice" type="button" data-pick="leg" aria-pressed="false">あし</button>
+      <button class="choice" type="button" data-pick="body" aria-pressed="false">からだ ぜんたい</button>
+    </div>
+
+    <button class="primary wide" type="button" id="toStep2">つぎへ</button>
+  </section>
+
+  <!-- ===== がめん2：どんな ぐあい？ ===== -->
+  <section class="step" id="s2">
+    <h2>2. どんな ぐあいですか？</h2>
+    <p class="hint">あてはまる ものを おして ください。（いくつ でも いいです）</p>
+
+    <div id="symptomBox"></div>
+
+    <div class="card">
+      <h3>いつから？</h3>
+      <label class="radio"><input type="radio" name="when" value="きょうから"> きょうから</label>
+      <label class="radio"><input type="radio" name="when" value="きのうから"> きのうから</label>
+      <label class="radio"><input type="radio" name="when" value="2〜3にち まえから"> 2〜3にち まえから</label>
+      <label class="radio"><input type="radio" name="when" value="1しゅうかん いじょう まえから"> 1しゅうかん いじょう まえから</label>
+    </div>
+
+    <div class="card">
+      <h3>たいおん（はかった ときだけ）</h3>
+      <input type="number" id="temp" step="0.1" min="30" max="45" inputmode="decimal" placeholder="れい：37.5">
+      <p class="hint">たんい は ℃（ど）</p>
+    </div>
+
+    <div class="card">
+      <h3>アレルギー・のんでいる くすり（あれば）</h3>
+      <input type="text" id="allergy" placeholder="れい：くすりの なまえ、たべもの">
+    </div>
+
+    <div class="card">
+      <h3>そのほか（じゆうに かく）</h3>
+      <textarea id="other" placeholder="れい：いつもと ちがう かんじが する"></textarea>
+    </div>
+
+    <div class="grid">
+      <button class="ghost" type="button" id="backTo1">もどる</button>
+      <button class="primary" type="button" id="toStep3">うけつけで みせる</button>
+    </div>
+  </section>
+
+  <!-- ===== がめん3：うけつけで みせる がめん ===== -->
+  <section class="step" id="s3">
+    <div class="alert">この がめんを うけつけの ひとに みせて ください</div>
+
+    <div class="say" id="say"></div>
+
+    <div class="card" id="summary"></div>
+
+    <div class="grid">
+      <button class="ghost" type="button" id="backTo2">もどって なおす</button>
+      <button class="ghost" type="button" id="reset">さいしょから</button>
+    </div>
+
+    <p class="note">
+      ※この がめんは うけつけに つたえる ための メモです。おいしゃさんの しんだんの かわりでは ありません。<br>
+      ※いれた ないようは ほぞん も そうしん も されません。ページを とじると きえます。
+    </p>
+  </section>
+
+</main>
+
+<script>
+// ---------- からだの ぶぶんと しょうじょう（ここを かえると こうもく を ふやせます） ----------
+const PARTS = {
+  head:   { label: "あたま・かお", items: ["あたまが いたい", "めまいが する", "めが かすむ", "かおが はれている", "かおが かゆい"] },
+  throat: { label: "のど",         items: ["のどが いたい", "せきが でる", "はなみず・はなが つまる", "こえが でにくい"] },
+  chest:  { label: "むね",         items: ["いきが しにくい", "むねが いたい", "うごくと くるしい", "むねが かゆい"] },
+  belly:  { label: "おなか",       items: ["おなかが いたい", "はきけが する", "はいた", "げりを している", "おなかが かゆい"] },
+  arm:    { label: "うで・て",     items: ["いたい", "はれている", "しびれる", "うごかしにくい", "かゆい"] },
+  leg:    { label: "あし",         items: ["いたい", "はれている", "しびれる", "あるきにくい", "かゆい"] },
+  body:   { label: "からだ ぜんたい", items: ["ねつが ある", "さむけが する", "だるい", "ごはんが たべられない", "ねむれない", "からだが かゆい"] }
+};
+
+const selected = new Set();  // えらんだ ぶぶん
+const checked  = new Set();  // えらんだ しょうじょう "ぶぶん|しょうじょう"
+
+// ---------- べんりな かんすう ----------
+function el(tag, attrs = {}, text) {
+  const e = document.createElement(tag);
+  for (const k in attrs) e.setAttribute(k, attrs[k]);
+  if (text !== undefined) e.textContent = text;
+  return e;
+}
+
+function show(n) {
+  ["s1", "s2", "s3"].forEach((id, i) =>
+    document.getElementById(id).classList.toggle("active", i === n - 1));
+  if (n === 2) renderSymptoms();
+  if (n === 3) renderResult();
+  window.scrollTo(0, 0);
+}
+
+// ---------- がめん1：ぶぶん ----------
+function togglePart(key) {
+  if (selected.has(key)) {
+    selected.delete(key);
+    for (const c of [...checked]) if (c.startsWith(key + "|")) checked.delete(c);
+  } else {
+    selected.add(key);
+  }
+  updateFigure();
+}
+
+function updateFigure() {
+  const whole = selected.has("body");  // からだ ぜんたい を えらんだら、えの ぜんぶ を ぬる
+  document.querySelectorAll("svg#body .part").forEach(g =>
+    g.classList.toggle("on", whole || selected.has(g.dataset.part)));
+  document.querySelectorAll("button[data-pick]").forEach(b =>
+    b.setAttribute("aria-pressed", selected.has(b.dataset.pick) ? "true" : "false"));
+}
+
+document.getElementById("body").addEventListener("click", e => {
+  const g = e.target.closest(".part");
+  if (g) togglePart(g.dataset.part);
+});
+document.querySelectorAll("button[data-pick]").forEach(b =>
+  b.addEventListener("click", () => togglePart(b.dataset.pick)));
+
+// ---------- がめん2：しょうじょう ----------
+function renderSymptoms() {
+  const box = document.getElementById("symptomBox");
+  box.textContent = "";
+  if (selected.size === 0) {
+    box.appendChild(el("div", { class: "card" }, "まず 1の がめんで、からだの ばしょを えらんで ください。"));
+    return;
+  }
+  for (const key of selected) {
+    const p = PARTS[key];
+    const card = el("div", { class: "card" });
+    card.appendChild(el("h3", {}, p.label + "の ぐあい"));
+    const grid = el("div", { class: "grid" });
+    p.items.forEach(text => {
+      const id = key + "|" + text;
+      const b = el("button", {
+        type: "button",
+        class: "choice",
+        "aria-pressed": checked.has(id) ? "true" : "false"
+      }, text);
+      b.addEventListener("click", () => {
+        if (checked.has(id)) checked.delete(id); else checked.add(id);
+        b.setAttribute("aria-pressed", checked.has(id) ? "true" : "false");
+      });
+      grid.appendChild(b);
+    });
+    card.appendChild(grid);
+    box.appendChild(card);
+  }
+}
+
+// ---------- がめん3：みせる がめん ----------
+function renderResult() {
+  document.getElementById("say").textContent = "からだの ぐあいが わるいです。おいしゃさんに みてもらいたいです。";
+
+  const partNames = [...selected].map(k => PARTS[k].label);
+  const symptomTexts = [...checked].map(id => id.split("|")[1]);
+  const other = document.getElementById("other").value.trim();
+  const when = document.querySelector('input[name="when"]:checked');
+  const temp = document.getElementById("temp").value.trim();
+  const allergy = document.getElementById("allergy").value.trim();
+
+  const rows = [
+    ["ばしょ", partNames.length ? partNames.join("、") : "えらんで いない"],
+    ["ぐあい", symptomTexts.length ? symptomTexts.join("、") : "えらんで いない"],
+    ["いつから", when ? when.value : "まだ かいて いない"],
+    ["たいおん", temp ? temp + " ℃" : "はかって いない"],
+    ["アレルギー・くすり", allergy || "まだ かいて いない"],
+    ["そのほか", other || "なし"]
+  ];
+
+  const sum = document.getElementById("summary");
+  sum.textContent = "";
+  rows.forEach(([k, v]) => {
+    const row = el("div", { class: "row" });
+    row.appendChild(el("div", { class: "k" }, k));
+    row.appendChild(el("div", { class: "v" }, v));
+    sum.appendChild(row);
+  });
+}
+
+// ---------- ボタン ----------
+document.getElementById("toStep2").addEventListener("click", () => show(2));
+document.getElementById("backTo1").addEventListener("click", () => show(1));
+document.getElementById("toStep3").addEventListener("click", () => show(3));
+document.getElementById("backTo2").addEventListener("click", () => show(2));
+document.getElementById("reset").addEventListener("click", () => {
+  selected.clear();
+  checked.clear();
+  document.querySelectorAll('input[name="when"]').forEach(r => r.checked = false);
+  document.getElementById("temp").value = "";
+  document.getElementById("allergy").value = "";
+  document.getElementById("other").value = "";
+  updateFigure();
+  show(1);
+});
+</script>
+</body>
+</html>

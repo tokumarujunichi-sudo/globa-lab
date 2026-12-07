@@ -1,0 +1,574 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>からだの ぐあいを つたえる ページ</title>
+<style>
+:root{--green:#2e7d4f;--green-light:#e3f2e9;--red:#b71c1c;--red-light:#fdecea;--text:#222;--line:#c9d3cc;}
+*{box-sizing:border-box}
+body{margin:0;font-family:"Hiragino Kaku Gothic ProN","Noto Sans JP","Noto Sans","Noto Sans Myanmar","Noto Sans Sinhala","Yu Gothic",sans-serif;color:var(--text);background:#f5f8f6;font-size:20px;line-height:1.7}
+header{background:var(--green);color:#fff;padding:12px 16px;text-align:center}
+header h1{font-size:20px;margin:0 0 8px}
+.langbar{display:flex;align-items:center;justify-content:center;gap:8px;font-size:16px}
+.langbar select{font:inherit;font-size:18px;min-height:44px;border-radius:8px;padding:4px 8px;max-width:100%}
+main{max-width:560px;margin:0 auto;padding:14px}
+.step{display:none}
+.step.active{display:block}
+h2{font-size:23px;margin:6px 0 10px}
+h3{font-size:20px;margin:0 0 10px}
+.card{background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:14px}
+.alert{background:var(--red-light);border:2px solid var(--red);color:var(--red);border-radius:12px;padding:12px;margin-bottom:14px;font-weight:bold}
+.hint{font-size:18px;color:#555}
+.lbl{font-size:15px;color:#555;margin-bottom:4px}
+button{font:inherit;cursor:pointer;min-height:56px;border-radius:10px;border:2px solid var(--green);background:#fff;color:var(--green);padding:10px 12px;touch-action:manipulation}
+button.primary{background:var(--green);color:#fff}
+button.wide{width:100%;font-size:22px;margin-top:8px}
+button.ghost{border-color:#888;color:#444}
+button[aria-pressed="true"]{background:var(--green-light);border-width:3px;font-weight:bold}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.figure-wrap{text-align:center}
+svg#body{width:100%;max-width:240px;height:auto}
+svg#body .part{fill:#dcebe2;stroke:var(--green);stroke-width:2;cursor:pointer}
+svg#body .part:hover{fill:#bcdcc8}
+svg#body .part.on{fill:#f4a261;stroke:#b5561a}
+svg#body text{font-size:13px;fill:#333;pointer-events:none;font-family:sans-serif}
+.radio{display:flex;align-items:center;gap:8px;min-height:48px;font-size:20px}
+input[type=number],input[type=text],textarea{width:100%;font:inherit;font-size:20px;padding:10px;border:2px solid #999;border-radius:10px;margin-top:4px}
+textarea{min-height:80px}
+.say{font-size:26px;font-weight:bold;color:var(--green);border-left:6px solid var(--green);padding:10px 12px;background:#fff;border-radius:8px;margin-bottom:10px}
+.say2{font-size:22px;font-weight:bold;color:#333;border-left:6px solid #888;padding:8px 12px;background:#fff;border-radius:8px}
+.row{display:grid;grid-template-columns:120px 1fr;gap:8px;padding:10px 0;border-bottom:1px solid #e3e8e5;font-size:20px}
+.row:last-child{border-bottom:none}
+.row .k{color:#555;font-weight:bold}
+.row .v{word-break:break-word}
+.row .sub{color:#666;font-size:17px}
+.note{font-size:16px;color:#555;margin-top:14px}
+</style>
+</head>
+<body>
+
+<header>
+  <h1 data-k="title"></h1>
+  <div class="langbar">
+    <span>Language / 言語</span>
+    <select id="lang" aria-label="Language">
+      <option value="ja">日本語</option>
+      <option value="vi">Tiếng Việt</option>
+      <option value="fil">Filipino</option>
+      <option value="id">Bahasa Indonesia</option>
+      <option value="my">မြန်မာဘာသာ</option>
+      <option value="si">සිංහල</option>
+    </select>
+  </div>
+</header>
+
+<main>
+
+  <!-- ===== がめん1：どこが いたい？ ===== -->
+  <section class="step active" id="s1">
+    <h2 data-k="q1"></h2>
+    <p class="hint" data-k="hint1"></p>
+
+    <div class="card figure-wrap">
+      <svg id="body" viewBox="0 0 200 300" role="group" aria-label="body">
+        <g class="part" data-part="head"><circle cx="100" cy="38" r="28"/></g>
+        <g class="part" data-part="throat"><rect x="90" y="66" width="20" height="14" rx="4"/></g>
+        <g class="part" data-part="chest"><rect x="66" y="82" width="68" height="62" rx="12"/></g>
+        <g class="part" data-part="belly"><rect x="72" y="148" width="56" height="50" rx="12"/></g>
+        <g class="part" data-part="arm"><rect x="34" y="84" width="26" height="112" rx="13"/></g>
+        <g class="part" data-part="arm"><rect x="140" y="84" width="26" height="112" rx="13"/></g>
+        <g class="part" data-part="leg"><rect x="70" y="202" width="26" height="92" rx="12"/></g>
+        <g class="part" data-part="leg"><rect x="104" y="202" width="26" height="92" rx="12"/></g>
+        <text x="100" y="42" text-anchor="middle" data-k="f_head"></text>
+        <text x="100" y="118" text-anchor="middle" data-k="f_chest"></text>
+        <text x="100" y="178" text-anchor="middle" data-k="f_belly"></text>
+        <text x="47" y="145" text-anchor="middle" data-k="f_arm"></text>
+        <text x="153" y="145" text-anchor="middle" data-k="f_arm"></text>
+        <text x="83" y="252" text-anchor="middle" data-k="f_leg"></text>
+        <text x="117" y="252" text-anchor="middle" data-k="f_leg"></text>
+      </svg>
+    </div>
+
+    <div class="grid">
+      <button class="choice" type="button" data-pick="head" aria-pressed="false" data-k="p_head"></button>
+      <button class="choice" type="button" data-pick="throat" aria-pressed="false" data-k="p_throat"></button>
+      <button class="choice" type="button" data-pick="chest" aria-pressed="false" data-k="p_chest"></button>
+      <button class="choice" type="button" data-pick="belly" aria-pressed="false" data-k="p_belly"></button>
+      <button class="choice" type="button" data-pick="arm" aria-pressed="false" data-k="p_arm"></button>
+      <button class="choice" type="button" data-pick="leg" aria-pressed="false" data-k="p_leg"></button>
+      <button class="choice" type="button" data-pick="body" aria-pressed="false" data-k="p_body"></button>
+    </div>
+
+    <button class="primary wide" type="button" id="toStep2" data-k="next"></button>
+  </section>
+
+  <!-- ===== がめん2：どんな ぐあい？ ===== -->
+  <section class="step" id="s2">
+    <h2 data-k="q2"></h2>
+    <p class="hint" data-k="hint2"></p>
+
+    <div id="symptomBox"></div>
+
+    <div class="card">
+      <h3 data-k="whenT"></h3>
+      <label class="radio"><input type="radio" name="when" value="0"> <span data-k="w1"></span></label>
+      <label class="radio"><input type="radio" name="when" value="1"> <span data-k="w2"></span></label>
+      <label class="radio"><input type="radio" name="when" value="2"> <span data-k="w3"></span></label>
+      <label class="radio"><input type="radio" name="when" value="3"> <span data-k="w4"></span></label>
+    </div>
+
+    <div class="card">
+      <h3 data-k="tempT"></h3>
+      <input type="number" id="temp" step="0.1" min="30" max="45" inputmode="decimal" data-ph="tempPh">
+      <p class="hint" data-k="tempH"></p>
+    </div>
+
+    <div class="card">
+      <h3 data-k="allergyT"></h3>
+      <input type="text" id="allergy" data-ph="allergyPh">
+    </div>
+
+    <div class="card">
+      <h3 data-k="otherT"></h3>
+      <textarea id="other" data-ph="otherPh"></textarea>
+    </div>
+
+    <div class="grid">
+      <button class="ghost" type="button" id="backTo1" data-k="back"></button>
+      <button class="primary" type="button" id="toStep3" data-k="toRec"></button>
+    </div>
+  </section>
+
+  <!-- ===== がめん3：うけつけで みせる がめん ===== -->
+  <section class="step" id="s3">
+    <div class="alert" data-k="alertShow"></div>
+
+    <div class="card">
+      <div class="lbl" data-k="recLabel"></div>
+      <div class="say" id="sayJa"></div>
+      <div class="say2" id="sayL"></div>
+    </div>
+
+    <div class="card" id="summary"></div>
+
+    <div class="grid">
+      <button class="ghost" type="button" id="backTo2" data-k="fix"></button>
+      <button class="ghost" type="button" id="reset" data-k="reset"></button>
+    </div>
+
+    <p class="note">
+      <span data-k="note1"></span><br>
+      <span data-k="note2"></span>
+    </p>
+  </section>
+
+</main>
+
+<script>
+// ---------- ことば（画面の文字） ----------
+const LANG_CODES = ["ja", "vi", "fil", "id", "my", "si"];
+
+const T = {
+  ja: {
+    title: "からだの ぐあいを つたえる ページ",
+    q1: "1. どこが いたいですか？",
+    hint1: "えを おすか、ボタンを おして ください。もう一度 おすと きえます。（いくつ でも いいです）",
+    next: "つぎへ",
+    q2: "2. どんな ぐあいですか？",
+    hint2: "あてはまる ものを おして ください。（いくつ でも いいです）",
+    pickFirst: "まず 1の がめんで、からだの ばしょを えらんで ください。",
+    sufSym: "の ぐあい",
+    whenT: "いつから？",
+    w1: "きょうから", w2: "きのうから", w3: "2〜3にち まえから", w4: "1しゅうかん いじょう まえから",
+    tempT: "たいおん（はかった ときだけ）",
+    tempH: "たんい は ℃（ど）",
+    tempPh: "れい：37.5",
+    allergyT: "アレルギー・のんでいる くすり（あれば）",
+    allergyPh: "れい：くすりの なまえ、たべもの",
+    otherT: "そのほか（じゆうに かく）",
+    otherPh: "れい：いつもと ちがう かんじが する",
+    back: "もどる",
+    toRec: "うけつけで みせる",
+    alertShow: "この がめんを うけつけの ひとに みせて ください",
+    recLabel: "うけつけの ひとへ（にほんご）",
+    say: "からだの ぐあいが わるいです。おいしゃさんに みてもらいたいです。",
+    rPlace: "ばしょ", rSym: "ぐあい", rWhen: "いつから", rTemp: "たいおん", rAllergy: "アレルギー・くすり", rOther: "そのほか",
+    none: "なし", notSel: "えらんで いない", notWr: "まだ かいて いない", notMeas: "はかって いない",
+    fix: "もどって なおす", reset: "さいしょから",
+    note1: "※この がめんは うけつけに つたえる ための メモです。おいしゃさんの しんだんの かわりでは ありません。",
+    note2: "※いれた ないようは ほぞん も そうしん も されません。ページを とじると きえます。",
+    p_head: "あたま・かお", p_throat: "のど", p_chest: "むね", p_belly: "おなか", p_arm: "うで・て", p_leg: "あし", p_body: "からだ ぜんたい",
+    f_head: "あたま", f_chest: "むね", f_belly: "おなか", f_arm: "うで", f_leg: "あし"
+  },
+  vi: {
+    title: "Trang thông báo tình trạng cơ thể",
+    q1: "1. Bạn đau ở đâu?",
+    hint1: "Chạm vào hình hoặc nút. Chạm lại để bỏ chọn. (Có thể chọn nhiều)",
+    next: "Tiếp theo",
+    q2: "2. Bạn đang bị thế nào?",
+    hint2: "Chạm vào những triệu chứng đúng với bạn. (Có thể chọn nhiều)",
+    pickFirst: "Trước tiên, hãy chọn vị trí cơ thể ở màn hình 1.",
+    sufSym: " - triệu chứng",
+    whenT: "Từ khi nào?",
+    w1: "Từ hôm nay", w2: "Từ hôm qua", w3: "Từ 2–3 ngày trước", w4: "Từ hơn 1 tuần trước",
+    tempT: "Nhiệt độ (chỉ khi đã đo)",
+    tempH: "Đơn vị: ℃",
+    tempPh: "ví dụ: 37.5",
+    allergyT: "Dị ứng / thuốc đang uống (nếu có)",
+    allergyPh: "ví dụ: tên thuốc, thức ăn",
+    otherT: "Khác (tự viết)",
+    otherPh: "ví dụ: cảm giác khác với mọi khi",
+    back: "Quay lại",
+    toRec: "Đưa cho lễ tân xem",
+    alertShow: "Hãy đưa màn hình này cho nhân viên lễ tân xem",
+    recLabel: "Dành cho lễ tân (tiếng Nhật)",
+    say: "Tôi không khỏe. Tôi muốn được bác sĩ khám.",
+    rPlace: "Vị trí", rSym: "Triệu chứng", rWhen: "Từ khi nào", rTemp: "Nhiệt độ", rAllergy: "Dị ứng / thuốc", rOther: "Khác",
+    none: "Không có", notSel: "Chưa chọn", notWr: "Chưa nhập", notMeas: "Chưa đo",
+    fix: "Quay lại sửa", reset: "Làm lại từ đầu",
+    note1: "※ Màn hình này chỉ là ghi chú để báo cho lễ tân. Không thay thế chẩn đoán của bác sĩ.",
+    note2: "※ Nội dung nhập không được lưu hay gửi đi. Khi đóng trang, nội dung sẽ mất.",
+    p_head: "Đầu / mặt", p_throat: "Họng", p_chest: "Ngực", p_belly: "Bụng", p_arm: "Tay", p_leg: "Chân", p_body: "Toàn thân",
+    f_head: "Đầu", f_chest: "Ngực", f_belly: "Bụng", f_arm: "Tay", f_leg: "Chân"
+  },
+  fil: {
+    title: "Pahina para sabihin ang kondisyon ng katawan",
+    q1: "1. Saan ka masakit?",
+    hint1: "Pindutin ang larawan o button. Pindutin ulit para alisin. (Puwedeng marami)",
+    next: "Susunod",
+    q2: "2. Ano ang nararamdaman mo?",
+    hint2: "Pindutin ang mga sintomas na tugma sa iyo. (Puwedeng marami)",
+    pickFirst: "Pumili muna ng bahagi ng katawan sa unang pahina.",
+    sufSym: " - sintomas",
+    whenT: "Kailan nagsimula?",
+    w1: "Ngayong araw", w2: "Kahapon", w3: "2–3 araw na ang nakalipas", w4: "Mahigit 1 linggo na ang nakalipas",
+    tempT: "Temperatura (kung nasukat)",
+    tempH: "Yunit: ℃",
+    tempPh: "halimbawa: 37.5",
+    allergyT: "Allergy / gamot na iniinom (kung meron)",
+    allergyPh: "halimbawa: pangalan ng gamot, pagkain",
+    otherT: "Iba pa (isulat)",
+    otherPh: "halimbawa: iba ang pakiramdam ko kaysa dati",
+    back: "Bumalik",
+    toRec: "Ipakita sa receptionist",
+    alertShow: "Ipakita ang pahinang ito sa receptionist",
+    recLabel: "Para sa receptionist (Japanese)",
+    say: "Masama ang pakiramdam ko. Gusto ko pong magpatingin sa doktor.",
+    rPlace: "Bahagi", rSym: "Sintomas", rWhen: "Kailan", rTemp: "Temperatura", rAllergy: "Allergy / gamot", rOther: "Iba pa",
+    none: "Wala", notSel: "Hindi pa napipili", notWr: "Hindi pa nasusulat", notMeas: "Hindi pa nasusukat",
+    fix: "Bumalik at ayusin", reset: "Simulan ulit",
+    note1: "※ Ang pahinang ito ay tala lamang para sa receptionist. Hindi ito kapalit ng diagnosis ng doktor.",
+    note2: "※ Hindi sine-save o ipinapadala ang mga nilagay na impormasyon. Mawawala ito kapag isinara ang pahina.",
+    p_head: "Ulo / mukha", p_throat: "Lalamunan", p_chest: "Dibdib", p_belly: "Tiyan", p_arm: "Braso / kamay", p_leg: "Binti / paa", p_body: "Buong katawan",
+    f_head: "Ulo", f_chest: "Dibdib", f_belly: "Tiyan", f_arm: "Braso", f_leg: "Binti"
+  },
+  id: {
+    title: "Halaman untuk memberi tahu kondisi tubuh",
+    q1: "1. Bagian mana yang sakit?",
+    hint1: "Tekan gambar atau tombol. Tekan lagi untuk membatalkan. (Boleh lebih dari satu)",
+    next: "Lanjut",
+    q2: "2. Apa gejalanya?",
+    hint2: "Tekan gejala yang sesuai. (Boleh lebih dari satu)",
+    pickFirst: "Pilih bagian tubuh dulu di layar 1.",
+    sufSym: " - gejala",
+    whenT: "Sejak kapan?",
+    w1: "Sejak hari ini", w2: "Sejak kemarin", w3: "Sejak 2–3 hari lalu", w4: "Sejak lebih dari 1 minggu lalu",
+    tempT: "Suhu badan (jika sudah diukur)",
+    tempH: "Satuan: ℃",
+    tempPh: "contoh: 37.5",
+    allergyT: "Alergi / obat yang diminum (jika ada)",
+    allergyPh: "contoh: nama obat, makanan",
+    otherT: "Lainnya (tulis bebas)",
+    otherPh: "contoh: terasa berbeda dari biasanya",
+    back: "Kembali",
+    toRec: "Tunjukkan ke resepsionis",
+    alertShow: "Tunjukkan layar ini kepada resepsionis",
+    recLabel: "Untuk resepsionis (bahasa Jepang)",
+    say: "Badan saya tidak enak. Saya ingin diperiksa dokter.",
+    rPlace: "Bagian", rSym: "Gejala", rWhen: "Sejak kapan", rTemp: "Suhu", rAllergy: "Alergi / obat", rOther: "Lainnya",
+    none: "Tidak ada", notSel: "Belum dipilih", notWr: "Belum diisi", notMeas: "Belum diukur",
+    fix: "Kembali untuk memperbaiki", reset: "Mulai dari awal",
+    note1: "※ Layar ini hanya catatan untuk resepsionis. Bukan pengganti diagnosis dokter.",
+    note2: "※ Isian tidak disimpan atau dikirim. Isian akan hilang jika halaman ditutup.",
+    p_head: "Kepala / wajah", p_throat: "Tenggorokan", p_chest: "Dada", p_belly: "Perut", p_arm: "Lengan / tangan", p_leg: "Kaki", p_body: "Seluruh tubuh",
+    f_head: "Kepala", f_chest: "Dada", f_belly: "Perut", f_arm: "Lengan", f_leg: "Kaki"
+  },
+  my: {
+    title: "ကျန်းမာရေးအခြေအနေ ပြောပြရန် စာမျက်နှာ",
+    q1: "၁။ ဘယ်နေရာ နာပါသလဲ။",
+    hint1: "ပုံ သို့မဟုတ် ခလုတ်ကို နှိပ်ပါ။ ပြန်နှိပ်ရင် ဖျက်ပါမည်။ (တစ်ခုထက်ပိုရွေးလို့ရပါသည်)",
+    next: "ရှေ့သို့",
+    q2: "၂။ ဘယ်လို ဖြစ်နေပါသလဲ။",
+    hint2: "သင့်နှင့်ကိုက်ညီသော လက္ခဏာကို နှိပ်ပါ။ (တစ်ခုထက်ပိုရွေးလို့ရပါသည်)",
+    pickFirst: "ပထမစာမျက်နှာတွင် ကိုယ်ခန္ဓာနေရာကို အရင်ရွေးပါ။",
+    sufSym: " - လက္ခဏာ",
+    whenT: "ဘယ်အချိန်ကစပါသလဲ။",
+    w1: "ဒီနေ့ကစ", w2: "မနေ့ကစ", w3: "ရက် ၂ - ၃ ရက်ကစ", w4: "ရက် ၇ ရက်ထက် ကြာပြီ",
+    tempT: "အပူချိန် (တိုင်းပြီးမှသာ)",
+    tempH: "ယူနစ် - ℃",
+    tempPh: "ဥပမာ - 37.5",
+    allergyT: "ဓာတ်မတည့်မှု / သောက်နေသောဆေး (ရှိလျှင်)",
+    allergyPh: "ဥပမာ - ဆေးအမည်၊ အစားအစာ",
+    otherT: "အခြား (ကိုယ်တိုင်ရေးပါ)",
+    otherPh: "ဥပမာ - ပုံမှန်နှင့် ကွာခြားသော ခံစားချက်",
+    back: "နောက်သို့",
+    toRec: "လက်ခံရေးဌာနသို့ ပြပါ",
+    alertShow: "ဤစာမျက်နှာကို လက်ခံရေးဝန်ထမ်းအား ပြပါ",
+    recLabel: "လက်ခံရေးဝန်ထမ်းအတွက် (ဂျပန်စာ)",
+    say: "ကျွန်ုပ် ကျန်းမာရေး မကောင်းပါ။ ဆရာဝန်ကို ပြချင်ပါသည်။",
+    rPlace: "နေရာ", rSym: "လက္ခဏာ", rWhen: "ဘယ်အချိန်က", rTemp: "အပူချိန်", rAllergy: "ဓာတ်မတည့်/ဆေး", rOther: "အခြား",
+    none: "မရှိ", notSel: "မရွေးရသေး", notWr: "မရေးရသေး", notMeas: "မတိုင်းရသေး",
+    fix: "ပြန်ပြင်ရန်", reset: "အစကနေ ပြန်စ",
+    note1: "※ ဤစာမျက်နှာသည် လက်ခံရေးဝန်ထမ်းအတွက် မှတ်စုသာ ဖြစ်ပါသည်။ ဆရာဝန်၏ ဆေးစစ်ချက်အစား မဟုတ်ပါ။",
+    note2: "※ ရေးသွင်းထားသော အချက်အလက်များကို သိမ်းခြင်း သို့မဟုတ် ပို့ခြင်း မရှိပါ။ စာမျက်နှာပိတ်လျှင် ပျောက်ပါမည်။",
+    p_head: "ခေါင်း / မျက်နှာ", p_throat: "လည်ချောင်း", p_chest: "ရင်ဘတ်", p_belly: "ဗိုက်", p_arm: "လက်", p_leg: "ခြေ", p_body: "ကိုယ်တစ်ခုလုံး",
+    f_head: "ခေါင်း", f_chest: "ရင်ဘတ်", f_belly: "ဗိုက်", f_arm: "လက်", f_leg: "ခြေ"
+  },
+  si: {
+    title: "ශාරීරික තත්ත්වය දන්වන පිටුව",
+    q1: "1. කොහේ වේදනාවක්ද?",
+    hint1: "රූපය හෝ බොත්තම ඔබන්න. නැවත ඔබා ඉවත් කළ හැක. (එකකට වඩා තේරිය හැක)",
+    next: "ඊළඟ",
+    q2: "2. කුමක් දැනෙනවාද?",
+    hint2: "ඔබට ගැලපෙන රෝග ලක්ෂණ ඔබන්න. (එකකට වඩා තේරිය හැක)",
+    pickFirst: "පළමු පිටුවේ ශරීර කොටස ප්‍රථමයෙන් තෝරන්න.",
+    sufSym: " - රෝග ලක්ෂණ",
+    whenT: "කවදා සිට ද?",
+    w1: "අද සිට", w2: "ඊයේ සිට", w3: "දින 2-3කට පෙර සිට", w4: "සති 1කට වඩා පෙර සිට",
+    tempT: "උෂ්ණත්වය (මැන ඇත්නම් පමණි)",
+    tempH: "ඒකකය: ℃",
+    tempPh: "උදාහරණ: 37.5",
+    allergyT: "අසාත්මිකතා / ගන්නා බෙහෙත් (ඇත්නම්)",
+    allergyPh: "උදාහරණ: බෙහෙතේ නම, ආහාර",
+    otherT: "වෙනත් (නිදහසේ ලියන්න)",
+    otherPh: "උදාහරණ: සාමාන්‍යයට වඩා වෙනස් හැඟීමක්",
+    back: "ආපසු",
+    toRec: "පිළිගැනීමේ කෞන්තරයට පෙන්වන්න",
+    alertShow: "මෙම තිරය පිළිගැනීමේ කාර්ය මණ්ඩලයට පෙන්වන්න",
+    recLabel: "පිළිගැනීමේ කාර්ය මණ්ඩලයට (ජපන් භාෂාව)",
+    say: "මට සනීප නැත. වෛද්‍යවරයෙකුට පෙන්වා ගැනීමට කැමැත්තෙමි.",
+    rPlace: "කොටස", rSym: "රෝග ලක්ෂණ", rWhen: "කවදා සිට", rTemp: "උෂ්ණත්වය", rAllergy: "අසාත්මිකතා/බෙහෙත්", rOther: "වෙනත්",
+    none: "නැත", notSel: "තෝරා නැත", notWr: "ලියා නැත", notMeas: "මැන නැත",
+    fix: "ආපසු ගොස් සංස්කරණය", reset: "මුලසිට නැවත",
+    note1: "※ මෙම තිරය පිළිගැනීමේ කාර්ය මණ්ඩලයට සටහනකි. වෛද්‍ය රෝග විනිශ්චයට ආදේශකයක් නොවේ.",
+    note2: "※ ඇතුළත් කළ දත්ත සුරකින්නේ හෝ යවන්නේ නැත. පිටුව වසා දැමූ විට ඒවා අතුරුදහන් වේ.",
+    p_head: "හිස / මුහුණ", p_throat: "උගුර", p_chest: "පපුව", p_belly: "බඩ", p_arm: "අත", p_leg: "කකුල", p_body: "සම්පූර්ණ ශරීරය",
+    f_head: "හිස", f_chest: "පපුව", f_belly: "බඩ", f_arm: "අත", f_leg: "කකුල"
+  }
+};
+
+// ---------- からだの ぶぶんと しょうじょう（日本語が もとの ことば） ----------
+const PARTS = {
+  head:   { k: "p_head",   items: ["あたまが いたい", "めまいが する", "めが かすむ", "かおが はれている", "かおが かゆい"] },
+  throat: { k: "p_throat", items: ["のどが いたい", "せきが でる", "はなみず・はなが つまる", "こえが でにくい"] },
+  chest:  { k: "p_chest",  items: ["いきが しにくい", "むねが いたい", "うごくと くるしい", "むねが かゆい"] },
+  belly:  { k: "p_belly",  items: ["おなかが いたい", "はきけが する", "はいた", "げりを している", "おなかが かゆい"] },
+  arm:    { k: "p_arm",    items: ["いたい", "はれている", "しびれる", "うごかしにくい", "かゆい"] },
+  leg:    { k: "p_leg",    items: ["いたい", "はれている", "しびれる", "あるきにくい", "かゆい"] },
+  body:   { k: "p_body",   items: ["ねつが ある", "さむけが する", "だるい", "ごはんが たべられない", "ねむれない", "からだが かゆい"] }
+};
+
+// ---------- しょうじょうの やくご（日本語 → 各国語） ----------
+const SYM = {
+  vi: {
+    "あたまが いたい": "Đau đầu", "めまいが する": "Chóng mặt", "めが かすむ": "Mờ mắt", "かおが はれている": "Mặt bị sưng", "かおが かゆい": "Mặt bị ngứa",
+    "のどが いたい": "Đau họng", "せきが でる": "Ho", "はなみず・はなが つまる": "Chảy nước mũi / nghẹt mũi", "こえが でにくい": "Khó nói thành tiếng",
+    "いきが しにくい": "Khó thở", "むねが いたい": "Đau ngực", "うごくと くるしい": "Khó chịu khi cử động", "むねが かゆい": "Ngực bị ngứa",
+    "おなかが いたい": "Đau bụng", "はきけが する": "Buồn nôn", "はいた": "Đã nôn", "げりを している": "Bị tiêu chảy", "おなかが かゆい": "Bụng bị ngứa",
+    "いたい": "Đau", "はれている": "Bị sưng", "しびれる": "Tê", "うごかしにくい": "Khó cử động", "かゆい": "Ngứa", "あるきにくい": "Khó đi lại",
+    "ねつが ある": "Có sốt", "さむけが する": "Ớn lạnh", "だるい": "Mệt người", "ごはんが たべられない": "Không ăn được cơm", "ねむれない": "Không ngủ được", "からだが かゆい": "Cơ thể bị ngứa"
+  },
+  fil: {
+    "あたまが いたい": "Masakit ang ulo", "めまいが する": "Nahihilo", "めが かすむ": "Malabo ang paningin", "かおが はれている": "Namamaga ang mukha", "かおが かゆい": "Makati ang mukha",
+    "のどが いたい": "Masakit ang lalamunan", "せきが でる": "May ubo", "はなみず・はなが つまる": "Sipon / barado ang ilong", "こえが でにくい": "Mahirap magsalita",
+    "いきが しにくい": "Hirap huminga", "むねが いたい": "Masakit ang dibdib", "うごくと くるしい": "Nahihirapan kapag gumagalaw", "むねが かゆい": "Makati ang dibdib",
+    "おなかが いたい": "Masakit ang tiyan", "はきけが する": "Nasusuka", "はいた": "Nagsuka", "げりを している": "Nagtatae", "おなかが かゆい": "Makati ang tiyan",
+    "いたい": "Masakit", "はれている": "Namamaga", "しびれる": "Namamanhid", "うごかしにくい": "Hirap igalaw", "かゆい": "Makati", "あるきにくい": "Hirap maglakad",
+    "ねつが ある": "May lagnat", "さむけが する": "Nanginginig / nilalamig", "だるい": "Nanghihina", "ごはんが たべられない": "Hindi makakain", "ねむれない": "Hindi makatulog", "からだが かゆい": "Makati ang katawan"
+  },
+  id: {
+    "あたまが いたい": "Sakit kepala", "めまいが する": "Pusing", "めが かすむ": "Pandangan kabur", "かおが はれている": "Wajah bengkak", "かおが かゆい": "Wajah gatal",
+    "のどが いたい": "Sakit tenggorokan", "せきが でる": "Batuk", "はなみず・はなが つまる": "Pilek / hidung tersumbat", "こえが でにくい": "Sulit bersuara",
+    "いきが しにくい": "Sulit bernapas", "むねが いたい": "Nyeri dada", "うごくと くるしい": "Sesak saat bergerak", "むねが かゆい": "Dada gatal",
+    "おなかが いたい": "Sakit perut", "はきけが する": "Mual", "はいた": "Muntah", "げりを している": "Diare", "おなかが かゆい": "Perut gatal",
+    "いたい": "Nyeri", "はれている": "Bengkak", "しびれる": "Kesemutan", "うごかしにくい": "Sulit digerakkan", "かゆい": "Gatal", "あるきにくい": "Sulit berjalan",
+    "ねつが ある": "Demam", "さむけが する": "Menggigil", "だるい": "Lemas", "ごはんが たべられない": "Tidak bisa makan nasi", "ねむれない": "Sulit tidur", "からだが かゆい": "Badan gatal"
+  },
+  my: {
+    "あたまが いたい": "ခေါင်းကိုက်တယ်", "めまいが する": "မူးဝေတယ်", "めが かすむ": "မျက်စိ ဝါးတယ်", "かおが はれている": "မျက်နှာ ဖောင်းနေတယ်", "かおが かゆい": "မျက်နှာ ယားတယ်",
+    "のどが いたい": "လည်ချောင်းနာတယ်", "せきが でる": "ချောင်းဆိုးတယ်", "はなみず・はなが つまる": "နှာရည်ယို / နှာခေါင်းပိတ်တယ်", "こえが でにくい": "အသံထွက်ရခက်တယ်",
+    "いきが しにくい": "အသက်ရှူရခက်တယ်", "むねが いたい": "ရင်ဘတ်နာတယ်", "うごくと くるしい": "လှုပ်ရှားရင် ကျပ်တယ်", "むねが かゆい": "ရင်ဘတ် ယားတယ်",
+    "おなかが いたい": "ဗိုက်နာတယ်", "はきけが する": "အန်ချင်သလို ရှိတယ်", "はいた": "အန်ခဲ့တယ်", "げりを している": "ဝမ်းလျှောနေတယ်", "おなかが かゆい": "ဗိုက် ယားတယ်",
+    "いたい": "နာတယ်", "はれている": "ဖောင်းနေတယ်", "しびれる": "ထုံကျင်တယ်", "うごかしにくい": "လှုပ်ရခက်တယ်", "かゆい": "ယားတယ်", "あるきにくい": "လမ်းလျှောက်ရခက်တယ်",
+    "ねつが ある": "ဖျားနေတယ်", "さむけが する": "အေးစိမ့်တယ်", "だるい": "ပင်ပန်းနွမ်းနယ်တယ်", "ごはんが たべられない": "ထမင်း မစားနိုင်ဘူး", "ねむれない": "အိပ်မပျော်ဘူး", "からだが かゆい": "ကိုယ်ယားတယ်"
+  },
+  si: {
+    "あたまが いたい": "හිසරදයි", "めまいが する": "කරකැවීමක්", "めが かすむ": "ඇස් බොඳ වේ", "かおが はれている": "මුහුණ ඉදිමී ඇත", "かおが かゆい": "මුහුණ කැසීම",
+    "のどが いたい": "උගුර රිදේ", "せきが でる": "කැස්ස", "はなみず・はなが つまる": "නාසය අවහිර / සෙම්", "こえが でにくい": "කථා කිරීමට අපහසුයි",
+    "いきが しにくい": "හුස්ම ගැනීමට අපහසුයි", "むねが いたい": "පපුව රිදේ", "うごくと くるしい": "චලනය වෙද්දී අපහසුයි", "むねが かゆい": "පපුව කැසීම",
+    "おなかが いたい": "බඩ රිදේ", "はきけが する": "ඔක්කාරය", "はいた": "වමනය කළා", "げりを している": "පාචනය", "おなかが かゆい": "බඩ කැසීම",
+    "いたい": "රිදේ", "はれている": "ඉදිමී ඇත", "しびれる": "මැලි වීම", "うごかしにくい": "චලනය කිරීමට අපහසුයි", "かゆい": "කැසීම", "あるきにくい": "ඇවිදීමට අපහසුයි",
+    "ねつが ある": "උණ", "さむけが する": "හිරිවැටීම", "だるい": "ශක්තිය නැත", "ごはんが たべられない": "බත් කෑමට නොහැක", "ねむれない": "නින්ද නොයයි", "からだが かゆい": "ශරීරය කැසීම"
+  }
+};
+
+// ---------- じょうたい ----------
+let lang = "ja";
+const selected = new Set();  // えらんだ ぶぶん
+const checked  = new Set();  // えらんだ しょうじょう "ぶぶん|しょうじょう"
+
+// ---------- ことばを きりかえる ----------
+function tx(key) { return (T[lang] && T[lang][key]) || T.ja[key]; }
+function sym(ja) { return (SYM[lang] && SYM[lang][ja]) || ja; }
+
+function applyText() {
+  document.documentElement.lang = lang === "ja" ? "ja" : lang;
+  document.querySelectorAll("[data-k]").forEach(e => e.textContent = tx(e.dataset.k));
+  document.querySelectorAll("[data-ph]").forEach(e => e.placeholder = tx(e.dataset.ph));
+  document.title = tx("title");
+}
+
+// ---------- べんりな かんすう ----------
+function el(tag, attrs = {}, text) {
+  const e = document.createElement(tag);
+  for (const k in attrs) e.setAttribute(k, attrs[k]);
+  if (text !== undefined) e.textContent = text;
+  return e;
+}
+
+function show(n) {
+  ["s1", "s2", "s3"].forEach((id, i) =>
+    document.getElementById(id).classList.toggle("active", i === n - 1));
+  if (n === 2) renderSymptoms();
+  if (n === 3) renderResult();
+  window.scrollTo(0, 0);
+}
+
+// ---------- がめん1：ぶぶん ----------
+function togglePart(key) {
+  if (selected.has(key)) {
+    selected.delete(key);
+    for (const c of [...checked]) if (c.startsWith(key + "|")) checked.delete(c);
+  } else {
+    selected.add(key);
+  }
+  updateFigure();
+}
+
+function updateFigure() {
+  const whole = selected.has("body");  // からだ ぜんたい を えらんだら、えの ぜんぶ を ぬる
+  document.querySelectorAll("svg#body .part").forEach(g =>
+    g.classList.toggle("on", whole || selected.has(g.dataset.part)));
+  document.querySelectorAll("button[data-pick]").forEach(b =>
+    b.setAttribute("aria-pressed", selected.has(b.dataset.pick) ? "true" : "false"));
+}
+
+document.getElementById("body").addEventListener("click", e => {
+  const g = e.target.closest(".part");
+  if (g) togglePart(g.dataset.part);
+});
+document.querySelectorAll("button[data-pick]").forEach(b =>
+  b.addEventListener("click", () => togglePart(b.dataset.pick)));
+
+// ---------- がめん2：しょうじょう ----------
+function renderSymptoms() {
+  const box = document.getElementById("symptomBox");
+  box.textContent = "";
+  if (selected.size === 0) {
+    box.appendChild(el("div", { class: "card" }, tx("pickFirst")));
+    return;
+  }
+  for (const key of selected) {
+    const p = PARTS[key];
+    const card = el("div", { class: "card" });
+    card.appendChild(el("h3", {}, tx(p.k) + tx("sufSym")));
+    const grid = el("div", { class: "grid" });
+    p.items.forEach(ja => {
+      const id = key + "|" + ja;
+      const b = el("button", {
+        type: "button",
+        class: "choice",
+        "aria-pressed": checked.has(id) ? "true" : "false"
+      }, sym(ja));
+      b.addEventListener("click", () => {
+        if (checked.has(id)) checked.delete(id); else checked.add(id);
+        b.setAttribute("aria-pressed", checked.has(id) ? "true" : "false");
+      });
+      grid.appendChild(b);
+    });
+    card.appendChild(grid);
+    box.appendChild(card);
+  }
+}
+
+// ---------- がめん3：みせる がめん（日本語を いつも のせる） ----------
+function addRow(labelKey, ja, other) {
+  const sum = document.getElementById("summary");
+  const row = el("div", { class: "row" });
+  row.appendChild(el("div", { class: "k" }, tx(labelKey)));
+  const v = el("div", { class: "v" });
+  v.appendChild(document.createTextNode(ja));
+  if (lang !== "ja" && other !== undefined) v.appendChild(el("div", { class: "sub" }, other));
+  row.appendChild(v);
+  sum.appendChild(row);
+}
+
+function renderResult() {
+  const isJa = lang === "ja";
+  const SEP = isJa ? "、" : ", ";
+
+  document.getElementById("sayJa").textContent = T.ja.say;
+  const sayL = document.getElementById("sayL");
+  sayL.textContent = isJa ? "" : tx("say");
+  sayL.style.display = isJa ? "none" : "block";
+
+  const partJa = [...selected].map(k => T.ja[PARTS[k].k]);
+  const partL  = [...selected].map(k => tx(PARTS[k].k));
+  const symJa  = [...checked].map(id => id.split("|")[1]);
+  const symL   = symJa.map(sym);
+  const w = document.querySelector('input[name="when"]:checked');
+  const wKey = w ? "w" + (Number(w.value) + 1) : null;
+  const temp = document.getElementById("temp").value.trim();
+  const allergy = document.getElementById("allergy").value.trim();
+  const other = document.getElementById("other").value.trim();
+
+  const sum = document.getElementById("summary");
+  sum.textContent = "";
+
+  addRow("rPlace", partJa.length ? partJa.join(SEP) : T.ja.notSel, partL.length ? partL.join(SEP) : tx("notSel"));
+  addRow("rSym", symJa.length ? symJa.join(SEP) : T.ja.notSel, symL.length ? symL.join(SEP) : tx("notSel"));
+  addRow("rWhen", wKey ? T.ja[wKey] : T.ja.notWr, wKey ? tx(wKey) : tx("notWr"));
+  addRow("rTemp", temp ? temp + " ℃" : T.ja.notMeas, temp ? temp + " ℃" : tx("notMeas"));
+  addRow("rAllergy", allergy || T.ja.notWr, allergy || tx("notWr"));
+  addRow("rOther", other || T.ja.none, other || tx("none"));
+}
+
+// ---------- ことばの きりかえ・ボタン ----------
+document.getElementById("lang").addEventListener("change", e => {
+  lang = LANG_CODES.includes(e.target.value) ? e.target.value : "ja";
+  applyText();
+  if (document.getElementById("s2").classList.contains("active")) renderSymptoms();
+  if (document.getElementById("s3").classList.contains("active")) renderResult();
+});
+
+document.getElementById("toStep2").addEventListener("click", () => show(2));
+document.getElementById("backTo1").addEventListener("click", () => show(1));
+document.getElementById("toStep3").addEventListener("click", () => show(3));
+document.getElementById("backTo2").addEventListener("click", () => show(2));
+document.getElementById("reset").addEventListener("click", () => {
+  selected.clear();
+  checked.clear();
+  document.querySelectorAll('input[name="when"]').forEach(r => r.checked = false);
+  document.getElementById("temp").value = "";
+  document.getElementById("allergy").value = "";
+  document.getElementById("other").value = "";
+  updateFigure();
+  show(1);
+});
+
+applyText();
+updateFigure();
+</script>
+</body>
+</html>

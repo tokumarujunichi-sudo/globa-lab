@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>経費の費目えらび</title>
+<style>
+  :root{
+    --green:#1f7a4d; --green-d:#145c39; --green-l:#e7f4ec;
+    --ink:#1e2a24; --sub:#5d6b63; --line:#d8e3dc; --bg:#f6f9f7;
+    --red:#d63b3b; --amber:#b7791f; --amber-l:#fdf4e3;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:"BIZ UDPGothic","Hiragino Kaku Gothic ProN","Meiryo",sans-serif;
+    background:var(--bg);color:var(--ink);-webkit-tap-highlight-color:transparent}
+  header{background:var(--green);color:#fff;padding:18px 16px 14px}
+  header h1{margin:0;font-size:1.3rem;letter-spacing:.05em}
+  header p{margin:4px 0 0;font-size:.85rem;opacity:.9}
+  main{max-width:560px;margin:0 auto;padding:12px 14px 40px}
+
+  .tabs{display:flex;gap:6px;background:#fff;border:1px solid var(--line);border-radius:14px;padding:4px;margin-bottom:14px}
+  .tab{flex:1;border:0;background:none;padding:10px 6px;border-radius:10px;font-size:.95rem;font-weight:bold;color:var(--sub);cursor:pointer;transition:background .25s,color .25s}
+  .tab.on{background:var(--green);color:#fff}
+
+  .card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:12px}
+  .label{font-size:.8rem;color:var(--sub);margin:0 0 8px;font-weight:bold}
+
+  input[type=search],input[type=number]{width:100%;font-size:1rem;padding:12px;border:1.5px solid var(--line);border-radius:12px;outline:none;transition:border-color .2s,box-shadow .2s;font-family:inherit}
+  input:focus{border-color:var(--green);box-shadow:0 0 0 3px var(--green-l)}
+
+  .groups{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+  .group{border:1.5px solid var(--line);background:#fff;border-radius:14px;padding:12px 4px;font-size:.85rem;cursor:pointer;font-family:inherit;color:var(--ink);transition:transform .15s,background .25s,border-color .25s}
+  .group .ic{display:block;font-size:1.5rem;margin-bottom:4px}
+  .group.on{background:var(--green-l);border-color:var(--green);font-weight:bold}
+  .group:active,.chip:active,.choice:active,.btn:active{transform:scale(.95)}
+
+  .chips{display:flex;flex-wrap:wrap;gap:8px}
+  .chip{border:1.5px solid var(--line);background:#fff;border-radius:999px;padding:9px 14px;font-size:.92rem;cursor:pointer;font-family:inherit;color:var(--ink);transition:transform .15s,background .25s,border-color .25s,color .25s;animation:pop .3s ease both}
+  .chip.on{background:var(--green);border-color:var(--green);color:#fff}
+  .empty{color:var(--sub);font-size:.9rem;margin:4px 0}
+
+  .result{border:2px solid var(--green);background:linear-gradient(180deg,var(--green-l),#fff 70%);animation:rise .45s cubic-bezier(.2,.8,.2,1) both}
+  .result .what{font-size:.85rem;color:var(--sub)}
+  .result .himoku{font-size:2rem;font-weight:bold;color:var(--green-d);margin:4px 0 6px;letter-spacing:.04em}
+  .result .why{font-size:.95rem;line-height:1.7;margin:0}
+  .point{margin-top:10px;background:var(--amber-l);border-left:4px solid var(--amber);border-radius:8px;padding:9px 11px;font-size:.88rem;line-height:1.6}
+  .calc{margin-top:12px;padding-top:12px;border-top:1px dashed var(--line)}
+  .row{display:flex;gap:8px}
+  .row>div{flex:1}
+  .row label{display:block;font-size:.8rem;color:var(--sub);margin-bottom:4px}
+  .judge{margin-top:10px;padding:10px 12px;border-radius:10px;font-weight:bold;font-size:.95rem;transition:background .3s,color .3s}
+  .judge.ok{background:var(--green-l);color:var(--green-d)}
+  .judge.ng{background:#fde8e8;color:#9b2c2c}
+  .judge.wait{background:#f0f3f1;color:var(--sub);font-weight:normal}
+
+  .note{font-size:.78rem;color:var(--sub);line-height:1.6;margin-top:16px}
+
+  /* クイズ */
+  .qtop{display:flex;justify-content:space-between;align-items:center;font-size:.85rem;color:var(--sub);margin-bottom:8px}
+  .score{background:var(--green-l);color:var(--green-d);font-weight:bold;padding:4px 10px;border-radius:999px}
+  .question{font-size:1.25rem;font-weight:bold;line-height:1.5;margin:6px 0 14px;animation:rise .4s both}
+  .choices{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .choice{border:1.5px solid var(--line);background:#fff;border-radius:14px;padding:14px 6px;font-size:1rem;font-weight:bold;cursor:pointer;font-family:inherit;color:var(--ink);transition:transform .15s,background .3s,border-color .3s,opacity .3s}
+  .choice.right{background:var(--green);border-color:var(--green);color:#fff}
+  .choice.wrong{background:#fde8e8;border-color:var(--red);color:#9b2c2c;animation:shake .4s}
+  .choice.dim{opacity:.45}
+  .feedback{margin-top:12px;font-size:.92rem;line-height:1.7;min-height:1em}
+  .btn{display:block;width:100%;margin-top:12px;border:0;background:var(--green);color:#fff;font-size:1rem;font-weight:bold;padding:13px;border-radius:12px;cursor:pointer;font-family:inherit;transition:transform .15s,background .2s}
+  .btn:hover{background:var(--green-d)}
+  .hidden{display:none}
+
+  /* 花丸 */
+  #hanamaru{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;pointer-events:none;z-index:50;opacity:0;transition:opacity .25s}
+  #hanamaru.show{opacity:1}
+  #hanamaru svg{width:min(70vw,300px);filter:drop-shadow(0 4px 10px rgba(0,0,0,.15))}
+  #hanamaru path{fill:none;stroke:var(--red);stroke-width:7;stroke-linecap:round;stroke-linejoin:round}
+  #hanamaru.show path{animation:draw 1s ease forwards}
+  #hanamaru .petal{stroke-dasharray:900;stroke-dashoffset:900}
+  #hanamaru .spiral{stroke-dasharray:700;stroke-dashoffset:700;animation-delay:.55s!important}
+
+  @keyframes draw{to{stroke-dashoffset:0}}
+  @keyframes rise{from{opacity:0;transform:translateY(12px) scale(.98)}to{opacity:1;transform:none}}
+  @keyframes pop{from{opacity:0;transform:scale(.85)}to{opacity:1;transform:none}}
+  @keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+</style>
+</head>
+<body>
+<header>
+  <h1>経費の費目えらび</h1>
+  <p>使った内容を選ぶと、費目の目安が出ます</p>
+</header>
+
+<main>
+  <div class="tabs">
+    <button class="tab on" data-mode="find">さがす</button>
+    <button class="tab" data-mode="quiz">練習クイズ</button>
+  </div>
+
+  <!-- さがす -->
+  <section id="find">
+    <div class="card">
+      <p class="label">① ことばで探す（例：タクシー、切手、お弁当）</p>
+      <input type="search" id="q" placeholder="使った内容を入力" autocomplete="off">
+    </div>
+    <div class="card">
+      <p class="label">② または、分類から選ぶ</p>
+      <div class="groups" id="groups"></div>
+    </div>
+    <div class="card">
+      <p class="label" id="chipsLabel">③ 使った内容を選ぶ</p>
+      <div class="chips" id="chips"></div>
+    </div>
+    <div id="resultBox"></div>
+    <p class="note">
+      ※ 表示は一般的な目安です。組合の勘定科目表（費目の一覧）と違う場合は、科目表を優先してください。<br>
+      ※ 1人あたり1万円の線は、飲食費を交際費から外して扱う目安としてよく使われます。最終判断は経理・顧問税理士に確認してください。
+    </p>
+  </section>
+
+  <!-- クイズ -->
+  <section id="quiz" class="hidden">
+    <div class="card">
+      <div class="qtop"><span id="qnum">第1問</span><span class="score" id="score">0 / 0</span></div>
+      <p class="label">この支出の費目はどれ？</p>
+      <div class="question" id="question"></div>
+      <div class="choices" id="choices"></div>
+      <div class="feedback" id="feedback"></div>
+      <button class="btn hidden" id="next">次の問題へ</button>
+    </div>
+  </section>
+</main>
+
+<div id="hanamaru" aria-hidden="true">
+  <svg viewBox="0 0 300 300">
+    <path class="petal" d="M150 40 C190 40 205 70 200 90 C235 80 265 110 250 145 C275 165 265 210 225 215 C225 250 185 268 160 248 C140 270 95 262 90 228 C55 232 30 195 50 165 C25 140 40 100 75 100 C70 65 110 35 150 40 Z"/>
+    <path class="spiral" d="M150 150 C150 140 165 140 166 152 C167 168 145 175 135 162 C122 145 138 122 160 124 C188 127 195 160 180 180 C160 205 118 198 108 168 C98 135 125 100 160 104"/>
+  </svg>
+</div>
+
+<script>
+// ===== データ（一般的な目安。金額などは使う人がその場で入力） =====
+const GROUPS = [
+  {id:"move", ic:"🚃", name:"移動"},
+  {id:"buy",  ic:"🛒", name:"買い物"},
+  {id:"food", ic:"🍱", name:"飲食"},
+  {id:"post", ic:"✉️", name:"郵送・通信"},
+  {id:"gift", ic:"🎁", name:"贈答・慶弔"},
+  {id:"etc",  ic:"📎", name:"その他"},
+];
+
+const ITEMS = [
+  // 移動
+  {g:"move", n:"電車・バス代", k:"電車 バス 切符 IC 交通", h:"旅費交通費", why:"仕事で移動したときの運賃は旅費交通費です。", pt:"行き先と目的（例：〇〇社 訪問）をメモに残すと、あとで確認がスムーズです。"},
+  {g:"move", n:"タクシー代", k:"タクシー", h:"旅費交通費", why:"仕事の移動に使ったタクシー代は旅費交通費です。", pt:"取引先を送るためのタクシー代は「交際費」になることがあります。"},
+  {g:"move", n:"新幹線・飛行機", k:"新幹線 飛行機 航空券 出張", h:"旅費交通費", why:"出張の移動費は旅費交通費です。", pt:"出張の宿泊費も同じく旅費交通費です。"},
+  {g:"move", n:"ホテル代（出張）", k:"ホテル 宿泊 出張", h:"旅費交通費", why:"出張のための宿泊費は旅費交通費に含めます。", pt:"宿泊プランに含まれる朝食は、まとめて旅費交通費でかまいません。"},
+  {g:"move", n:"駐車場代", k:"駐車場 パーキング コインパーキング", h:"旅費交通費", why:"訪問先などで一時的に使った駐車場代は旅費交通費です。", pt:"毎月契約している駐車場は「地代家賃」になります。"},
+  {g:"move", n:"高速道路代（ETC）", k:"高速 ETC 有料道路", h:"旅費交通費", why:"仕事の移動の高速代は旅費交通費です。", pt:"社用車の費用をまとめて「車両費」で管理している場合はそちらに合わせます。"},
+  {g:"move", n:"ガソリン代", k:"ガソリン 給油 燃料", h:"車両費", why:"社用車の燃料代は車両費（または燃料費）です。", pt:"科目表に「車両費」がなければ「旅費交通費」で処理することもあります。"},
+  // 買い物
+  {g:"buy", n:"文房具", k:"文房具 ペン ノート ファイル 付箋 クリップ", h:"消耗品費", why:"すぐ使い切る事務用品は消耗品費です。", pt:"事務用品だけ分けたい場合は「事務用品費」を使う組織もあります。"},
+  {g:"buy", n:"コピー用紙・インク", k:"コピー 用紙 インク トナー プリンター", h:"消耗品費", why:"印刷に使う用紙やインクは消耗品費です。", pt:""},
+  {g:"buy", n:"パソコン・家具などの備品", k:"パソコン PC 机 椅子 棚 備品 モニター", h:"消耗品費 または 備品", why:"1つの値段で費目が変わります。下に金額を入れてください。", calc:"price"},
+  {g:"buy", n:"本・雑誌", k:"本 書籍 雑誌 参考書 新聞", h:"新聞図書費", why:"仕事のための本・雑誌・新聞は新聞図書費です。", pt:""},
+  {g:"buy", n:"清掃用品・日用品", k:"洗剤 ティッシュ トイレットペーパー 掃除 日用品", h:"消耗品費", why:"事務所で使う日用品は消耗品費です。", pt:""},
+  // 飲食
+  {g:"food", n:"会議のお茶・お弁当", k:"会議 お茶 弁当 コーヒー 打合せ", h:"会議費", why:"会議中に出す飲み物や軽い食事は会議費です。", pt:"参加者・目的・人数をメモしておきます。"},
+  {g:"food", n:"取引先との食事", k:"会食 食事 飲み 接待 取引先 ランチ ディナー", h:"会議費 または 交際費", why:"1人あたりの金額で目安が変わります。下に金額と人数を入れてください。", calc:"perperson"},
+  {g:"food", n:"職員全員の懇親会", k:"懇親会 忘年会 新年会 歓迎会 全員", h:"福利厚生費", why:"職員全員が対象の懇親会は福利厚生費です。", pt:"一部の人だけの飲み会は福利厚生費にならないことがあります。"},
+  {g:"food", n:"来客用のお茶菓子", k:"お茶菓子 来客 お菓子", h:"会議費", why:"来客対応で出すお茶菓子は会議費です。", pt:"手土産として渡すお菓子は「交際費」です。"},
+  // 郵送・通信
+  {g:"post", n:"切手・はがき", k:"切手 はがき ハガキ 郵便", h:"通信費", why:"郵便を送るための切手・はがきは通信費です。", pt:"年度末に大量に残っている場合は、残りを「貯蔵品」にすることがあります。"},
+  {g:"post", n:"宅配便・レターパック", k:"宅配 宅急便 レターパック ゆうパック 発送", h:"通信費", why:"書類を送る費用は通信費です。", pt:"商品などの荷物を送る場合は「荷造運賃」を使うこともあります。"},
+  {g:"post", n:"電話・スマホ代", k:"電話 携帯 スマホ 通話", h:"通信費", why:"仕事用の電話料金は通信費です。", pt:""},
+  {g:"post", n:"インターネット・Wi-Fi", k:"インターネット ネット WiFi 回線 プロバイダ", h:"通信費", why:"回線やプロバイダの料金は通信費です。", pt:""},
+  {g:"post", n:"ソフト・アプリの利用料", k:"ソフト アプリ サブスク クラウド 利用料 AI", h:"支払手数料 または 通信費", why:"月額のクラウドサービスは、組織によって使う費目が分かれます。", pt:"組合の科目表でどちらにしているか確認し、毎月同じ費目にそろえます。"},
+  // 贈答・慶弔
+  {g:"gift", n:"取引先への手土産", k:"手土産 お土産 菓子折り 贈答 お歳暮 お中元", h:"交際費", why:"取引先に渡す品物は交際費です。", pt:"相手先の名前をメモしておきます。"},
+  {g:"gift", n:"取引先の慶弔（香典・お祝い）", k:"香典 お祝い 花 供花 慶弔 取引先", h:"交際費", why:"取引先関係の慶弔費は交際費です。", pt:"香典は領収書が出ないので、会葬礼状などを残します。"},
+  {g:"gift", n:"職員の慶弔（規程による）", k:"職員 慶弔 結婚祝い 見舞金 香典 規程", h:"福利厚生費", why:"規程にもとづいて職員に出す慶弔金は福利厚生費です。", pt:"規程がない・金額が大きすぎる場合は給与扱いになることがあります。"},
+  // その他
+  {g:"etc", n:"収入印紙", k:"収入印紙 印紙", h:"租税公課", why:"印紙は税金の一種なので租税公課です。", pt:""},
+  {g:"etc", n:"住民票・証明書の手数料", k:"住民票 証明書 登記 手数料 役所", h:"租税公課 または 支払手数料", why:"役所に払う発行手数料は租税公課にすることが多いです。", pt:"組合の科目表に合わせて、毎回同じ費目にそろえます。"},
+  {g:"etc", n:"振込手数料", k:"振込 手数料 銀行", h:"支払手数料", why:"銀行に払う振込手数料は支払手数料です。", pt:""},
+  {g:"etc", n:"研修・セミナー参加費", k:"研修 セミナー 講座 受講", h:"研修費", why:"仕事に必要な研修の参加費は研修費です。", pt:"科目表に研修費がなければ「教育訓練費」「諸会費」などを確認します。"},
+  {g:"etc", n:"団体の会費", k:"会費 年会費 協会 団体", h:"諸会費", why:"業界団体などの年会費は諸会費です。", pt:"懇親会の会費は内容によって「交際費」になります。"},
+];
+
+const ALL_HIMOKU = ["旅費交通費","消耗品費","会議費","交際費","福利厚生費","通信費","新聞図書費","租税公課","支払手数料","研修費","諸会費","車両費"];
+
+// ===== さがす =====
+const $ = s => document.querySelector(s);
+let curGroup = null, curItem = null;
+
+function renderGroups(){
+  $("#groups").innerHTML = GROUPS.map(g =>
+    `<button class="group ${curGroup===g.id?'on':''}" data-g="${g.id}"><span class="ic">${g.ic}</span>${g.name}</button>`).join("");
+}
+function renderChips(list, label){
+  $("#chipsLabel").textContent = label;
+  if(!list.length){ $("#chips").innerHTML = `<p class="empty">見つかりませんでした。分類から選んでみてください。</p>`; return; }
+  $("#chips").innerHTML = list.map((it,i) =>
+    `<button class="chip ${curItem===it?'on':''}" style="animation-delay:${i*30}ms" data-i="${ITEMS.indexOf(it)}">${it.n}</button>`).join("");
+}
+function showResult(it){
+  let html = `<div class="card result">
+    <div class="what">「${it.n}」の費目の目安</div>
+    <div class="himoku" id="himokuText">${it.h}</div>
+    <p class="why">${it.why}</p>
+    ${it.pt?`<div class="point">確認ポイント：${it.pt}</div>`:""}`;
+  if(it.calc==="perperson"){
+    html += `<div class="calc"><div class="row">
+      <div><label>支払った合計（円）</label><input type="number" id="c1" inputmode="numeric" placeholder="例：24000"></div>
+      <div><label>参加人数（自分たちも含む）</label><input type="number" id="c2" inputmode="numeric" placeholder="例：3"></div>
+    </div><div class="judge wait" id="judge">金額と人数を入れると判定します</div></div>`;
+  }
+  if(it.calc==="price"){
+    html += `<div class="calc"><label style="font-size:.8rem;color:var(--sub)">1つあたりの値段（税込・円）</label>
+      <input type="number" id="c1" inputmode="numeric" placeholder="例：85000">
+      <div class="judge wait" id="judge">値段を入れると判定します</div></div>`;
+  }
+  html += `</div>`;
+  $("#resultBox").innerHTML = html;
+  $("#resultBox").scrollIntoView({behavior:"smooth", block:"nearest"});
+  if(it.calc){ document.querySelectorAll("#resultBox input").forEach(el => el.addEventListener("input", ()=>judge(it))); }
+}
+function judge(it){
+  const j = $("#judge"), h = $("#himokuText");
+  const a = Number($("#c1").value);
+  if(it.calc==="perperson"){
+    const p = Number($("#c2").value);
+    if(!a || !p){ j.className="judge wait"; j.textContent="金額と人数を入れると判定します"; h.textContent=it.h; return; }
+    const per = Math.floor(a/p);
+    if(per <= 10000){
+      j.className="judge ok"; h.textContent="会議費";
+      j.textContent=`1人あたり ${per.toLocaleString()}円 → 1万円以下なので「会議費」の目安です。参加者の名前・人数をメモに残してください。`;
+    }else{
+      j.className="judge ng"; h.textContent="交際費";
+      j.textContent=`1人あたり ${per.toLocaleString()}円 → 1万円を超えるので「交際費」の目安です。`;
+    }
+  }else{
+    if(!a){ j.className="judge wait"; j.textContent="値段を入れると判定します"; h.textContent=it.h; return; }
+    if(a < 100000){
+      j.className="judge ok"; h.textContent="消耗品費";
+      j.textContent=`${a.toLocaleString()}円 → 10万円未満なので「消耗品費」の目安です。`;
+    }else{
+      j.className="judge ng"; h.textContent="備品（固定資産）";
+      j.textContent=`${a.toLocaleString()}円 → 10万円以上なので、資産として計上する目安です。経理で処理方法を確認します。`;
+    }
+  }
+  h.style.animation="none"; h.offsetHeight; h.style.animation="pop .35s";
+}
+
+$("#groups").addEventListener("click", e=>{
+  const b = e.target.closest(".group"); if(!b) return;
+  curGroup = b.dataset.g; curItem = null; $("#q").value="";
+  renderGroups();
+  const g = GROUPS.find(x=>x.id===curGroup);
+  renderChips(ITEMS.filter(i=>i.g===curGroup), `③「${g.name}」から使った内容を選ぶ`);
+  $("#resultBox").innerHTML="";
+});
+$("#chips").addEventListener("click", e=>{
+  const b = e.target.closest(".chip"); if(!b) return;
+  curItem = ITEMS[b.dataset.i];
+  document.querySelectorAll(".chip").forEach(c=>c.classList.toggle("on", c===b));
+  showResult(curItem);
+});
+$("#q").addEventListener("input", e=>{
+  const v = e.target.value.trim();
+  curGroup = null; renderGroups();
+  if(!v){ renderChips([], "③ 使った内容を選ぶ"); $("#chips").innerHTML=""; return; }
+  const hit = ITEMS.filter(i => (i.n+" "+i.k).toLowerCase().includes(v.toLowerCase()));
+  renderChips(hit, `③「${v}」の候補`);
+});
+
+// ===== タブ =====
+document.querySelectorAll(".tab").forEach(t=>t.addEventListener("click", ()=>{
+  document.querySelectorAll(".tab").forEach(x=>x.classList.toggle("on", x===t));
+  $("#find").classList.toggle("hidden", t.dataset.mode!=="find");
+  $("#quiz").classList.toggle("hidden", t.dataset.mode!=="quiz");
+  if(t.dataset.mode==="quiz" && !qItem) nextQ();
+}));
+
+// ===== クイズ =====
+const QPOOL = ITEMS.filter(i => !i.calc && !i.h.includes("または"));
+let qItem=null, qCount=0, qRight=0, answered=false, lastIdx=-1;
+
+function shuffle(a){ for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];} return a; }
+function nextQ(){
+  let idx; do{ idx=Math.floor(Math.random()*QPOOL.length); }while(idx===lastIdx && QPOOL.length>1);
+  lastIdx=idx; qItem=QPOOL[idx]; answered=false; qCount++;
+  $("#qnum").textContent=`第${qCount}問`;
+  const q=$("#question"); q.textContent=qItem.n; q.style.animation="none"; q.offsetHeight; q.style.animation="";
+  const others = shuffle(ALL_HIMOKU.filter(h=>h!==qItem.h)).slice(0,3);
+  $("#choices").innerHTML = shuffle([qItem.h,...others]).map(h=>`<button class="choice" data-h="${h}">${h}</button>`).join("");
+  $("#feedback").innerHTML=""; $("#next").classList.add("hidden");
+}
+$("#choices").addEventListener("click", e=>{
+  const b=e.target.closest(".choice"); if(!b||answered) return;
+  answered=true;
+  const ok = b.dataset.h===qItem.h;
+  document.querySelectorAll(".choice").forEach(c=>{
+    if(c.dataset.h===qItem.h) c.classList.add("right");
+    else if(c===b) c.classList.add("wrong");
+    else c.classList.add("dim");
+  });
+  if(ok){ qRight++; hanamaru(); }
+  $("#score").textContent=`${qRight} / ${qCount}`;
+  $("#feedback").innerHTML = (ok?"<b>正解です。</b> ":`<b>正解は「${qItem.h}」です。</b> `) + qItem.why + (qItem.pt?`<br><span style="color:var(--amber)">確認ポイント：${qItem.pt}</span>`:"");
+  $("#next").classList.remove("hidden");
+});
+$("#next").addEventListener("click", nextQ);
+
+function hanamaru(){
+  const el=$("#hanamaru");
+  el.classList.remove("show"); void el.offsetWidth; el.classList.add("show");
+  clearTimeout(el._t); el._t=setTimeout(()=>el.classList.remove("show"),1700);
+}
+
+renderGroups();
+</script>
+</body>
+</html>
