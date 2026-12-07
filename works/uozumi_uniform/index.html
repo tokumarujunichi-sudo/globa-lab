@@ -1,0 +1,401 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>せいふくの サイズを はかろう</title>
+<style>
+:root{
+  --green:#1f8a4c; --green-d:#166b3a; --green-l:#e6f4ec;
+  --ink:#1d2a22; --sub:#5d6b63; --bg:#f6f8f5; --card:#fff;
+  --red:#e0342b; --line:#dfe6e1; --accent:#ff8a00;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--ink);
+  font-family:"BIZ UDPGothic","Hiragino Sans","Noto Sans JP","Segoe UI",sans-serif;line-height:1.6}
+.wrap{max-width:520px;margin:0 auto;padding:12px 14px 110px}
+header{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 0 10px}
+h1{font-size:1.15rem;margin:0;color:var(--green-d)}
+.lang{display:flex;gap:4px}
+.lang button{border:1.5px solid var(--green);background:#fff;color:var(--green);border-radius:999px;
+  padding:4px 10px;font-size:.8rem;font-weight:700;cursor:pointer;transition:.2s}
+.lang button.on{background:var(--green);color:#fff}
+.dots{display:flex;gap:6px;justify-content:center;margin:4px 0 12px}
+.dot{width:28px;height:6px;border-radius:3px;background:var(--line);transition:background .4s,transform .3s}
+.dot.done{background:var(--green)} .dot.now{background:var(--accent);transform:scaleY(1.6)}
+.card{background:var(--card);border-radius:18px;padding:18px;box-shadow:0 4px 18px rgba(20,60,35,.08);
+  animation:fadeUp .45s ease}
+@keyframes fadeUp{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+.step-no{font-size:.8rem;color:var(--sub);font-weight:700}
+h2{margin:2px 0 10px;font-size:1.5rem;display:flex;align-items:center;gap:8px}
+h2 .icon{font-size:1.6rem}
+.fig{display:flex;justify-content:center;margin:4px 0 6px}
+.fig svg{width:190px;height:auto}
+.body-part{fill:#cfe3d6;stroke:#8fb59d;stroke-width:2}
+.m{opacity:0;transition:opacity .3s}
+.m.on{opacity:1}
+.m.on .mline{animation:pulse 1.4s ease-in-out infinite}
+@keyframes pulse{0%,100%{stroke-width:4}50%{stroke-width:7}}
+.mline{stroke:var(--accent);fill:none;stroke-width:4;stroke-linecap:round}
+.how{background:var(--green-l);border-radius:12px;padding:12px 14px;margin:8px 0;font-size:1.02rem}
+.how ol{margin:0;padding-left:1.3em}
+.how li{margin:4px 0}
+.pair{display:flex;gap:8px;margin:10px 0 4px;font-size:.88rem}
+.pair div{flex:1;border:1.5px dashed var(--line);border-radius:10px;padding:8px;text-align:center}
+.pair b{display:block;font-size:1.3rem}
+.quiz{margin:14px 0 6px}
+.quiz p{margin:0 0 6px;font-weight:700}
+.choices{display:flex;gap:8px}
+.choice{flex:1;padding:12px 6px;border-radius:12px;border:2px solid var(--line);background:#fff;font-size:1rem;
+  font-weight:700;cursor:pointer;transition:transform .15s,background .3s,border-color .3s;color:var(--ink)}
+.choice:active{transform:scale(.95)}
+.choice.ok{background:#fff3f2;border-color:var(--red);color:var(--red)}
+.choice.ng{animation:shake .4s;background:#f2f2f2;color:#999}
+@keyframes shake{25%{transform:translateX(-6px)}50%{transform:translateX(6px)}75%{transform:translateX(-3px)}}
+.input-area{margin-top:14px;opacity:.35;pointer-events:none;transition:opacity .5s}
+.input-area.open{opacity:1;pointer-events:auto}
+.input-area label{font-weight:700;display:block;margin-bottom:6px}
+.num{display:flex;align-items:center;gap:8px}
+.num button{width:56px;height:56px;border-radius:14px;border:none;background:var(--green-l);color:var(--green-d);
+  font-size:1.7rem;font-weight:700;cursor:pointer;transition:transform .12s}
+.num button:active{transform:scale(.9)}
+.num .field{flex:1;position:relative}
+.num input{width:100%;height:56px;border-radius:14px;border:2px solid var(--line);font-size:1.7rem;text-align:center;
+  font-weight:700;padding:0 44px 0 10px;transition:border-color .3s,box-shadow .3s;color:var(--ink);background:#fff}
+.num input:focus{outline:none;border-color:var(--green);box-shadow:0 0 0 4px rgba(31,138,76,.15)}
+.num .unit{position:absolute;right:14px;top:50%;transform:translateY(-50%);color:var(--sub);font-weight:700}
+.msg{min-height:1.6em;margin-top:6px;font-size:.92rem;font-weight:700}
+.msg.err{color:var(--red)} .msg.good{color:var(--green)}
+.navbar{position:fixed;left:0;right:0;bottom:0;background:rgba(255,255,255,.96);backdrop-filter:blur(6px);
+  border-top:1px solid var(--line);padding:10px 14px calc(10px + env(safe-area-inset-bottom))}
+.navbar .in{max-width:520px;margin:0 auto;display:flex;gap:10px}
+.btn{flex:1;height:54px;border-radius:14px;border:none;font-size:1.05rem;font-weight:700;cursor:pointer;
+  transition:transform .12s,opacity .3s,background .3s}
+.btn:active{transform:scale(.96)}
+.btn.main{background:var(--green);color:#fff}
+.btn.main:disabled{background:#b9c9bf;cursor:default}
+.btn.sub{background:#fff;color:var(--green-d);border:2px solid var(--green);flex:.55}
+.text-in{width:100%;height:52px;border-radius:12px;border:2px solid var(--line);font-size:1.2rem;padding:0 14px;margin-top:6px}
+.text-in:focus{outline:none;border-color:var(--green)}
+.tips{list-style:none;padding:0;margin:10px 0}
+.tips li{padding:8px 0 8px 34px;position:relative;border-bottom:1px solid var(--line)}
+.tips li::before{content:attr(data-i);position:absolute;left:0;top:7px;width:24px;height:24px;border-radius:50%;
+  background:var(--green);color:#fff;font-size:.8rem;display:grid;place-items:center;font-weight:700}
+table{width:100%;border-collapse:collapse;margin:8px 0;font-size:1rem}
+td,th{padding:9px 6px;border-bottom:1px solid var(--line);text-align:left}
+td.v{text-align:right;font-weight:700;font-size:1.15rem}
+.size-box{display:flex;gap:10px;margin:12px 0}
+.size-box div{flex:1;background:var(--green-l);border-radius:14px;padding:10px;text-align:center}
+.size-box b{display:block;font-size:2.1rem;color:var(--green-d);line-height:1.2;animation:pop .6s cubic-bezier(.3,1.6,.5,1)}
+@keyframes pop{from{transform:scale(0)}to{transform:scale(1)}}
+.note{font-size:.82rem;color:var(--sub)}
+.mini{display:flex;gap:8px;margin-top:8px}
+.mini .btn{height:46px;font-size:.95rem}
+.people{margin-top:14px}
+.people h3{font-size:1rem;margin:0 0 4px}
+/* 花丸 */
+#hana{position:fixed;inset:0;display:grid;place-items:center;pointer-events:none;z-index:50;opacity:0;transition:opacity .25s}
+#hana.show{opacity:1}
+#hana .box{text-align:center;transform:scale(.6);transition:transform .45s cubic-bezier(.3,1.7,.5,1)}
+#hana.show .box{transform:scale(1)}
+#hana svg{width:170px;height:170px;filter:drop-shadow(0 4px 10px rgba(224,52,43,.25))}
+#hana path{fill:none;stroke:var(--red);stroke-width:7;stroke-linecap:round;stroke-dasharray:1400;stroke-dashoffset:1400}
+#hana.show path{animation:draw 1s ease forwards}
+@keyframes draw{to{stroke-dashoffset:0}}
+#hana .word{font-size:1.4rem;font-weight:800;color:var(--red);background:#fff;border-radius:999px;padding:2px 16px;
+  margin-top:-6px;display:inline-block}
+.toast{position:fixed;left:50%;bottom:90px;transform:translate(-50%,20px);background:var(--ink);color:#fff;padding:8px 16px;
+  border-radius:999px;font-size:.9rem;opacity:0;transition:.3s;z-index:60}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1 id="title"></h1>
+    <div class="lang">
+      <button data-l="ja" class="on">にほんご</button>
+      <button data-l="vi">Việt</button>
+      <button data-l="en">EN</button>
+    </div>
+  </header>
+  <div class="dots" id="dots"></div>
+  <main id="main"></main>
+</div>
+
+<nav class="navbar"><div class="in">
+  <button class="btn sub" id="back"></button>
+  <button class="btn main" id="next"></button>
+</div></nav>
+
+<div id="hana"><div class="box">
+  <svg viewBox="0 0 200 200"><path d="M100 30 C150 30 175 65 172 102 C168 145 132 172 95 170 C55 168 28 138 30 100 C32 66 60 44 95 46 C128 48 148 72 145 100 C142 128 120 145 97 144 C72 143 57 124 59 101 C61 80 78 70 97 71 C115 72 125 86 123 101 C121 115 110 121 99 120"/></svg>
+  <div class="word" id="hanaWord"></div>
+</div></div>
+<div class="toast" id="toast"></div>
+
+<script>
+/* ===== ことば ===== */
+const T={
+ ja:{title:"せいふくの サイズを はかろう",start:"はじめる",next:"つぎへ",back:"もどる",finish:"けっかを みる",
+  introH:"ふたりで はかりましょう",introP:"メジャーを よういして ください。ひとりが たって、もうひとりが はかります。おわったら こうたい します。",
+  roleA:"たつ ひと",roleB:"はかる ひと",
+  tips:["メジャーは きつく しめない。ゆび 1ぽん はいる くらい。","いきは ふつうに。おなかを ひっこめない。","うすい ふくで はかる。ポケットは からっぽ。","すうじは cm（センチ）で いれる。"],
+  nameL:"はかられる ひとの なまえ",nameP:"れい：グエン",
+  stepOf:(a,b)=>`${a} / ${b}`,quizH:"チェック！",inputL:"すうじを いれましょう",
+  good:"OK！ ただしい はんい です",err:(a,b)=>`${a}〜${b} の あいだで いれて ください`,
+  hana:["よく できました！","すばらしい！","かんぺき！","その ちょうし！"],
+  resH:(n)=>`${n}さんの けっか`,shirt:"うわぎ",pants:"ズボン",shoes:"くつ",
+  sizeNote:"サイズは めやす です。さいごは かいしゃの サイズひょうで たんとうしゃと かくにん して ください。",
+  copy:"コピーする",copied:"コピー しました",again:"はかりなおす",nextP:"つぎの ひとを はかる",
+  listH:"きょう はかった ひと",noSave:"このページは データを ほぞん しません。おわったら コピーするか スクリーンショットを とって ください。",
+  noName:"（なまえ なし）"},
+ vi:{title:"Đo cỡ đồng phục",start:"Bắt đầu",next:"Tiếp",back:"Quay lại",finish:"Xem kết quả",
+  introH:"Hai người cùng đo nhé",introP:"Hãy chuẩn bị thước dây. Một người đứng, một người đo. Xong thì đổi lượt.",
+  roleA:"Người đứng",roleB:"Người đo",
+  tips:["Không kéo thước quá chặt. Vừa lọt 1 ngón tay.","Thở bình thường, không hóp bụng.","Mặc áo mỏng. Túi quần để trống.","Nhập số bằng cm."],
+  nameL:"Tên người được đo",nameP:"VD: Nguyen",
+  stepOf:(a,b)=>`${a} / ${b}`,quizH:"Kiểm tra!",inputL:"Nhập số đo",
+  good:"OK! Số hợp lệ",err:(a,b)=>`Hãy nhập trong khoảng ${a}–${b}`,
+  hana:["Giỏi lắm!","Tuyệt vời!","Hoàn hảo!","Cứ thế nhé!"],
+  resH:(n)=>`Kết quả của ${n}`,shirt:"Áo",pants:"Quần",shoes:"Giày",
+  sizeNote:"Cỡ chỉ là tham khảo. Hãy xác nhận lại với người phụ trách bằng bảng cỡ của công ty.",
+  copy:"Sao chép",copied:"Đã sao chép",again:"Đo lại",nextP:"Đo người tiếp theo",
+  listH:"Những người đã đo hôm nay",noSave:"Trang này không lưu dữ liệu. Xong hãy sao chép hoặc chụp màn hình.",
+  noName:"(không tên)"},
+ en:{title:"Measure for your uniform",start:"Start",next:"Next",back:"Back",finish:"See result",
+  introH:"Measure in pairs",introP:"Get a tape measure. One person stands, the other measures. Then switch.",
+  roleA:"Stands",roleB:"Measures",
+  tips:["Don't pull the tape tight. One finger should fit under it.","Breathe normally. Don't pull in your stomach.","Wear thin clothes. Empty your pockets.","Enter numbers in cm."],
+  nameL:"Name of person being measured",nameP:"e.g. Nguyen",
+  stepOf:(a,b)=>`${a} / ${b}`,quizH:"Check!",inputL:"Enter the number",
+  good:"OK! Looks right",err:(a,b)=>`Please enter between ${a} and ${b}`,
+  hana:["Well done!","Great!","Perfect!","Keep going!"],
+  resH:(n)=>`Result: ${n}`,shirt:"Jacket",pants:"Pants",shoes:"Shoes",
+  sizeNote:"Sizes are a guide only. Check the company's size chart with the staff in charge.",
+  copy:"Copy",copied:"Copied",again:"Measure again",nextP:"Next person",
+  listH:"Measured today",noSave:"This page does not save data. Copy or take a screenshot when done.",
+  noName:"(no name)"}
+};
+
+/* ===== はかる ところ ===== */
+const ITEMS=[
+ {id:"height",icon:"📏",min:130,max:210,step:1,
+  name:{ja:"しんちょう（身長）",vi:"Chiều cao",en:"Height"},
+  how:{ja:["くつを ぬぎます。","かべに せなかと かかとを つけて、まっすぐ たちます。","あたまの うえに ノートを のせて、かべに しるしを つけます。","ゆかから しるしまで はかります。"],
+       vi:["Cởi giày.","Đứng thẳng, lưng và gót chân sát tường.","Đặt quyển vở lên đỉnh đầu, đánh dấu lên tường.","Đo từ sàn đến vết đánh dấu."],
+       en:["Take off your shoes.","Stand straight with your back and heels against the wall.","Put a notebook on the head and mark the wall.","Measure from the floor to the mark."]},
+  q:{ja:"くつは？",vi:"Giày thì sao?",en:"Shoes?"},
+  a:[{ja:"はく",vi:"Mang giày",en:"Keep on"},{ja:"ぬぐ",vi:"Cởi giày",en:"Take off"}],ok:1},
+ {id:"chest",icon:"👕",min:60,max:150,step:1,
+  name:{ja:"むね（胸囲）",vi:"Vòng ngực",en:"Chest"},
+  how:{ja:["うでを したに おろします。","メジャーを わきの したに とおします。","むねの いちばん たかい ところを 1しゅう はかります。","メジャーは ゆかと へいこう（よこ まっすぐ）。"],
+       vi:["Thả hai tay xuống.","Luồn thước dây qua dưới nách.","Đo một vòng qua chỗ cao nhất của ngực.","Giữ thước nằm ngang, song song với sàn."],
+       en:["Put your arms down.","Pass the tape under the arms.","Measure around the fullest part of the chest.","Keep the tape level with the floor."]},
+  q:{ja:"メジャーは？",vi:"Thước dây thế nào?",en:"The tape is…"},
+  a:[{ja:"よこ まっすぐ",vi:"Nằm ngang",en:"Level"},{ja:"ななめ",vi:"Nghiêng",en:"Tilted"}],ok:0},
+ {id:"waist",icon:"⭕",min:50,max:150,step:1,
+  name:{ja:"おなか（ウエスト）",vi:"Vòng eo",en:"Waist"},
+  how:{ja:["おへその すこし うえ、いちばん ほそい ところ。","いきを ふつうに はきます。","おなかを ひっこめません。","1しゅう はかります。"],
+       vi:["Chỗ nhỏ nhất, hơi trên rốn.","Thở ra bình thường.","Không hóp bụng.","Đo một vòng."],
+       en:["The narrowest part, just above the belly button.","Breathe out normally.","Don't pull in your stomach.","Measure all the way around."]},
+  q:{ja:"おなかは？",vi:"Bụng thì sao?",en:"Your stomach?"},
+  a:[{ja:"ひっこめる",vi:"Hóp bụng",en:"Pull in"},{ja:"ふつう",vi:"Bình thường",en:"Normal"}],ok:1},
+ {id:"hip",icon:"🍑",min:60,max:160,step:1,
+  name:{ja:"おしり（ヒップ）",vi:"Vòng mông",en:"Hips"},
+  how:{ja:["ポケットの ものを ぜんぶ だします。","あしを そろえて たちます。","おしりの いちばん ふとい ところを 1しゅう はかります。"],
+       vi:["Lấy hết đồ trong túi ra.","Đứng khép chân.","Đo một vòng qua chỗ to nhất của mông."],
+       en:["Empty your pockets.","Stand with feet together.","Measure around the fullest part of the hips."]},
+  q:{ja:"ポケットの ものは？",vi:"Đồ trong túi?",en:"Things in pockets?"},
+  a:[{ja:"だす",vi:"Lấy ra",en:"Take out"},{ja:"いれたまま",vi:"Để nguyên",en:"Leave in"}],ok:0},
+ {id:"inseam",icon:"👖",min:50,max:100,step:1,
+  name:{ja:"またした（股下）",vi:"Dài trong chân",en:"Inseam"},
+  how:{ja:["くつを ぬいで、まっすぐ たちます。","あしの うちがわ を はかります。","あしの つけね から ゆか まで。"],
+       vi:["Cởi giày, đứng thẳng.","Đo phía trong chân.","Từ háng xuống đến sàn."],
+       en:["Take off shoes and stand straight.","Measure the inside of the leg.","From the crotch to the floor."]},
+  q:{ja:"どこを はかる？",vi:"Đo ở đâu?",en:"Where to measure?"},
+  a:[{ja:"あしの うちがわ",vi:"Phía trong chân",en:"Inside of leg"},{ja:"あしの そとがわ",vi:"Phía ngoài chân",en:"Outside of leg"}],ok:0},
+ {id:"foot",icon:"🥾",min:20,max:32,step:0.5,
+  name:{ja:"あしの おおきさ（安全靴）",vi:"Cỡ chân (giày bảo hộ)",en:"Foot length (safety shoes)"},
+  how:{ja:["くつしたを はきます。","かみの うえに たちます。","かかと と いちばん ながい ゆびの さき に しるしを つけます。","しるし から しるし まで はかります。0.5cm きざみ。"],
+       vi:["Mang tất.","Đứng lên tờ giấy.","Đánh dấu gót chân và đầu ngón chân dài nhất.","Đo giữa hai vết. Làm tròn 0,5 cm."],
+       en:["Wear socks.","Stand on a sheet of paper.","Mark the heel and the tip of the longest toe.","Measure between the marks (0.5 cm steps)."]},
+  q:{ja:"くつしたは？",vi:"Tất thì sao?",en:"Socks?"},
+  a:[{ja:"はく",vi:"Mang tất",en:"Wear"},{ja:"はかない",vi:"Không mang",en:"No socks"}],ok:0}
+];
+
+/* サイズの めやす（架空の表） */
+const TOP=[["S",88],["M",96],["L",104],["LL",112],["3L",120],["4L",999]];
+const BTM=[["S",76],["M",84],["L",92],["LL",100],["3L",108],["4L",999]];
+const pick=(tbl,v)=>tbl.find(r=>v<r[1])[0];
+
+/* ===== じょうたい ===== */
+let lang="ja", step=0, person=newPerson(), people=[];
+function newPerson(){return{name:"",v:{},quiz:{}}}
+const N=ITEMS.length, $=s=>document.querySelector(s), main=$("#main");
+
+/* ===== からだの え ===== */
+function figure(id){
+ const on=k=>id===k?"m on":"m";
+ return `<svg viewBox="0 0 200 400" aria-hidden="true">
+  <circle class="body-part" cx="100" cy="42" r="24"/>
+  <rect class="body-part" x="91" y="64" width="18" height="16" rx="4"/>
+  <path class="body-part" d="M40 160 L58 88 L66 92 L52 160 L50 214 L40 214 Z"/>
+  <path class="body-part" d="M160 160 L142 88 L134 92 L148 160 L150 214 L160 214 Z"/>
+  <path class="body-part" d="M60 86 Q100 76 140 86 L146 148 Q138 172 142 198 L150 230 L50 230 L58 198 Q62 172 54 148 Z"/>
+  <path class="body-part" d="M52 228 L98 228 L95 372 L70 372 Z"/>
+  <path class="body-part" d="M102 228 L148 228 L130 372 L105 372 Z"/>
+  <ellipse class="body-part" cx="80" cy="380" rx="20" ry="7"/>
+  <ellipse class="body-part" cx="120" cy="380" rx="20" ry="7"/>
+  <g class="${on('height')}"><path class="mline" d="M178 18 L178 386 M171 26 L178 18 L185 26 M171 378 L178 386 L185 378"/><path d="M100 18 L182 18" stroke="#ff8a00" stroke-dasharray="4 4" stroke-width="2"/></g>
+  <g class="${on('chest')}"><ellipse class="mline" cx="100" cy="116" rx="50" ry="9"/></g>
+  <g class="${on('waist')}"><ellipse class="mline" cx="100" cy="166" rx="44" ry="8"/></g>
+  <g class="${on('hip')}"><ellipse class="mline" cx="100" cy="214" rx="54" ry="9"/></g>
+  <g class="${on('inseam')}"><path class="mline" d="M99 232 L99 372 M93 240 L99 232 L105 240 M93 364 L99 372 L105 364"/></g>
+  <g class="${on('foot')}"><path class="mline" d="M100 394 L140 394 M106 389 L100 394 L106 399 M134 389 L140 394 L134 399"/></g>
+ </svg>`;
+}
+
+/* ===== がめん ===== */
+function render(){
+ const t=T[lang];
+ document.documentElement.lang=lang;
+ $("#title").textContent=t.title;
+ // てん
+ $("#dots").innerHTML=Array.from({length:N+2},(_,i)=>`<span class="dot ${i<step?'done':i===step?'now':''}"></span>`).join("");
+ const back=$("#back"), next=$("#next");
+ back.style.display=step===0?"none":"";
+ back.textContent=t.back;
+
+ if(step===0){
+  main.innerHTML=`<section class="card">
+   <h2><span class="icon">🤝</span>${t.introH}</h2>
+   <div class="pair"><div><b>🧍</b>${t.roleA}</div><div><b>📐</b>${t.roleB}</div></div>
+   <p>${t.introP}</p>
+   <ul class="tips">${t.tips.map((x,i)=>`<li data-i="${i+1}">${x}</li>`).join("")}</ul>
+   <label><b>${t.nameL}</b>
+   <input class="text-in" id="name" placeholder="${t.nameP}" value="${esc(person.name)}" autocomplete="off"></label>
+  </section>`;
+  $("#name").oninput=e=>person.name=e.target.value;
+  next.textContent=t.start; next.disabled=false;
+ }
+ else if(step<=N){
+  const it=ITEMS[step-1], val=person.v[it.id], qd=person.quiz[it.id];
+  main.innerHTML=`<section class="card">
+   <div class="step-no">${t.stepOf(step,N)}</div>
+   <h2><span class="icon">${it.icon}</span>${it.name[lang]}</h2>
+   <div class="fig">${figure(it.id)}</div>
+   <div class="how"><ol>${it.how[lang].map(x=>`<li>${x}</li>`).join("")}</ol></div>
+   <div class="quiz"><p>✅ ${t.quizH} ${it.q[lang]}</p>
+    <div class="choices">${it.a.map((a,i)=>`<button class="choice ${qd&&i===it.ok?'ok':''}" data-i="${i}">${a[lang]}</button>`).join("")}</div>
+   </div>
+   <div class="input-area ${qd?'open':''}" id="ia">
+    <label for="val">${t.inputL}</label>
+    <div class="num">
+     <button id="minus" aria-label="minus">−</button>
+     <div class="field"><input id="val" type="number" inputmode="decimal" step="${it.step}" min="${it.min}" max="${it.max}" value="${val??''}" placeholder="—"><span class="unit">cm</span></div>
+     <button id="plus" aria-label="plus">＋</button>
+    </div>
+    <div class="msg" id="msg"></div>
+   </div>
+  </section>`;
+  main.querySelectorAll(".choice").forEach(b=>b.onclick=()=>{
+   const i=+b.dataset.i;
+   if(i===it.ok){
+    if(!person.quiz[it.id]){person.quiz[it.id]=true;hanamaru();}
+    b.classList.add("ok"); $("#ia").classList.add("open");
+    setTimeout(()=>$("#val").focus({preventScroll:true}),700);
+   }else{b.classList.remove("ng");void b.offsetWidth;b.classList.add("ng");}
+  });
+  const inp=$("#val");
+  const check=(celebrate)=>{
+   const v=parseFloat(inp.value), m=$("#msg");
+   if(inp.value===""){m.textContent="";m.className="msg";delete person.v[it.id];next.disabled=true;return}
+   if(isNaN(v)||v<it.min||v>it.max){m.textContent=t.err(it.min,it.max);m.className="msg err";delete person.v[it.id];next.disabled=true;return}
+   const was=person.v[it.id]!==undefined;
+   person.v[it.id]=v; m.textContent=t.good; m.className="msg good"; next.disabled=false;
+   if(celebrate&&!was) hanamaru();
+  };
+  inp.oninput=()=>check(false);
+  inp.onchange=()=>check(true);
+  inp.onkeydown=e=>{if(e.key==="Enter"){inp.blur();check(true)}};
+  const bump=d=>{
+   let v=parseFloat(inp.value); if(isNaN(v)) v=Math.round((it.min+it.max)/2);
+   else v=Math.min(it.max,Math.max(it.min,v+d));
+   inp.value=+v.toFixed(1); check(false);
+  };
+  $("#minus").onclick=()=>bump(-it.step); $("#plus").onclick=()=>bump(it.step);
+  next.textContent=step===N?t.finish:t.next;
+  next.disabled=person.v[it.id]===undefined;
+  if(val!==undefined) check(false);
+ }
+ else{
+  const v=person.v, nm=person.name.trim()||t.noName;
+  const top=pick(TOP,v.chest), btm=pick(BTM,v.waist);
+  main.innerHTML=`<section class="card">
+   <h2><span class="icon">🎉</span>${esc(t.resH(nm))}</h2>
+   <div class="size-box">
+    <div>${t.shirt}<b>${top}</b></div>
+    <div>${t.pants}<b>${btm}</b></div>
+    <div>${t.shoes}<b>${v.foot}</b></div>
+   </div>
+   <p class="note">${t.sizeNote}</p>
+   <table>${ITEMS.map(it=>`<tr><td>${it.icon} ${it.name[lang]}</td><td class="v">${v[it.id]} cm</td></tr>`).join("")}</table>
+   <div class="mini">
+    <button class="btn main" id="copy">📋 ${t.copy}</button>
+    <button class="btn sub" id="again">${t.again}</button>
+   </div>
+   <p class="note">${t.noSave}</p>
+   ${people.length?`<div class="people"><h3>${t.listH}</h3><table>${people.map(p=>`<tr><td>${esc(p.name||t.noName)}</td><td class="v">${pick(TOP,p.v.chest)} / ${pick(BTM,p.v.waist)} / ${p.v.foot}</td></tr>`).join("")}</table></div>`:""}
+  </section>`;
+  $("#copy").onclick=()=>copyText(summary(person));
+  $("#again").onclick=()=>{step=1;render();scrollTo({top:0,behavior:"smooth"})};
+  back.style.display="none";
+  next.textContent=t.nextP; next.disabled=false;
+ }
+}
+
+function summary(p){
+ const t=T[lang], v=p.v;
+ return [`【${p.name.trim()||t.noName}】`,
+  ...ITEMS.map(it=>`${it.name[lang]}: ${v[it.id]} cm`),
+  `${t.shirt}: ${pick(TOP,v.chest)} / ${t.pants}: ${pick(BTM,v.waist)} / ${t.shoes}: ${v.foot}`].join("\n");
+}
+function copyText(s){
+ const done=()=>toast(T[lang].copied);
+ if(navigator.clipboard&&window.isSecureContext){navigator.clipboard.writeText(s).then(done,()=>fallback(s,done))}
+ else fallback(s,done);
+}
+function fallback(s,done){
+ const ta=document.createElement("textarea");ta.value=s;ta.style.position="fixed";ta.style.opacity="0";
+ document.body.appendChild(ta);ta.select();try{document.execCommand("copy");done()}catch(e){}ta.remove();
+}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+
+let hanaTimer;
+function hanamaru(){
+ const h=$("#hana"), w=T[lang].hana;
+ $("#hanaWord").textContent=w[Math.floor(Math.random()*w.length)];
+ h.classList.remove("show"); void h.offsetWidth; h.classList.add("show");
+ if(navigator.vibrate) try{navigator.vibrate(40)}catch(e){}
+ clearTimeout(hanaTimer); hanaTimer=setTimeout(()=>h.classList.remove("show"),1300);
+}
+let toastTimer;
+function toast(s){const e=$("#toast");e.textContent=s;e.classList.add("show");clearTimeout(toastTimer);toastTimer=setTimeout(()=>e.classList.remove("show"),1600)}
+
+/* ===== ボタン ===== */
+$("#next").onclick=()=>{
+ if(step>N){people.push(person);person=newPerson();step=0}
+ else step++;
+ render(); scrollTo({top:0,behavior:"smooth"});
+};
+$("#back").onclick=()=>{if(step>0){step--;render();scrollTo({top:0,behavior:"smooth"})}};
+document.querySelectorAll(".lang button").forEach(b=>b.onclick=()=>{
+ lang=b.dataset.l;
+ document.querySelectorAll(".lang button").forEach(x=>x.classList.toggle("on",x===b));
+ render();
+});
+render();
+</script>
+</body>
+</html>
