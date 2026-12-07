@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>あいさつクイズ</title>
+<style>
+  :root{
+    --green:#2e7d4f; --green-d:#1f5c38; --green-l:#e6f3ea;
+    --ink:#22302a; --line:#cfe0d5; --bad:#c0392b; --bad-l:#fdecea; --gold:#e8a317;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0}
+  body{
+    font-family:"BIZ UDPGothic","Hiragino Sans","Yu Gothic UI","Meiryo",sans-serif;
+    color:var(--ink); background:#f5faf6; line-height:1.7; -webkit-text-size-adjust:100%;
+  }
+  .wrap{max-width:560px;margin:0 auto;padding:16px 16px 40px}
+  header{text-align:center;padding:8px 0 4px}
+  h1{font-size:1.5rem;margin:.2em 0;color:var(--green-d)}
+  h1 small{display:block;font-size:.85rem;color:#5b6f63;font-weight:normal}
+  ruby rt{font-size:.5em;font-weight:normal;color:#5b6f63}
+  .card{background:#fff;border:2px solid var(--line);border-radius:16px;padding:16px;margin:14px 0}
+  .tabs{display:flex;gap:8px;margin:12px 0}
+  .tab{flex:1;padding:12px 8px;border:2px solid var(--green);border-radius:14px;background:#fff;
+       color:var(--green-d);font-size:1.05rem;font-weight:bold;cursor:pointer;font-family:inherit}
+  .tab[aria-selected="true"]{background:var(--green);color:#fff}
+  .tab:focus-visible,.choice:focus-visible,.btn:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+  .scene{font-size:.95rem;color:var(--green-d);font-weight:bold;margin-bottom:4px}
+  .says{font-size:1.25rem;font-weight:bold;line-height:1.9}
+  .bow{display:inline-block;margin-top:4px;padding:2px 12px;background:var(--green-l);
+       border-radius:999px;font-size:.9rem;color:var(--green-d)}
+  .step{color:#5b6f63;font-size:.95rem}
+  .learn-item{animation:fadeUp .4s ease both}
+  .learn-item:nth-child(2){animation-delay:.07s}.learn-item:nth-child(3){animation-delay:.14s}.learn-item:nth-child(4){animation-delay:.21s}
+  /* quiz */
+  .progress{height:10px;background:var(--line);border-radius:999px;overflow:hidden;margin:6px 0 2px}
+  .progress i{display:block;height:100%;width:0;background:var(--green);transition:width .4s ease}
+  .count{text-align:right;font-size:.9rem;color:#5b6f63}
+  .q-label{font-size:.95rem;color:#5b6f63}
+  .pic{font-size:3.6rem;line-height:1.2;text-align:center;margin:2px 0}
+  .pic-s{font-size:2.2rem;line-height:1.2;margin-bottom:2px}
+  .bowpic{font-size:1.1rem}
+  .q-scene{text-align:center;font-size:1.35rem;font-weight:bold;margin:2px 0 10px}
+  .choices{display:grid;gap:10px}
+  .choice{display:block;width:100%;text-align:left;padding:14px 14px;min-height:56px;border:2px solid var(--line);
+          border-radius:14px;background:#fff;font-size:1.1rem;font-family:inherit;color:var(--ink);cursor:pointer;
+          transition:transform .15s ease, background .2s ease, border-color .2s ease}
+  .choice:hover{border-color:var(--green)}
+  .choice:active{transform:scale(.98)}
+  .choice.ok{background:var(--green-l);border-color:var(--green);animation:pop .45s ease}
+  .choice.ng{background:var(--bad-l);border-color:var(--bad);animation:shake .4s ease}
+  .choice[disabled]{cursor:default}
+  .feedback{margin-top:12px;padding:12px 14px;border-radius:14px;display:none;position:relative}
+  .feedback.show{display:block;animation:fadeUp .35s ease both}
+  .feedback.good{background:var(--green-l);border:2px solid var(--green)}
+  .feedback.bad{background:var(--bad-l);border:2px solid var(--bad)}
+  .feedback b{font-size:1.15rem}
+  .btn{display:block;width:100%;margin-top:12px;padding:14px;border:0;border-radius:14px;background:var(--green);
+       color:#fff;font-size:1.1rem;font-weight:bold;font-family:inherit;cursor:pointer;transition:transform .15s ease}
+  .btn:active{transform:scale(.98)}
+  .btn.sub{background:#fff;color:var(--green-d);border:2px solid var(--green)}
+  .hanamaru{position:absolute;right:8px;top:-34px;width:84px;height:84px;pointer-events:none}
+  .hanamaru svg{width:100%;height:100%;overflow:visible}
+  .hanamaru .petal{fill:#ffd1dc;stroke:#e0607e;stroke-width:2;transform-origin:50px 50px;animation:bloom .5s ease both}
+  .hanamaru .ring{fill:none;stroke:#e0607e;stroke-width:5;stroke-linecap:round;stroke-dasharray:260;stroke-dashoffset:260;animation:draw .7s .25s ease forwards}
+  .result{text-align:center}
+  .score{font-size:2.6rem;font-weight:bold;color:var(--green-d);margin:.1em 0}
+  .hidden{display:none}
+  @keyframes fadeUp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+  @keyframes pop{0%{transform:scale(1)}50%{transform:scale(1.04)}100%{transform:scale(1)}}
+  @keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+  @keyframes bloom{from{opacity:0;transform:scale(.2) rotate(var(--r,0deg))}to{opacity:1;transform:scale(1) rotate(var(--r,0deg))}}
+  @keyframes draw{to{stroke-dashoffset:0}}
+  @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>あいさつクイズ<small>まいにちの あいさつを おぼえよう</small></h1>
+  </header>
+
+  <div class="tabs" role="tablist">
+    <button class="tab" role="tab" id="tab-learn" aria-selected="true" aria-controls="learn">
+      <ruby>習<rt>なら</rt></ruby>う</button>
+    <button class="tab" role="tab" id="tab-quiz" aria-selected="false" aria-controls="quiz">クイズ</button>
+  </div>
+
+  <!-- ならう -->
+  <section id="learn" role="tabpanel" aria-labelledby="tab-learn"></section>
+
+  <!-- クイズ -->
+  <section id="quiz" role="tabpanel" aria-labelledby="tab-quiz" class="hidden">
+    <div id="quiz-body">
+      <div class="count"><span id="qnum">1</span> / <span id="qtotal">4</span></div>
+      <div class="progress"><i id="bar"></i></div>
+      <div class="card">
+        <div class="q-label">この とき、なんと いいますか？</div>
+        <div class="pic" id="qpic" aria-hidden="true"></div>
+        <div class="q-scene" id="qscene"></div>
+        <div class="choices" id="choices"></div>
+        <div class="feedback" id="feedback" aria-live="polite"></div>
+      </div>
+      <button class="btn hidden" id="next">つぎへ</button>
+    </div>
+    <div id="result" class="card result hidden">
+      <div>けっか</div>
+      <div class="score"><span id="score">0</span> / <span id="total2">4</span></div>
+      <p id="msg"></p>
+      <button class="btn" id="again">もういちど</button>
+      <button class="btn sub" id="goLearn">もういちど <ruby>習<rt>なら</rt></ruby>う</button>
+    </div>
+  </section>
+</div>
+
+<script>
+(function(){
+  // 講習で教えているあいさつ（ポスターのとおり）
+  var DATA = [
+    { icon:'🏢☀️', scene: '<ruby>事務所<rt>じむしょ</rt></ruby>（<ruby>研修所<rt>けんしゅうじょ</rt></ruby>）に<ruby>来<rt>き</rt></ruby>たとき',
+      pre: '',
+      say: 'おはようございます。よろしくおねがいします',
+      bow: true },
+    { icon:'📖🔔', scene: '<ruby>授業<rt>じゅぎょう</rt></ruby>の<ruby>前<rt>まえ</rt></ruby>',
+      pre: '<ruby>起立<rt>きりつ</rt></ruby>、<ruby>礼<rt>れい</rt></ruby>',
+      say: 'どうぞ、よろしくおねがいします',
+      bow: true },
+    { icon:'📖👏', scene: '<ruby>授業<rt>じゅぎょう</rt></ruby>が<ruby>終<rt>お</rt></ruby>わったとき',
+      pre: '<ruby>起立<rt>きりつ</rt></ruby>、<ruby>礼<rt>れい</rt></ruby>',
+      say: 'どうも、ありがとうございました',
+      bow: true },
+    { icon:'🌇🚶', scene: '<ruby>帰<rt>かえ</rt></ruby>るとき',
+      pre: '',
+      say: 'おつかれさまでした。お<ruby>先<rt>さき</rt></ruby>に<ruby>失礼<rt>しつれい</rt></ruby>します',
+      bow: true }
+  ];
+  var GOREI = '<ruby>号令<rt>ごうれい</rt></ruby>の<ruby>人<rt>ひと</rt></ruby>';
+  var BOW = '<ruby>一礼<rt>いちれい</rt></ruby>';
+
+  function $(id){ return document.getElementById(id); }
+  function shuffle(a){
+    a = a.slice();
+    for (var i=a.length-1;i>0;i--){ var j=Math.floor(Math.random()*(i+1)); var t=a[i]; a[i]=a[j]; a[j]=t; }
+    return a;
+  }
+
+  // ---- ならう ----
+  function renderLearn(){
+    var html = '';
+    DATA.forEach(function(d){
+      html += '<div class="card learn-item">' +
+        '<div class="pic-s" aria-hidden="true">' + d.icon + '</div>' +
+        '<div class="scene">○ ' + d.scene + '</div>' +
+        (d.pre ? '<div class="step">' + GOREI + '：' + d.pre + ' →</div>' : '') +
+        '<div class="says">' + d.say + '</div>' +
+        '<span class="bow">（<span class="bowpic" aria-hidden="true">🙇</span> ' + BOW + '）</span>' +
+        '</div>';
+    });
+    html += '<button class="btn" id="toQuiz">クイズを やってみる</button>';
+    $('learn').innerHTML = html;
+    $('toQuiz').onclick = function(){ showTab('quiz'); startQuiz(); };
+  }
+
+  // ---- タブ ----
+  function showTab(name){
+    var isQuiz = name === 'quiz';
+    $('learn').classList.toggle('hidden', isQuiz);
+    $('quiz').classList.toggle('hidden', !isQuiz);
+    $('tab-learn').setAttribute('aria-selected', String(!isQuiz));
+    $('tab-quiz').setAttribute('aria-selected', String(isQuiz));
+    window.scrollTo({top:0});
+  }
+  $('tab-learn').onclick = function(){ showTab('learn'); };
+  $('tab-quiz').onclick = function(){ showTab('quiz'); if(!order.length || done) startQuiz(); };
+
+  // ---- クイズ ----
+  var order = [], idx = 0, score = 0, answered = false, done = false;
+
+  function startQuiz(){
+    order = shuffle(DATA.map(function(_,i){return i;}));
+    idx = 0; score = 0; done = false;
+    $('qtotal').textContent = order.length;
+    $('total2').textContent = order.length;
+    $('result').classList.add('hidden');
+    $('quiz-body').classList.remove('hidden');
+    showQuestion();
+  }
+
+  function showQuestion(){
+    answered = false;
+    var d = DATA[order[idx]];
+    $('qnum').textContent = idx + 1;
+    $('bar').style.width = (idx / order.length * 100) + '%';
+    $('qpic').innerHTML = d.icon;
+    $('qscene').innerHTML = d.scene;
+    var fb = $('feedback'); fb.className = 'feedback'; fb.innerHTML = '';
+    $('next').classList.add('hidden');
+    $('next').textContent = (idx === order.length - 1) ? 'けっかを みる' : 'つぎへ';
+
+    // 3つの選択肢：正解 + ほかの場面のあいさつ2つ
+    var others = shuffle(DATA.map(function(_,i){return i;}).filter(function(i){return i!==order[idx];})).slice(0,2);
+    var opts = shuffle([order[idx]].concat(others));
+    var box = $('choices'); box.innerHTML = '';
+    opts.forEach(function(i){
+      var b = document.createElement('button');
+      b.className = 'choice'; b.type = 'button';
+      b.innerHTML = DATA[i].say;
+      b.onclick = function(){ answer(b, i === order[idx]); };
+      box.appendChild(b);
+    });
+  }
+
+  var HANAMARU =
+    '<div class="hanamaru" aria-hidden="true"><svg viewBox="0 0 100 100">' +
+    [0,60,120,180,240,300].map(function(r){
+      return '<ellipse class="petal" style="--r:'+r+'deg" cx="50" cy="22" rx="9" ry="14" transform="rotate('+r+' 50 50)"/>';
+    }).join('') +
+    '<path class="ring" d="M50 14 C 78 12, 90 40, 84 62 C 78 84, 40 92, 22 72 C 6 52, 20 18, 52 16 C 62 15, 70 20, 74 26"/>' +
+    '</svg></div>';
+
+  function answer(btn, ok){
+    if (answered) return;
+    answered = true;
+    var d = DATA[order[idx]];
+    var all = document.querySelectorAll('.choice');
+    all.forEach(function(c){ c.disabled = true; });
+    var fb = $('feedback');
+    if (ok){
+      score++;
+      btn.classList.add('ok');
+      fb.className = 'feedback show good';
+      fb.innerHTML = HANAMARU + '<b>せいかい！</b><br>ことばの あとに、🙇 ' + BOW + 'を します。';
+    } else {
+      btn.classList.add('ng');
+      all.forEach(function(c){
+        if (c.innerHTML === d.say) c.classList.add('ok');
+      });
+      fb.className = 'feedback show bad';
+      fb.innerHTML = '<b>ざんねん。</b><br>この ときは、「' + d.say + '」です。<br>ことばの あとに、🙇 ' + BOW + 'を します。';
+    }
+    if (d.pre){
+      fb.innerHTML += '<br><span class="step">' + GOREI + 'が「' + d.pre + '」と<ruby>言<rt>い</rt></ruby>ったあとに、<ruby>言<rt>い</rt></ruby>います。</span>';
+    }
+    $('next').classList.remove('hidden');
+    $('bar').style.width = ((idx + 1) / order.length * 100) + '%';
+  }
+
+  $('next').onclick = function(){
+    if (idx < order.length - 1){ idx++; showQuestion(); }
+    else { showResult(); }
+  };
+
+  function showResult(){
+    done = true;
+    $('quiz-body').classList.add('hidden');
+    $('result').classList.remove('hidden');
+    $('score').textContent = score;
+    var m;
+    if (score === order.length) m = 'ぜんぶ せいかい！ すばらしいです。<br>あした、ほんとうに つかってみましょう。';
+    else if (score >= order.length - 1) m = 'もう すこしです！<br>まちがえた ところを もういちど みましょう。';
+    else m = 'だいじょうぶ。<br>「ならう」を みてから、もういちど やってみましょう。';
+    $('msg').innerHTML = m;
+  }
+  $('again').onclick = startQuiz;
+  $('goLearn').onclick = function(){ showTab('learn'); };
+
+  renderLearn();
+})();
+</script>
+</body>
+</html>
