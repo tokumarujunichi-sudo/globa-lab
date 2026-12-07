@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>日本語試験ナビ｜JLPT・JFT-Basic</title>
 <style>
-@import url('https://fonts.googleapis.com/css2?family=BIZ+UDPGothic:wght@400;700&display=swap');
+@import url("https://fonts.googleapis.com/css2?family=BIZ+UDPGothic:wght@400;700&family=Noto+Sans:wght@400;700&family=Noto+Sans+Sinhala:wght@400;700&display=swap");
 :root{
   --green:#2e7d32; --green-d:#1b5e20; --green-l:#e8f5e9; --cream:#fffdf6;
   --ink:#24302a; --muted:#5f6d64; --line:#d7e3d9; --warn:#b45309; --warn-l:#fff4e0;
@@ -62,329 +62,488 @@ ol.steps li::before{content:counter(s);position:absolute;left:0;top:4px;width:32
 a{color:var(--green-d)}
 footer{text-align:center;color:var(--muted);font-size:.8rem;padding:20px}
 .row{display:flex;gap:10px;flex-wrap:wrap;margin-top:10px}
+.tabs{display:flex;gap:6px;max-width:720px;margin:-18px auto 0;padding:0 16px}
+.tab{flex:1;background:#fff;border:1px solid var(--line);border-bottom:0;border-radius:14px 14px 0 0;
+  padding:10px 4px;font:inherit;font-weight:700;color:var(--muted);cursor:pointer}
+.tab.on{color:var(--green-d);box-shadow:0 -3px 0 var(--green) inset}
+.spot{border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin:12px 0;background:#fff}
+.spot h3{margin:0 0 2px;color:var(--ink)}
+.spot .yen{float:right;background:var(--green-l);color:var(--green-d);border-radius:999px;padding:0 12px;font-weight:700;font-size:.9rem}
+.spot p{margin:6px 0;font-size:.95rem}
+.spot .meta{font-size:.85rem;color:var(--muted)}
+.chip{display:inline-block;font-size:.75rem;background:#f1f5f2;border-radius:6px;padding:0 8px;margin:2px 4px 2px 0;color:var(--muted)}
+.chip.pork{background:#fdecea;color:#b3261e}
+.maplink{font-size:.9rem;font-weight:700}
+.count{color:var(--muted);font-size:.9rem}
+label.chk{display:flex;align-items:center;gap:8px;margin-top:10px;cursor:pointer}
+label.chk input{width:20px;height:20px;accent-color:var(--green)}
+.phr{display:flex;justify-content:space-between;gap:10px;border-bottom:1px solid var(--line);padding:10px 0;flex-wrap:wrap}
+.phr span:last-child{color:var(--muted);font-size:.9rem}
+body.lang-vi{font-family:"Noto Sans","Segoe UI",Arial,sans-serif}
+body.lang-si{font-family:"Noto Sans Sinhala","Iskoola Pota","Nirmala UI",sans-serif;line-height:2}
+.langs{display:flex;gap:6px;flex-wrap:wrap}
+.lang-btn{background:transparent;color:#fff;border:2px solid rgba(255,255,255,.7);border-radius:999px;padding:4px 12px;font:inherit;font-size:.85rem;font-weight:700;cursor:pointer}
+.lang-btn.on{background:#fff;color:var(--green-d);border-color:#fff}
+.lang-btn[data-lang=vi]{font-family:"Noto Sans",sans-serif}.lang-btn[data-lang=si]{font-family:"Noto Sans Sinhala",sans-serif}
+.furi-row{margin-top:8px}
+body:not(.lang-ja) .furi-btn{display:none}
+.jp-sub{display:block;font-size:.8rem;color:var(--muted)}
+/* --- おでかけガイド：絵つきカード --- */
+.spot.pic{display:grid;grid-template-columns:92px minmax(0,1fr);gap:14px;padding:0;overflow:hidden}
+.spot.pic .thumb{display:flex;align-items:center;justify-content:center;font-size:48px;min-height:100%}
+.spot.pic .body{padding:14px 14px 14px 0}
+.spot.pic .yen{float:none;display:inline-block;margin-bottom:4px}
+.choice .ic{font-size:30px;display:block;line-height:1.3}
+.tab .ic{display:block;font-size:22px;line-height:1.2}
+.meta-ic{display:inline-block;width:1.4em}
+.hero{display:flex;gap:10px;font-size:34px;margin-top:6px;flex-wrap:wrap}
+@media(max-width:420px){.spot.pic{grid-template-columns:72px minmax(0,1fr)}.spot.pic .thumb{font-size:38px}}
 
 </style>
-<script>
-/* =========================================================
-   日本語試験ナビ ― 日程データ
-   ★日程が公式に発表されたら、このファイルだけ直せばOK★
-   status: "確定" = 公式発表ずみ / "見込み" = 例年の流れから予想
-   open  : 受付開始日（計算用の日付。見込みのときは目安の日）
-   openLabel : 画面に出す受付開始の書き方
-   最終確認：2026年12月7日
-   ========================================================= */
-
-const UPDATED = "2026年12月7日";
-
-/* ---------- JLPT（日本語能力試験）日本国内 ---------- */
-const JLPT_SESSIONS = [
-  {
-    name: "2027年 第1回（7月）",
-    test: "2027-07-04", testLabel: "2027年7月4日（日）",
-    open: "2027-03-22", openLabel: "2027年3月下旬ごろ",
-    close: "2027-04-15", closeLabel: "4月中旬ごろ",
-    status: "見込み"
-  },
-  {
-    name: "2027年 第2回（12月）",
-    test: "2027-12-05", testLabel: "2027年12月5日（日）",
-    open: "2027-08-23", openLabel: "2027年8月下旬ごろ",
-    close: "2027-09-06", closeLabel: "9月上旬ごろ",
-    status: "見込み"
-  },
-  {
-    name: "2028年 第1回（7月）",
-    test: "2028-07-02", testLabel: "2028年7月2日（日）",
-    open: "2028-03-21", openLabel: "2028年3月下旬ごろ",
-    close: "2028-04-14", closeLabel: "4月中旬ごろ",
-    status: "見込み"
-  }
-];
-const JLPT_FEE = "7,500円（2026年第2回の金額）";
-
-/* ---------- JFT-Basic（国際交流基金日本語基礎テスト）日本国内 ---------- */
-/* 2か月ずつの「テスト実施回」。予約開始は実施回の少し前。 */
-const JFT_TERMS = [
-  { name: "2026年12月〜2027年1月テスト", months: ["2026-12","2027-01"], open: "2026-11-25", openLabel: "2026年11月下旬（受付中）", status: "確定" },
-  { name: "2027年2月〜3月テスト",       months: ["2027-02","2027-03"], open: "2027-01-22", openLabel: "2027年1月下旬ごろ", status: "確定" },
-  { name: "2027年4月〜5月テスト",       months: ["2027-04","2027-05"], open: "2027-04-02", openLabel: "2027年4月上旬ごろ", status: "見込み" },
-  { name: "2027年6月〜7月テスト",       months: ["2027-06","2027-07"], open: "2027-05-25", openLabel: "2027年5月下旬ごろ", status: "見込み" },
-  { name: "2027年8月〜9月テスト",       months: ["2027-08","2027-09"], open: "2027-07-23", openLabel: "2027年7月下旬ごろ", status: "見込み" },
-  { name: "2027年10月〜11月テスト",     months: ["2027-10","2027-11"], open: "2027-09-24", openLabel: "2027年9月下旬ごろ", status: "見込み" },
-  { name: "2027年12月〜2028年1月テスト", months: ["2027-12","2028-01"], open: "2027-11-24", openLabel: "2027年11月下旬ごろ", status: "見込み" },
-  { name: "2028年2月〜3月テスト",       months: ["2028-02","2028-03"], open: "2028-01-24", openLabel: "2028年1月下旬ごろ", status: "見込み" }
-];
-const JFT_FEE = "10,000円";
-
-/* ---------- 公式サイト ---------- */
-const LINKS = {
-  jlptOfficial: "https://www.jlpt.jp/",
-  jees: "https://www.jees-jlpt.jp/",
-  jftOfficial: "https://www.jpf.go.jp/jft-basic/",
-  jftSchedule: "https://www.jpf.go.jp/jft-basic/schedule/",
-  prometric: "https://www.prometric-jp.com/ssw/test_list/archives/1"
-};
-
-</script>
 </head>
-<body>
+<body class="lang-ja">
 <header>
   <div class="inner">
     <div class="topbar">
-      <h1>[日本語|にほんご][試験|しけん]ナビ</h1>
-      <button class="furi-btn" id="furiBtn">ふりがな OFF</button>
+      <h1 data-t="title"></h1>
+      <div class="langs">
+        <button class="lang-btn" data-lang="ja">日本語</button>
+        <button class="lang-btn" data-lang="vi">Tiếng Việt</button>
+        <button class="lang-btn" data-lang="si">සිංහල</button>
+      </div>
     </div>
-    <p>JLPT・JFT-Basic の [日|ひ]にちと [申|もう]し[込|こ]みが わかります</p>
+    <p data-t="sub"></p>
+    <div class="furi-row"><button class="furi-btn" id="furiBtn"></button></div>
   </div>
 </header>
 
 <main id="app">
 <div id="qview">
-  <!-- STEP 1 -->
   <section class="card" id="s1">
-    <span class="step-no">しつもん 1</span>
-    <h2>どの [試験|しけん]を [受|う]けたいですか？</h2>
+    <span class="step-no" data-t="q1no"></span>
+    <h2 data-t="q1"></h2>
     <div class="choices">
-      <button class="choice" data-test="jlpt"><b>JLPT</b><small>[日本語能力試験|にほんごのうりょくしけん]<br>N5〜N1。[年|ねん]2[回|かい]</small></button>
-      <button class="choice" data-test="jft"><b>JFT-Basic</b><small>[日本語基礎|にほんごきそ]テスト<br>コンピューター。ほぼ[毎月|まいつき]</small></button>
-      <button class="choice" data-test="unknown"><b>わからない</b><small>ちがいを [見|み]る</small></button>
+      <button class="choice" data-test="jlpt"><b>JLPT</b><small data-t="jlptSmall"></small></button>
+      <button class="choice" data-test="jft"><b>JFT-Basic</b><small data-t="jftSmall"></small></button>
+      <button class="choice" data-test="unknown"><b data-t="unk"></b><small data-t="unkS"></small></button>
     </div>
     <div id="compare" class="hidden">
-      <h3>2つの [試験|しけん]の ちがい</h3>
+      <h3 data-t="cmpH"></h3>
       <table>
         <tr><th></th><td><b>JLPT</b></td><td><b>JFT-Basic</b></td></tr>
-        <tr><th>いつ</th><td>7[月|がつ]と12[月|がつ]（[年|ねん]2[回|かい]）</td><td>ほぼ [毎月|まいつき]</td></tr>
-        <tr><th>どうやって</th><td>[紙|かみ]に [書|か]く</td><td>コンピューター</td></tr>
-        <tr><th>レベル</th><td>N5（やさしい）〜N1（むずかしい）</td><td>A1・A2.1・A2.2</td></tr>
-        <tr><th>[結果|けっか]</th><td>[約|やく]2か[月|げつ]あと</td><td>すぐ わかる</td></tr>
-        <tr><th>お[金|かね]</th><td><span id="jlptFee"></span></td><td><span id="jftFee"></span></td></tr>
+        <tr><th data-t="when"></th><td data-t="jlptWhen"></td><td data-t="jftWhen"></td></tr>
+        <tr><th data-t="how"></th><td data-t="jlptHow"></td><td data-t="jftHow"></td></tr>
+        <tr><th data-t="level"></th><td data-t="jlptLv"></td><td>A1・A2.1・A2.2</td></tr>
+        <tr><th data-t="res"></th><td data-t="jlptRes"></td><td data-t="jftRes"></td></tr>
+        <tr><th data-t="fee"></th><td data-t="jlptFee"></td><td data-t="jftFee"></td></tr>
       </table>
-      <div class="info">JFT-Basic は「[特定技能|とくていぎのう]1[号|ごう]」「[育成就労|いくせいしゅうろう]」の [申請|しんせい]に つかいます。<br>どちらが いいか まよったら、[組合|くみあい]の [先生|せんせい]に [聞|き]いてください。</div>
+      <div class="info" data-t="cmpInfo"></div>
     </div>
   </section>
 
-  <!-- STEP 2 (JLPT only) -->
   <section class="card hidden" id="s2">
-    <span class="step-no">しつもん 2</span>
-    <h2>どの レベルを [受|う]けたいですか？</h2>
+    <span class="step-no" data-t="q2no"></span>
+    <h2 data-t="q2"></h2>
     <div class="choices" id="levels"></div>
   </section>
 
-  <!-- STEP 3 -->
   <section class="card hidden" id="s3">
-    <span class="step-no" id="s3no">しつもん 3</span>
-    <h2>いつごろ [受|う]けたいですか？</h2>
+    <span class="step-no" id="s3no"></span>
+    <h2 data-t="q3"></h2>
     <select id="month"></select>
-    <div class="row"><button class="btn" id="go">しらべる</button></div>
+    <div class="row"><button class="btn" id="go" data-t="go"></button></div>
   </section>
 
-  <!-- RESULT -->
   <section class="card hidden" id="result"></section>
 </div>
+
 <div id="tview" class="hidden">
-  <div class="row" style="margin-bottom:12px"><button class="btn sub" id="backBtn">← [質問|しつもん]に もどる</button></div>
+  <div class="row" style="margin-bottom:12px"><button class="btn sub" id="backBtn" data-t="back"></button></div>
+  <section class="card" id="mine"></section>
 
-  <section class="card hidden" id="mine"></section>
-
-  <!-- JLPT -->
-  <section class="card" id="jlpt">
+  <section class="card" id="jlptTz">
     <span class="step-no">JLPT</span>
-    <h2>JLPT（[日本語能力試験|にほんごのうりょくしけん]）の [申|もう]し[込|こ]み</h2>
-    <p>[日本|にほん]で [受|う]ける [人|ひと]は、インターネットで [申|もう]し[込|こ]みます。</p>
-    <h3>[申|もう]し[込|こ]みの [前|まえ]に [準備|じゅんび]</h3>
-    <ul>
-      <li>[自分|じぶん]の メールアドレス</li>
-      <li>[在留|ざいりゅう]カード（[名前|なまえ]を [正|ただ]しく [書|か]くため）</li>
-      <li>[試験|しけん]の [結果|けっか]を [受|う]け[取|と]る [住所|じゅうしょ]</li>
-    </ul>
-    <h3>やること</h3>
-    <ol class="steps">
-      <li><b>MyJLPT に [登録|とうろく]する</b><br>JEES のサイトで [登録|とうろく]します。[登録|とうろく]は いつでも できます。<b>[受付|うけつけ]の [前|まえ]に [終|お]わらせましょう。</b></li>
-      <li><b>[申|もう]し[込|こ]む・お[金|かね]を はらう</b><br>[受付|うけつけ]が はじまったら、MyJLPT で レベルと [場所|ばしょ]を えらんで [申|もう]し[込|こ]みます。</li>
-      <li><b>[組合|くみあい]に しらせる</b><br>[申|もう]し[込|こ]んだら、[組合|くみあい]の [先生|せんせい]に「[申|もう]し[込|こ]みました」と [伝|つた]えてください。</li>
-      <li><b>[受験票|じゅけんひょう]が とどく</b><br>[試験|しけん]の [日|ひ]に [持|も]って いきます。なくさないでください。</li>
-      <li><b>[試験|しけん]を [受|う]ける</b></li>
-      <li><b>[結果|けっか]を [見|み]る</b><br>MyJLPT で [見|み]られます。[合格|ごうかく]した [人|ひと]には [認定書|にんていしょ]が とどきます。</li>
-    </ol>
-    <div class="note">[受付|うけつけ]は [人|ひと]が [多|おお]くて、はやく [終|お]わることが あります。[受付|うけつけ]の [初日|しょにち]に [申|もう]し[込|こ]むのが [安心|あんしん]です。</div>
+    <h2 data-t="tzJh"></h2>
+    <p data-t="tzJp"></p>
+    <h3 data-t="prep"></h3>
+    <ul id="prepJ"></ul>
+    <h3 data-t="todo"></h3>
+    <ol class="steps" id="stepsJ"></ol>
+    <div class="note" data-t="tzJnote"></div>
     <div class="row">
-      <a class="btn" id="lnkJees" target="_blank" rel="noopener">JEES（[申|もう]し[込|こ]みサイト）</a>
-      <a class="btn sub" id="lnkJlpt" target="_blank" rel="noopener">JLPT [公式|こうしき]サイト</a>
+      <a class="btn" id="lnkJees" target="_blank" rel="noopener" data-t="btnJees"></a>
+      <a class="btn sub" id="lnkJlpt" target="_blank" rel="noopener" data-t="btnJlpt"></a>
     </div>
   </section>
 
-  <!-- JFT -->
-  <section class="card" id="jft">
+  <section class="card" id="jftTz">
     <span class="step-no">JFT-Basic</span>
-    <h2>JFT-Basic（[日本語基礎|にほんごきそ]テスト）の [予約|よやく]</h2>
-    <p>プロメトリックという [会社|かいしゃ]の サイトで [予約|よやく]します。</p>
-    <h3>[予約|よやく]の [前|まえ]に [準備|じゅんび]</h3>
-    <ul>
-      <li>[自分|じぶん]の メールアドレス</li>
-      <li>クレジットカード など（[日本|にほん]では [現金|げんきん]で はらえません）</li>
-      <li>[在留|ざいりゅう]カード（[試験|しけん]の [日|ひ]に かならず [持|も]って いく）</li>
-    </ul>
-    <h3>やること</h3>
-    <ol class="steps">
-      <li><b>プロメトリック ID を つくる</b><br>[予約|よやく]サイトで ID を つくります。</li>
-      <li><b>[日|ひ]にちと [会場|かいじょう]を しらべる</b><br>「[日本|にほん]」を えらんで、[行|い]ける [会場|かいじょう]と [日|ひ]を さがします。</li>
-      <li><b>[予約|よやく]する・お[金|かね]を はらう</b><br>[試験|しけん]の [日|ひ]の 3[営業日|えいぎょうび][前|まえ]まで [予約|よやく]できます。[変更|へんこう]・キャンセルも サイトで できます。</li>
-      <li><b>[組合|くみあい]に しらせる</b><br>[予約|よやく]したら、[組合|くみあい]の [先生|せんせい]に「[予約|よやく]しました」と [伝|つた]えてください。</li>
-      <li><b>[試験|しけん]を [受|う]ける</b><br>[在留|ざいりゅう]カードを [持|も]って いきます。[受付|うけつけ]で [顔|かお]の [写真|しゃしん]を とります。</li>
-      <li><b>[結果|けっか]</b><br>[試験|しけん]の あと すぐ わかります。「[判定結果通知書|はんていけっかつうちしょ]」は 5[営業日|えいぎょうび]までに でます。</li>
-    </ol>
-    <div class="note">・[受|う]けたあと、つぎは 45[日|にち] あけてください。<br>・いくつもの [日|ひ]を いっしょに [予約|よやく]することは できません。</div>
+    <h2 data-t="tzFh"></h2>
+    <p data-t="tzFp"></p>
+    <h3 data-t="prep"></h3>
+    <ul id="prepF"></ul>
+    <h3 data-t="todo"></h3>
+    <ol class="steps" id="stepsF"></ol>
+    <div class="note" data-t="tzFnote"></div>
     <div class="row">
-      <a class="btn" id="lnkProm" target="_blank" rel="noopener">プロメトリック（[予約|よやく]サイト）</a>
-      <a class="btn sub" id="lnkJft" target="_blank" rel="noopener">JFT-Basic [公式|こうしき]サイト</a>
+      <a class="btn" id="lnkProm" target="_blank" rel="noopener" data-t="btnProm"></a>
+      <a class="btn sub" id="lnkJft" target="_blank" rel="noopener" data-t="btnJft"></a>
     </div>
   </section>
 
   <section class="card">
-    <h2>こまったときは</h2>
-    <p>わからないことが あったら、[組合|くみあい]の [先生|せんせい]や [通訳|つうやく]スタッフに [聞|き]いてください。[一緒|いっしょ]に [申|もう]し[込|こ]みましょう。</p>
+    <h2 data-t="helpH"></h2>
+    <p data-t="helpP"></p>
   </section>
-
 </div>
 </main>
 
-<footer>
-  [日程|にってい]は <span id="upd"></span> に しらべました。「[見込|みこ]み」は [予想|よそう]です。かならず [公式|こうしき]サイトで たしかめてください。<br>
-  グローバルイノベーション[事業協同組合|じぎょうきょうどうくみあい]
-</footer>
+<footer><span data-t="foot"></span><br>グローバルイノベーション事業協同組合</footer>
 
 <script>
-/* ---- ふりがな： [漢字|かんじ] → <ruby> ---- */
-const furi = s => s.replace(/\[([^\|\]]+)\|([^\]]+)\]/g,'<ruby>$1<rt>$2</rt></ruby>');
-document.querySelectorAll('header .inner, #app, footer').forEach(el=>el.innerHTML=furi(el.innerHTML));
-
-const $ = id => document.getElementById(id);
-$('upd').textContent = UPDATED; $('jlptFee').textContent = JLPT_FEE; $('jftFee').textContent = JFT_FEE;
-
-/* ふりがな ON/OFF */
-$('furiBtn').onclick = () => {
-  document.body.classList.toggle('nofuri');
-  $('furiBtn').textContent = document.body.classList.contains('nofuri') ? 'ふりがな ON' : 'ふりがな OFF';
+{
+/* =========================================================
+   日程データ ★公式発表が出たら、ここだけ直す★
+   status: "確定"=公式発表ずみ / "見込み"=例年の流れから予想
+   part : 上旬・中旬・下旬（「〜ごろ」と表示）。nowOpen:true は「受付中」と表示
+   最終確認：2026年12月7日
+   ========================================================= */
+const UPDATED = "2026-12-07";
+const JLPT_SESSIONS = [
+  { test:"2027-07-04", open:"2027-03-22", openPart:"下旬", close:"2027-04-15", closePart:"中旬", status:"見込み" },
+  { test:"2027-12-05", open:"2027-08-23", openPart:"下旬", close:"2027-09-06", closePart:"上旬", status:"見込み" },
+  { test:"2028-07-02", open:"2028-03-21", openPart:"下旬", close:"2028-04-14", closePart:"中旬", status:"見込み" }
+];
+const JFT_TERMS = [
+  { months:["2026-12","2027-01"], open:"2026-11-25", openPart:"下旬", nowOpen:true, status:"確定" },
+  { months:["2027-02","2027-03"], open:"2027-01-22", openPart:"下旬", status:"確定" },
+  { months:["2027-04","2027-05"], open:"2027-04-02", openPart:"上旬", status:"見込み" },
+  { months:["2027-06","2027-07"], open:"2027-05-25", openPart:"下旬", status:"見込み" },
+  { months:["2027-08","2027-09"], open:"2027-07-23", openPart:"下旬", status:"見込み" },
+  { months:["2027-10","2027-11"], open:"2027-09-24", openPart:"下旬", status:"見込み" },
+  { months:["2027-12","2028-01"], open:"2027-11-24", openPart:"下旬", status:"見込み" },
+  { months:["2028-02","2028-03"], open:"2028-01-24", openPart:"下旬", status:"見込み" }
+];
+const LINKS = {
+  jlptOfficial:"https://www.jlpt.jp/", jees:"https://www.jees-jlpt.jp/",
+  jftOfficial:"https://www.jpf.go.jp/jft-basic/", prometric:"https://www.prometric-jp.com/ssw/test_list/archives/1"
 };
 
-const state = {test:null, level:null};
+/* ---------- 日付の書き方（言語ごと） ---------- */
+const SI_M = ["ජනවාරි","පෙබරවාරි","මාර්තු","අප්‍රේල්","මැයි","ජූනි","ජූලි","අගෝස්තු","සැප්තැම්බර්","ඔක්තෝබර්","නොවැම්බර්","දෙසැම්බර්"];
+const WD = { ja:["日","月","火","水","木","金","土"], vi:["Chủ nhật","Thứ hai","Thứ ba","Thứ tư","Thứ năm","Thứ sáu","Thứ bảy"],
+             si:["ඉරිදා","සඳුදා","අඟහරුවාදා","බදාදා","බ්‍රහස්පතින්දා","සිකුරාදා","සෙනසුරාදා"] };
+const PART = { vi:{"上旬":"đầu","中旬":"giữa","下旬":"cuối"}, si:{"上旬":"මුල","中旬":"මැද","下旬":"අග"} };
+const pd = s => new Date(s+'T00:00:00');
+const F = {
+  ja:{ day:s=>{const d=pd(s);return `${d.getFullYear()}年${d.getMonth()+1}月${d.getDate()}日（${WD.ja[d.getDay()]}）`;},
+       part:(s,p)=>{const d=pd(s);return `${d.getFullYear()}年${d.getMonth()+1}月${p}ごろ`;},
+       ym:(y,m)=>`${y}年${m}月`, opt:(y,m)=>`${y}年 ${m}月ごろ` },
+  vi:{ day:s=>{const d=pd(s);return `${WD.vi[d.getDay()]}, ${d.getDate()}/${d.getMonth()+1}/${d.getFullYear()}`;},
+       part:(s,p)=>{const d=pd(s);return `Khoảng ${PART.vi[p]} tháng ${d.getMonth()+1}/${d.getFullYear()}`;},
+       ym:(y,m)=>`tháng ${m}/${y}`, opt:(y,m)=>`Khoảng tháng ${m}/${y}` },
+  si:{ day:s=>{const d=pd(s);return `${d.getFullYear()} ${SI_M[d.getMonth()]} ${d.getDate()} (${WD.si[d.getDay()]})`;},
+       part:(s,p)=>{const d=pd(s);return `${d.getFullYear()} ${SI_M[d.getMonth()]} ${PART.si[p]} පමණ`;},
+       ym:(y,m)=>`${y} ${SI_M[m-1]}`, opt:(y,m)=>`${y} ${SI_M[m-1]} පමණ` }
+};
+
+/* ---------- ことば（日本語は [漢字|かな] でふりがな） ---------- */
+const I18N = {
+ja:{
+  title:"[日本語|にほんご][試験|しけん]ナビ", sub:"JLPT・JFT-Basic の [日|ひ]にちと [申|もう]し[込|こ]みが わかります",
+  furiOn:"ふりがな ON", furiOff:"ふりがな OFF",
+  q1no:"しつもん 1", q2no:"しつもん 2", qno:n=>`しつもん ${n}`,
+  q1:"どの [試験|しけん]を [受|う]けたいですか？",
+  jlptSmall:"[日本語能力試験|にほんごのうりょくしけん]<br>N5〜N1。[年|ねん]2[回|かい]", jftSmall:"[日本語基礎|にほんごきそ]テスト<br>コンピューター。ほぼ[毎月|まいつき]",
+  unk:"わからない", unkS:"ちがいを [見|み]る", cmpH:"2つの [試験|しけん]の ちがい",
+  when:"いつ", jlptWhen:"7[月|がつ]と12[月|がつ]（[年|ねん]2[回|かい]）", jftWhen:"ほぼ [毎月|まいつき]",
+  how:"どうやって", jlptHow:"[紙|かみ]に [書|か]く", jftHow:"コンピューター",
+  level:"レベル", jlptLv:"N5（やさしい）〜N1（むずかしい）",
+  res:"[結果|けっか]", jlptRes:"[約|やく]2か[月|げつ]あと", jftRes:"すぐ わかる",
+  fee:"お[金|かね]", jlptFee:"7,500[円|えん]（2026[年|ねん]12[月|がつ]の [金額|きんがく]）", jftFee:"10,000[円|えん]",
+  cmpInfo:"JFT-Basic は「[特定技能|とくていぎのう]1[号|ごう]」「[育成就労|いくせいしゅうろう]」の [申請|しんせい]に つかいます。<br>どちらが いいか まよったら、[組合|くみあい]の [先生|せんせい]に [聞|き]いてください。",
+  q2:"どの レベルを [受|う]けたいですか？",
+  lv:{N5:"いちばん やさしい",N4:"[基本|きほん]の [日本語|にほんご]",N3:"[毎日|まいにち]の [日本語|にほんご]",N2:"[仕事|しごと]で つかえる",N1:"いちばん むずかしい"},
+  q3:"いつごろ [受|う]けたいですか？", go:"しらべる", result:"けっか",
+  est:"[見込|みこ]み", conf:"[確定|かくてい]",
+  jlptName:(y,r,m)=>`${y}[年|ねん] [第|だい]${r}[回|かい]（${m}[月|がつ]）`,
+  jftName:(a,b)=>`${a}〜${b}テスト`,
+  noExact:"その [月|つき]に JLPT は ありません。いちばん [近|ちか]い [試験|しけん]は これです。",
+  openJ:"★ [受付|うけつけ]が はじまる [日|ひ]", openF:"★ [予約|よやく]が はじまる [日|ひ]", nowOpenLbl:"[受付中|うけつけちゅう]",
+  cd:n=>`[受付|うけつけ]が はじまるまで あと [約|やく] <b>${n}</b> [日|にち]`,
+  nowJ:"<b>いま [受付中|うけつけちゅう]です！ すぐ [申|もう]し[込|こ]んでください</b>",
+  nowF:"<b>[受付中|うけつけちゅう]です（[空|あ]いている [日|ひ]を [予約|よやく]）</b>",
+  testDay:"[試験|しけん]の [日|ひ]", period:"[受付|うけつけ]", apply:"[申|もう]し[込|こ]み", applyV:"インターネット（MyJLPT）",
+  estNote:"この [日|ひ]にちは [予想|よそう]です。まだ [公式|こうしき]に [決|き]まっていません。",
+  crowd:"[人|ひと]が とても [多|おお]いです。2026[年|ねん]12[月|がつ]の [試験|しけん]は、[受付|うけつけ]が [途中|とちゅう]で おわりました。<br><b>[受付|うけつけ]が はじまったら、その [日|ひ]に [申|もう]し[込|こ]みましょう。</b>",
+  howJ:"[申|もう]し[込|こ]みの しかたを [見|み]る →", howF:"[予約|よやく]の しかたを [見|み]る →", cal:"カレンダーに [入|い]れる",
+  jftDays:m=>`${m} の [中|なか]で [自分|じぶん]で えらぶ`,
+  resv:"[予約|よやく]", resvV:"[試験|しけん]の [日|ひ]の 3[営業日|えいぎょうび][前|まえ]まで",
+  jftFeeV:"10,000[円|えん]（[日本|にほん]では [現金|げんきん]は つかえません）",
+  venue:"[会場|かいじょう]", venueV:"[日本|にほん]の 10[都市|とし]くらい。[九州|きゅうしゅう]は [佐賀|さが]など（[回|かい]ごとに かわります）",
+  resJft:"[試験|しけん]の あと すぐ",
+  jftNote:"・[受|う]けたあと、つぎは <b>45[日|にち]</b> あけないと [受|う]けられません。<br>・[席|せき]が なくなると [予約|よやく]できません。はやめに [予約|よやく]しましょう。",
+  jftEst:"この [日|ひ]にちは [予想|よそう]です。[日程|にってい]は [予約|よやく]の [約|やく]1か[月|げつ][前|まえ]に [発表|はっぴょう]されます。",
+  back:"← [質問|しつもん]に もどる", mine:"あなたの [予定|よてい]",
+  tzJh:"JLPT（[日本語能力試験|にほんごのうりょくしけん]）の [申|もう]し[込|こ]み", tzJp:"[日本|にほん]で [受|う]ける [人|ひと]は、インターネットで [申|もう]し[込|こ]みます。",
+  prep:"[申|もう]し[込|こ]みの [前|まえ]に [準備|じゅんび]", todo:"やること",
+  prepJ:["[自分|じぶん]の メールアドレス","[在留|ざいりゅう]カード（[名前|なまえ]を [正|ただ]しく [書|か]くため）","[試験|しけん]の [結果|けっか]を [受|う]け[取|と]る [住所|じゅうしょ]"],
+  stepsJ:[["MyJLPT に [登録|とうろく]する","JEES のサイトで [登録|とうろく]します。[登録|とうろく]は いつでも できます。<b>[受付|うけつけ]の [前|まえ]に [終|お]わらせましょう。</b>"],
+          ["[申|もう]し[込|こ]む・お[金|かね]を はらう","[受付|うけつけ]が はじまったら、MyJLPT で レベルと [場所|ばしょ]を えらんで [申|もう]し[込|こ]みます。"],
+          ["[組合|くみあい]に しらせる","[申|もう]し[込|こ]んだら、[組合|くみあい]の [先生|せんせい]に「[申|もう]し[込|こ]みました」と [伝|つた]えてください。"],
+          ["[受験票|じゅけんひょう]が とどく","[試験|しけん]の [日|ひ]に [持|も]って いきます。なくさないでください。"],
+          ["[試験|しけん]を [受|う]ける",""],
+          ["[結果|けっか]を [見|み]る","MyJLPT で [見|み]られます。[合格|ごうかく]した [人|ひと]には [認定書|にんていしょ]が とどきます。"]],
+  tzJnote:"[受付|うけつけ]は [人|ひと]が [多|おお]くて、はやく [終|お]わることが あります。[受付|うけつけ]の [初日|しょにち]に [申|もう]し[込|こ]むのが [安心|あんしん]です。",
+  btnJees:"JEES（[申|もう]し[込|こ]みサイト）", btnJlpt:"JLPT [公式|こうしき]サイト",
+  tzFh:"JFT-Basic（[日本語基礎|にほんごきそ]テスト）の [予約|よやく]", tzFp:"プロメトリックという [会社|かいしゃ]の サイトで [予約|よやく]します。",
+  prepF:["[自分|じぶん]の メールアドレス","クレジットカード など（[日本|にほん]では [現金|げんきん]で はらえません）","[在留|ざいりゅう]カード（[試験|しけん]の [日|ひ]に かならず [持|も]って いく）"],
+  stepsF:[["プロメトリック ID を つくる","[予約|よやく]サイトで ID を つくります。"],
+          ["[日|ひ]にちと [会場|かいじょう]を しらべる","「[日本|にほん]」を えらんで、[行|い]ける [会場|かいじょう]と [日|ひ]を さがします。"],
+          ["[予約|よやく]する・お[金|かね]を はらう","[試験|しけん]の [日|ひ]の 3[営業日|えいぎょうび][前|まえ]まで [予約|よやく]できます。[変更|へんこう]・キャンセルも サイトで できます。"],
+          ["[組合|くみあい]に しらせる","[予約|よやく]したら、[組合|くみあい]の [先生|せんせい]に「[予約|よやく]しました」と [伝|つた]えてください。"],
+          ["[試験|しけん]を [受|う]ける","[在留|ざいりゅう]カードを [持|も]って いきます。[受付|うけつけ]で [顔|かお]の [写真|しゃしん]を とります。"],
+          ["[結果|けっか]","[試験|しけん]の あと すぐ わかります。「[判定結果通知書|はんていけっかつうちしょ]」は 5[営業日|えいぎょうび]までに でます。"]],
+  tzFnote:"・[受|う]けたあと、つぎは 45[日|にち] あけてください。<br>・いくつもの [日|ひ]を いっしょに [予約|よやく]することは できません。",
+  btnProm:"プロメトリック（[予約|よやく]サイト）", btnJft:"JFT-Basic [公式|こうしき]サイト",
+  helpH:"こまったときは", helpP:"わからないことが あったら、[組合|くみあい]の [先生|せんせい]や [通訳|つうやく]スタッフに [聞|き]いてください。[一緒|いっしょ]に [申|もう]し[込|こ]みましょう。",
+  foot:u=>`[日程|にってい]は ${u} に しらべました。「[見込|みこ]み」は [予想|よそう]です。かならず [公式|こうしき]サイトで たしかめてください。`,
+  upd:"2026年12月7日"
+},
+vi:{
+  title:"Hướng dẫn thi tiếng Nhật", sub:"Biết ngày thi và cách đăng ký JLPT・JFT-Basic",
+  q1no:"Câu hỏi 1", q2no:"Câu hỏi 2", qno:n=>`Câu hỏi ${n}`,
+  q1:"Bạn muốn thi kỳ thi nào?",
+  jlptSmall:"Kỳ thi năng lực tiếng Nhật<br>N5–N1. 2 lần/năm", jftSmall:"Bài thi tiếng Nhật cơ bản<br>Thi trên máy tính. Gần như hàng tháng",
+  unk:"Tôi chưa biết", unkS:"Xem sự khác nhau", cmpH:"Sự khác nhau giữa 2 kỳ thi",
+  when:"Khi nào", jlptWhen:"Tháng 7 và tháng 12 (2 lần/năm)", jftWhen:"Gần như hàng tháng",
+  how:"Hình thức", jlptHow:"Làm bài trên giấy", jftHow:"Làm bài trên máy tính",
+  level:"Cấp độ", jlptLv:"N5 (dễ) – N1 (khó)",
+  res:"Kết quả", jlptRes:"Khoảng 2 tháng sau", jftRes:"Biết ngay",
+  fee:"Lệ phí", jlptFee:"7.500 yên (mức phí kỳ thi tháng 12/2026)", jftFee:"10.000 yên",
+  cmpInfo:"JFT-Basic được dùng để xin tư cách lưu trú \"Kỹ năng đặc định số 1\" và \"Dục thành lao động (Ikusei Shuro)\".<br>Nếu phân vân nên thi kỳ nào, hãy hỏi giáo viên của nghiệp đoàn.",
+  q2:"Bạn muốn thi cấp độ nào?",
+  lv:{N5:"Dễ nhất",N4:"Tiếng Nhật cơ bản",N3:"Tiếng Nhật hằng ngày",N2:"Dùng được trong công việc",N1:"Khó nhất"},
+  q3:"Bạn muốn thi vào khoảng khi nào?", go:"Tra cứu", result:"Kết quả",
+  est:"Dự kiến", conf:"Chính thức",
+  jlptName:(y,r,m)=>`Kỳ ${r} năm ${y} (tháng ${m})`,
+  jftName:(a,b)=>`Đợt thi ${a} – ${b}`,
+  noExact:"Tháng đó không có kỳ thi JLPT. Đây là kỳ thi gần nhất.",
+  openJ:"★ Ngày bắt đầu nhận đăng ký", openF:"★ Ngày bắt đầu đặt lịch thi", nowOpenLbl:"Đang nhận đăng ký",
+  cd:n=>`Còn khoảng <b>${n}</b> ngày nữa là bắt đầu nhận đăng ký`,
+  nowJ:"<b>Đang nhận đăng ký! Hãy đăng ký ngay</b>",
+  nowF:"<b>Đang nhận đặt lịch (hãy chọn ngày còn chỗ)</b>",
+  testDay:"Ngày thi", period:"Thời gian đăng ký", apply:"Cách đăng ký", applyV:"Qua Internet (MyJLPT)",
+  estNote:"Ngày này là dự kiến, chưa được công bố chính thức.",
+  crowd:"Có rất nhiều người đăng ký. Kỳ thi tháng 12/2026 đã ngừng nhận đăng ký giữa chừng.<br><b>Hãy đăng ký ngay trong ngày bắt đầu nhận.</b>",
+  howJ:"Xem cách đăng ký →", howF:"Xem cách đặt lịch →", cal:"Thêm vào lịch",
+  jftDays:m=>`Tự chọn ngày trong ${m}`,
+  resv:"Đặt lịch", resvV:"Chậm nhất 3 ngày làm việc trước ngày thi",
+  jftFeeV:"10.000 yên (ở Nhật không trả được bằng tiền mặt)",
+  venue:"Địa điểm", venueV:"Khoảng 10 thành phố ở Nhật. Ở Kyushu có Saga... (thay đổi theo từng đợt)",
+  resJft:"Ngay sau khi thi",
+  jftNote:"・Sau khi thi, phải chờ <b>45 ngày</b> mới được thi lại.<br>・Hết chỗ thì không đặt được. Hãy đặt lịch sớm.",
+  jftEst:"Ngày này là dự kiến. Lịch thi được công bố khoảng 1 tháng trước khi mở đặt lịch.",
+  back:"← Quay lại câu hỏi", mine:"Kế hoạch của bạn",
+  tzJh:"Đăng ký JLPT (Kỳ thi năng lực tiếng Nhật)", tzJp:"Người thi tại Nhật đăng ký qua Internet.",
+  prep:"Chuẩn bị trước khi đăng ký", todo:"Các bước",
+  prepJ:["Địa chỉ email của bạn","Thẻ lưu trú (để ghi đúng họ tên)","Địa chỉ nhận kết quả thi"],
+  stepsJ:[["Tạo tài khoản MyJLPT","Đăng ký trên trang JEES. Có thể đăng ký bất cứ lúc nào. <b>Hãy làm xong trước khi mở đăng ký thi.</b>"],
+          ["Đăng ký thi và đóng lệ phí","Khi bắt đầu nhận đăng ký, chọn cấp độ và địa điểm thi trên MyJLPT."],
+          ["Báo cho nghiệp đoàn","Sau khi đăng ký, hãy báo với giáo viên nghiệp đoàn: \"Tôi đã đăng ký\"."],
+          ["Nhận phiếu dự thi","Mang theo vào ngày thi. Đừng làm mất."],
+          ["Đi thi",""],
+          ["Xem kết quả","Xem được trên MyJLPT. Người đỗ sẽ nhận được giấy chứng nhận."]],
+  tzJnote:"Vì có rất nhiều người, việc nhận đăng ký có thể kết thúc sớm. Đăng ký ngay ngày đầu tiên là an toàn nhất.",
+  btnJees:"JEES (trang đăng ký)", btnJlpt:"Trang chính thức JLPT",
+  tzFh:"Đặt lịch thi JFT-Basic (Bài thi tiếng Nhật cơ bản)", tzFp:"Đặt lịch trên trang web của công ty Prometric.",
+  prepF:["Địa chỉ email của bạn","Thẻ tín dụng v.v. (ở Nhật không trả được bằng tiền mặt)","Thẻ lưu trú (nhất định phải mang theo vào ngày thi)"],
+  stepsF:[["Tạo Prometric ID","Tạo ID trên trang đặt lịch."],
+          ["Tìm ngày và địa điểm","Chọn \"Nhật Bản\", rồi tìm địa điểm và ngày bạn có thể đi."],
+          ["Đặt lịch và thanh toán","Đặt được đến 3 ngày làm việc trước ngày thi. Có thể đổi hoặc hủy trên trang web."],
+          ["Báo cho nghiệp đoàn","Sau khi đặt lịch, hãy báo với giáo viên nghiệp đoàn: \"Tôi đã đặt lịch\"."],
+          ["Đi thi","Mang theo thẻ lưu trú. Tại quầy tiếp nhận sẽ chụp ảnh khuôn mặt."],
+          ["Kết quả","Biết ngay sau khi thi. \"Giấy thông báo kết quả\" được cấp trong vòng 5 ngày làm việc."]],
+  tzFnote:"・Sau khi thi, hãy chờ 45 ngày mới thi lại.<br>・Không thể đặt nhiều ngày cùng một lúc.",
+  btnProm:"Prometric (trang đặt lịch)", btnJft:"Trang chính thức JFT-Basic",
+  helpH:"Khi gặp khó khăn", helpP:"Nếu có điều gì không hiểu, hãy hỏi giáo viên hoặc phiên dịch của nghiệp đoàn. Chúng ta cùng đăng ký nhé.",
+  foot:u=>`Lịch thi được kiểm tra ngày ${u}. "Dự kiến" là ngày dự đoán. Hãy luôn kiểm tra lại trên trang chính thức.`,
+  upd:"7/12/2026"
+},
+si:{
+  title:"ජපන් භාෂා විභාග මඟපෙන්වීම", sub:"JLPT・JFT-Basic විභාග දින සහ අයදුම් කරන ආකාරය දැනගන්න",
+  q1no:"ප්‍රශ්නය 1", q2no:"ප්‍රශ්නය 2", qno:n=>`ප්‍රශ්නය ${n}`,
+  q1:"ඔබට කුමන විභාගයට පෙනී සිටීමට අවශ්‍යද?",
+  jlptSmall:"ජපන් භාෂා ප්‍රවීණතා විභාගය<br>N5–N1. වසරකට 2 වතාවක්", jftSmall:"මූලික ජපන් භාෂා පරීක්ෂණය<br>පරිගණකයෙන්. සෑම මසකම පාහේ",
+  unk:"මම දන්නේ නැහැ", unkS:"වෙනස බලන්න", cmpH:"විභාග දෙකේ වෙනස",
+  when:"කවදාද", jlptWhen:"ජූලි සහ දෙසැම්බර් (වසරකට 2 වතාවක්)", jftWhen:"සෑම මසකම පාහේ",
+  how:"ක්‍රමය", jlptHow:"කඩදාසියේ ලිවීම", jftHow:"පරිගණකයෙන්",
+  level:"මට්ටම", jlptLv:"N5 (පහසු) – N1 (අමාරු)",
+  res:"ප්‍රතිඵල", jlptRes:"මාස 2කට පමණ පසු", jftRes:"වහාම දැනගත හැක",
+  fee:"ගාස්තුව", jlptFee:"යෙන් 7,500 (2026 දෙසැම්බර් විභාගයේ ගාස්තුව)", jftFee:"යෙන් 10,000",
+  cmpInfo:"JFT-Basic \"විශේෂිත කුසලතා අංක 1\" සහ \"Ikusei Shuro (කුසලතා සංවර්ධන රැකියා)\" වීසා අයදුම්පත් සඳහා භාවිතා කරයි.<br>කුමක් තෝරාගත යුතුදැයි නොදන්නේ නම්, සංගමයේ ගුරුවරයාගෙන් අසන්න.",
+  q2:"ඔබට කුමන මට්ටමේ විභාගයටද?",
+  lv:{N5:"වඩාත්ම පහසු",N4:"මූලික ජපන්",N3:"එදිනෙදා ජපන්",N2:"රැකියාවේදී භාවිතා කළ හැකි",N1:"වඩාත්ම අමාරු"},
+  q3:"ඔබට කවදා පමණ විභාගයට පෙනී සිටීමට අවශ්‍යද?", go:"සොයන්න", result:"ප්‍රතිඵලය",
+  est:"අපේක්ෂිත", conf:"තහවුරුයි",
+  jlptName:(y,r,m)=>`${y} ${r} වන වාරය (${SI_M[m-1]})`,
+  jftName:(a,b)=>`${a} – ${b} විභාග වාරය`,
+  noExact:"එම මාසයේ JLPT විභාගයක් නැත. ළඟම විභාගය මෙයයි.",
+  openJ:"★ අයදුම්පත් භාරගැනීම ආරම්භ වන දිනය", openF:"★ වෙන්කිරීම් ආරම්භ වන දිනය", nowOpenLbl:"දැන් භාරගනී",
+  cd:n=>`අයදුම් ආරම්භ වීමට තව දින <b>${n}</b>ක් පමණ`,
+  nowJ:"<b>දැන් අයදුම්පත් භාරගනී! වහාම අයදුම් කරන්න</b>",
+  nowF:"<b>දැන් වෙන්කළ හැක (හිස් දිනයක් තෝරන්න)</b>",
+  testDay:"විභාග දිනය", period:"අයදුම් කාලය", apply:"අයදුම් කිරීම", applyV:"අන්තර්ජාලය හරහා (MyJLPT)",
+  estNote:"මෙම දිනය අපේක්ෂිත දිනයකි. තවම නිල වශයෙන් තීරණය කර නැත.",
+  crowd:"අයදුම්කරුවන් ඉතා විශාලයි. 2026 දෙසැම්බර් විභාගයේ අයදුම්පත් භාරගැනීම කාලය අවසන් වීමට පෙර නතර විය.<br><b>අයදුම් කාලය ආරම්භ වූ දිනයේම අයදුම් කරන්න.</b>",
+  howJ:"අයදුම් කරන ආකාරය බලන්න →", howF:"වෙන්කරන ආකාරය බලන්න →", cal:"දින දර්ශනයට එක් කරන්න",
+  jftDays:m=>`${m} තුළ ඔබම දිනයක් තෝරන්න`,
+  resv:"වෙන්කිරීම", resvV:"විභාග දිනයට වැඩ කරන දින 3කට පෙර දක්වා",
+  jftFeeV:"යෙන් 10,000 (ජපානයේදී මුදලින් ගෙවිය නොහැක)",
+  venue:"ස්ථානය", venueV:"ජපානයේ නගර 10ක් පමණ. කියුෂු හි සාගා ආදිය (වාරයෙන් වාරයට වෙනස් වේ)",
+  resJft:"විභාගයෙන් පසු වහාම",
+  jftNote:"・විභාගයෙන් පසු නැවත පෙනී සිටීමට <b>දින 45ක්</b> ගත විය යුතුය.<br>・ආසන අවසන් වූ විට වෙන්කළ නොහැක. කලින්ම වෙන්කරන්න.",
+  jftEst:"මෙම දිනය අපේක්ෂිතයි. කාලසටහන වෙන්කිරීම් ආරම්භයට මාසයකට පමණ පෙර නිවේදනය කෙරේ.",
+  back:"← ප්‍රශ්න වෙත ආපසු", mine:"ඔබේ සැලැස්ම",
+  tzJh:"JLPT (ජපන් භාෂා ප්‍රවීණතා විභාගය) සඳහා අයදුම් කිරීම", tzJp:"ජපානයේ විභාගයට පෙනී සිටින අය අන්තර්ජාලයෙන් අයදුම් කරයි.",
+  prep:"අයදුම් කිරීමට පෙර සූදානම් කරන්න", todo:"කළ යුතු දේ",
+  prepJ:["ඔබේ ඊමේල් ලිපිනය","නේවාසික කාඩ්පත (නම නිවැරදිව ලිවීමට)","ප්‍රතිඵල ලැබීමට ලිපිනය"],
+  stepsJ:[["MyJLPT ගිණුමක් සාදන්න","JEES වෙබ් අඩවියේ ලියාපදිංචි වන්න. ඕනෑම වේලාවක කළ හැක. <b>අයදුම් කාලය ආරම්භ වීමට පෙර අවසන් කරන්න.</b>"],
+          ["අයදුම් කර ගාස්තුව ගෙවන්න","අයදුම් කාලය ආරම්භ වූ විට, MyJLPT හි මට්ටම සහ ස්ථානය තෝරා අයදුම් කරන්න."],
+          ["සංගමයට දන්වන්න","අයදුම් කළ පසු, සංගමයේ ගුරුවරයාට \"මම අයදුම් කළා\" කියා දන්වන්න."],
+          ["ප්‍රවේශ පත්‍රය ලැබේ","විභාග දිනයේ රැගෙන යන්න. නැති කරගන්න එපා."],
+          ["විභාගයට පෙනී සිටින්න",""],
+          ["ප්‍රතිඵල බලන්න","MyJLPT හි බැලිය හැක. සමත් වූ අයට සහතිකය ලැබේ."]],
+  tzJnote:"අයදුම්කරුවන් බොහෝ නිසා අයදුම් කාලය කලින් අවසන් විය හැක. පළමු දිනයේම අයදුම් කිරීම ආරක්ෂිතයි.",
+  btnJees:"JEES (අයදුම් වෙබ් අඩවිය)", btnJlpt:"JLPT නිල වෙබ් අඩවිය",
+  tzFh:"JFT-Basic (මූලික ජපන් භාෂා පරීක්ෂණය) වෙන්කිරීම", tzFp:"Prometric සමාගමේ වෙබ් අඩවියෙන් වෙන්කරයි.",
+  prepF:["ඔබේ ඊමේල් ලිපිනය","ණය කාඩ්පත ආදිය (ජපානයේදී මුදලින් ගෙවිය නොහැක)","නේවාසික කාඩ්පත (විභාග දිනයේ අනිවාර්යයෙන් රැගෙන යන්න)"],
+  stepsF:[["Prometric ID එකක් සාදන්න","වෙන්කිරීමේ වෙබ් අඩවියේ ID එකක් සාදන්න."],
+          ["දිනය සහ ස්ථානය සොයන්න","\"ජපානය\" තෝරා, ඔබට යා හැකි ස්ථානය සහ දිනය සොයන්න."],
+          ["වෙන්කර ගාස්තුව ගෙවන්න","විභාග දිනයට වැඩ කරන දින 3කට පෙර දක්වා වෙන්කළ හැක. වෙනස් කිරීම සහ අවලංගු කිරීම ද වෙබ් අඩවියෙන් කළ හැක."],
+          ["සංගමයට දන්වන්න","වෙන්කළ පසු, සංගමයේ ගුරුවරයාට \"මම වෙන්කළා\" කියා දන්වන්න."],
+          ["විභාගයට පෙනී සිටින්න","නේවාසික කාඩ්පත රැගෙන යන්න. පිළිගැනීමේ ස්ථානයේදී මුහුණේ ඡායාරූපයක් ගනී."],
+          ["ප්‍රතිඵල","විභාගයෙන් පසු වහාම දැනගත හැක. \"ප්‍රතිඵල දැනුම්දීමේ ලිපිය\" වැඩ කරන දින 5ක් ඇතුළත නිකුත් කෙරේ."]],
+  tzFnote:"・විභාගයෙන් පසු නැවත පෙනී සිටීමට දින 45ක් රැඳී සිටින්න.<br>・දින කිහිපයක් එකවර වෙන්කළ නොහැක.",
+  btnProm:"Prometric (වෙන්කිරීමේ වෙබ් අඩවිය)", btnJft:"JFT-Basic නිල වෙබ් අඩවිය",
+  helpH:"ගැටලුවක් ඇති විට", helpP:"නොතේරෙන දෙයක් ඇත්නම්, සංගමයේ ගුරුවරයාගෙන් හෝ පරිවර්තකයාගෙන් අසන්න. අපි එකට අයදුම් කරමු.",
+  foot:u=>`කාලසටහන ${u} දින පරීක්ෂා කළා. "අපේක්ෂිත" යනු අනුමාන දිනයකි. නිල වෙබ් අඩවියෙන් අනිවාර්යයෙන් තහවුරු කරන්න.`,
+  upd:"2026 දෙසැම්බර් 7"
+}};
+
+/* ---------- しくみ ---------- */
+const furi = s => String(s).replace(/\[([^\|\]]+)\|([^\]]+)\]/g,'<ruby>$1<rt>$2</rt></ruby>');
+const $ = id => document.getElementById(id);
+let lang = 'ja';
+try{ const s=localStorage.getItem('shikenLang'); if(I18N[s]) lang=s; }catch(e){}
+const L = () => I18N[lang];
+const T = k => furi(L()[k]);
 const today = new Date(); today.setHours(0,0,0,0);
-const d = s => new Date(s+'T00:00:00');
-const days = s => Math.round((d(s)-today)/86400000);
+const days = s => Math.round((pd(s)-today)/86400000);
 const ym = dt => `${dt.getFullYear()}-${String(dt.getMonth()+1).padStart(2,'0')}`;
-const tag = st => st==='確定' ? '<span class="tag ok">[確定|かくてい]</span>' : '<span class="tag est">[見込|みこ]み</span>';
+const ymL = s => F[lang].ym(+s.slice(0,4), +s.slice(5));
+const tag = st => st==='確定' ? `<span class="tag ok">${T('conf')}</span>` : `<span class="tag est">${T('est')}</span>`;
+const sName = s => { const d=pd(s.test); return L().jlptName(d.getFullYear(), d.getMonth()+1<=7?1:2, d.getMonth()+1); };
+const tName = t => L().jftName(ymL(t.months[0]), ymL(t.months[1]));
+const openL = (o) => o.nowOpen ? T('nowOpenLbl') : F[lang].part(o.open, o.openPart);
+
+const state = { test:null, level:null, view:'q', result:null, tz:null };
+
+function applyStatic(){
+  document.body.className = 'lang-'+lang + (document.body.classList.contains('nofuri')?' nofuri':'');
+  document.documentElement.lang = lang;
+  document.querySelectorAll('[data-t]').forEach(el=>{ const v=L()[el.dataset.t]; el.innerHTML = typeof v==='function' ? furi(v(L().upd)) : furi(v); });
+  document.querySelectorAll('[data-lang]').forEach(b=>b.classList.toggle('on', b.dataset.lang===lang));
+  $('furiBtn').textContent = document.body.classList.contains('nofuri') ? I18N.ja.furiOn : I18N.ja.furiOff;
+  $('s3no').innerHTML = furi(L().qno(state.test==='jlpt'?3:2));
+  $('levels').innerHTML = furi(Object.entries(L().lv).map(([l,t])=>`<button class="choice${state.level===l?' on':''}" data-lv="${l}"><b>${l}</b><small>${t}</small></button>`).join(''));
+  document.querySelectorAll('[data-lv]').forEach(b=>b.onclick=()=>{
+    state.level=b.dataset.lv; document.querySelectorAll('[data-lv]').forEach(x=>x.classList.toggle('on',x===b));
+    $('s3').classList.remove('hidden'); $('s3').scrollIntoView({behavior:'smooth'}); });
+  const cur = $('month').value; let h=''; const m0=new Date(today.getFullYear(),today.getMonth(),1);
+  for(let i=0;i<18;i++){ const x=new Date(m0.getFullYear(),m0.getMonth()+i,1);
+    h+=`<option value="${ym(x)}">${F[lang].opt(x.getFullYear(),x.getMonth()+1)}</option>`; }
+  $('month').innerHTML=h; if(cur) $('month').value=cur;
+  ['prepJ','prepF'].forEach(id=>$(id).innerHTML = furi(L()[id].map(x=>`<li>${x}</li>`).join('')));
+  ['stepsJ','stepsF'].forEach(id=>$(id).innerHTML = furi(L()[id].map(([a,b])=>`<li><b>${a}</b>${b?'<br>'+b:''}</li>`).join('')));
+  if(state.result) state.result();
+  if(state.tz) showTz(...state.tz, true);
+}
+document.querySelectorAll('[data-lang]').forEach(b=>b.onclick=()=>{ lang=b.dataset.lang; try{localStorage.setItem('shikenLang',lang)}catch(e){} applyStatic(); });
+$('furiBtn').onclick=()=>{ document.body.classList.toggle('nofuri'); $('furiBtn').textContent=document.body.classList.contains('nofuri')?I18N.ja.furiOn:I18N.ja.furiOff; };
 
 /* しつもん1 */
 document.querySelectorAll('[data-test]').forEach(b=>b.onclick=()=>{
-  document.querySelectorAll('[data-test]').forEach(x=>x.classList.remove('on'));
-  b.classList.add('on');
-  const t = b.dataset.test;
-  $('compare').classList.toggle('hidden', t!=='unknown');
-  $('result').classList.add('hidden');
+  document.querySelectorAll('[data-test]').forEach(x=>x.classList.toggle('on',x===b));
+  const t=b.dataset.test; $('compare').classList.toggle('hidden', t!=='unknown');
+  $('result').classList.add('hidden'); state.result=null;
   if(t==='unknown'){ $('s2').classList.add('hidden'); $('s3').classList.add('hidden'); return; }
-  state.test = t;
-  if(t==='jlpt'){ $('s2').classList.remove('hidden'); $('s3no').textContent='しつもん 3'; $('s3').classList.add('hidden'); }
-  else { $('s2').classList.add('hidden'); $('s3no').textContent='しつもん 2'; $('s3').classList.remove('hidden'); $('s3').scrollIntoView({behavior:'smooth'}); }
+  state.test=t; $('s3no').innerHTML=furi(L().qno(t==='jlpt'?3:2));
+  if(t==='jlpt'){ $('s2').classList.remove('hidden'); $('s3').classList.toggle('hidden', !state.level); }
+  else { $('s2').classList.add('hidden'); $('s3').classList.remove('hidden'); $('s3').scrollIntoView({behavior:'smooth'}); }
 });
+$('go').onclick = () => { state.result = state.test==='jlpt' ? showJLPT : showJFT; state.result(true); };
 
-/* しつもん2：レベル */
-const LV = [['N5','いちばん やさしい'],['N4','[基本|きほん]の [日本語|にほんご]'],['N3','[毎日|まいにち]の [日本語|にほんご]'],['N2','[仕事|しごと]で つかえる'],['N1','いちばん むずかしい']];
-$('levels').innerHTML = furi(LV.map(([l,t])=>`<button class="choice" data-lv="${l}"><b>${l}</b><small>${t}</small></button>`).join(''));
-document.querySelectorAll('[data-lv]').forEach(b=>b.onclick=()=>{
-  document.querySelectorAll('[data-lv]').forEach(x=>x.classList.remove('on'));
-  b.classList.add('on'); state.level=b.dataset.lv;
-  $('s3').classList.remove('hidden'); $('s3').scrollIntoView({behavior:'smooth'});
-});
-
-/* しつもん3：月（今月から18か月） */
-(()=>{ let h=''; const m=new Date(today.getFullYear(),today.getMonth(),1);
-  for(let i=0;i<18;i++){ const x=new Date(m.getFullYear(),m.getMonth()+i,1);
-    h+=`<option value="${ym(x)}">${x.getFullYear()}年 ${x.getMonth()+1}月ごろ</option>`; }
-  $('month').innerHTML=h; })();
-
-$('go').onclick = () => { state.test==='jlpt' ? showJLPT() : showJFT(); };
-
-/* ---- カレンダー（.ics）に 入れる ---- */
+function openStatus(o, close){
+  if(o.nowOpen) return T('nowF');
+  const n=days(o.open);
+  if(n>0) return furi(L().cd(n));
+  if(close && days(close)>=0) return T('nowJ');
+  return T('nowF');
+}
 function ics(title, dateStr){
-  const dt = dateStr.replace(/-/g,'');
-  const next = new Date(d(dateStr).getTime()+86400000);
-  const dt2 = `${next.getFullYear()}${String(next.getMonth()+1).padStart(2,'0')}${String(next.getDate()).padStart(2,'0')}`;
-  const body = ['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//GlobaCA//ShikenNavi//JA','BEGIN:VEVENT',
-    `UID:${Date.now()}@shiken-navi`,`DTSTART;VALUE=DATE:${dt}`,`DTEND;VALUE=DATE:${dt2}`,
-    `SUMMARY:${title}`,'DESCRIPTION:公式サイトで受付開始日をたしかめてください','BEGIN:VALARM','TRIGGER:-P7D','ACTION:DISPLAY','DESCRIPTION:もうすぐ受付開始','END:VALARM','END:VEVENT','END:VCALENDAR'].join('\r\n');
-  const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([body],{type:'text/calendar'}));
-  a.download='uketsuke.ics'; a.click();
+  const dt=dateStr.replace(/-/g,''); const nx=new Date(pd(dateStr).getTime()+86400000);
+  const dt2=`${nx.getFullYear()}${String(nx.getMonth()+1).padStart(2,'0')}${String(nx.getDate()).padStart(2,'0')}`;
+  const body=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//GlobaCA//ShikenNavi//JA','BEGIN:VEVENT',`UID:${Date.now()}@shiken-navi`,
+    `DTSTART;VALUE=DATE:${dt}`,`DTEND;VALUE=DATE:${dt2}`,`SUMMARY:${title}`,'BEGIN:VALARM','TRIGGER:-P7D','ACTION:DISPLAY',`DESCRIPTION:${title}`,'END:VALARM','END:VEVENT','END:VCALENDAR'].join('\r\n');
+  const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([body],{type:'text/calendar'})); a.download='uketsuke.ics'; a.click();
 }
-
-function openStatus(openStr, closeStr){
-  const n = days(openStr);
-  if(n>0) return `[受付|うけつけ]が はじまるまで あと [約|やく] <b>${n}</b> [日|にち]`;
-  if(closeStr && days(closeStr)>=0) return '<b>いま [受付中|うけつけちゅう]です！ すぐ [申|もう]し[込|こ]んでください</b>';
-  return '<b>[受付中|うけつけちゅう]です（[空|あ]いている [日|ひ]を [予約|よやく]）</b>';
+function showJLPT(scroll){
+  const want=$('month').value; const ok=JLPT_SESSIONS.filter(s=>days(s.close)>=0);
+  const s=ok.find(x=>x.test.slice(0,7)>=want)||ok[ok.length-1]; const idx=JLPT_SESSIONS.indexOf(s);
+  let h=`<span class="step-no">${T('result')}</span><h2>JLPT ${state.level} ― ${furi(sName(s))} ${tag(s.status)}</h2>`;
+  if(s.test.slice(0,7)!==want) h+=`<div class="info">${T('noExact')}</div>`;
+  h+=`<div class="big-date"><div class="lbl">${T('openJ')}</div><div class="val">${openL(s)}</div><div class="cd">${openStatus(s,s.close)}</div></div>
+  <table><tr><th>${T('testDay')}</th><td>${F[lang].day(s.test)}</td></tr>
+  <tr><th>${T('period')}</th><td>${F[lang].part(s.open,s.openPart)} 〜 ${F[lang].part(s.close,s.closePart)}</td></tr>
+  <tr><th>${T('fee')}</th><td>${T('jlptFee')}</td></tr><tr><th>${T('apply')}</th><td>${T('applyV')}</td></tr></table>`;
+  if(s.status!=='確定') h+=`<div class="note">${T('estNote')}</div>`;
+  h+=`<div class="note">${T('crowd')}</div><div class="row"><button class="btn" id="tzBtn">${T('howJ')}</button><button class="btn sub" id="icsBtn">${T('cal')}</button></div>`;
+  render(h, scroll, ()=>ics(`JLPT ${state.level} 受付開始 (${s.status})`, s.open), ()=>showTz('jlpt',idx));
 }
-
-/* ---- JLPT の 結果 ---- */
-function showJLPT(){
-  const want = $('month').value;
-  const ok = JLPT_SESSIONS.filter(s=>days(s.close)>=0);
-  let s = ok.find(x=>x.test.slice(0,7)>=want) || ok[ok.length-1];
-  const idx = JLPT_SESSIONS.indexOf(s);
-  const exact = s.test.slice(0,7)===want;
-  let h = `<span class="step-no">けっか</span><h2>JLPT ${state.level} ― ${s.name} ${tag(s.status)}</h2>`;
-  if(!exact) h += `<div class="info">その [月|つき]に JLPT は ありません。いちばん [近|ちか]い [試験|しけん]は これです。</div>`;
-  h += `<div class="big-date"><div class="lbl">★ [受付|うけつけ]が はじまる [日|ひ]</div><div class="val">${s.openLabel}</div><div class="cd">${openStatus(s.open,s.close)}</div></div>`;
-  h += `<table>
-    <tr><th>[試験|しけん]の [日|ひ]</th><td>${s.testLabel}</td></tr>
-    <tr><th>[受付|うけつけ]</th><td>${s.openLabel} 〜 ${s.closeLabel}</td></tr>
-    <tr><th>お[金|かね]</th><td>${JLPT_FEE}</td></tr>
-    <tr><th>[申|もう]し[込|こ]み</th><td>インターネット（MyJLPT）</td></tr></table>`;
-  if(s.status!=='確定') h += `<div class="note">この [日|ひ]にちは [予想|よそう]です。まだ [公式|こうしき]に [決|き]まっていません。</div>`;
-  h += `<div class="note">[人|ひと]が とても [多|おお]いです。2026[年|ねん]12[月|がつ]の [試験|しけん]は、[受付|うけつけ]が [途中|とちゅう]で おわりました。<br><b>[受付|うけつけ]が はじまったら、その [日|ひ]に [申|もう]し[込|こ]みましょう。</b></div>`;
-  h += `<div class="row">
-    <button class="btn" id="tzBtn">[申|もう]し[込|こ]みの しかたを [見|み]る →</button>
-    <button class="btn sub" id="icsBtn">カレンダーに [入|い]れる</button></div>`;
-  render(h, ()=>ics(`JLPT ${state.level} 受付開始（${s.status}）`, s.open)); $('tzBtn').onclick=()=>showTz('jlpt',idx);
+function showJFT(scroll){
+  const want=$('month').value;
+  const t=JFT_TERMS.find(x=>x.months.includes(want))||JFT_TERMS.find(x=>x.months[1]>=want)||JFT_TERMS[JFT_TERMS.length-1];
+  const idx=JFT_TERMS.indexOf(t);
+  let h=`<span class="step-no">${T('result')}</span><h2>JFT-Basic ― ${furi(tName(t))} ${tag(t.status)}</h2>
+  <div class="big-date"><div class="lbl">${T('openF')}</div><div class="val">${openL(t)}</div><div class="cd">${openStatus(t)}</div></div>
+  <table><tr><th>${T('testDay')}</th><td>${furi(L().jftDays(t.months.map(ymL).join('・')))}</td></tr>
+  <tr><th>${T('resv')}</th><td>${T('resvV')}</td></tr><tr><th>${T('fee')}</th><td>${T('jftFeeV')}</td></tr>
+  <tr><th>${T('venue')}</th><td>${T('venueV')}</td></tr><tr><th>${T('res')}</th><td>${T('resJft')}</td></tr></table>
+  <div class="note">${T('jftNote')}</div>`;
+  if(t.status!=='確定') h+=`<div class="note">${T('jftEst')}</div>`;
+  h+=`<div class="row"><button class="btn" id="tzBtn">${T('howF')}</button><button class="btn sub" id="icsBtn">${T('cal')}</button></div>`;
+  render(h, scroll, ()=>ics(`JFT-Basic 予約開始 (${t.status})`, t.open), ()=>showTz('jft',idx));
 }
-
-/* ---- JFT-Basic の 結果 ---- */
-function showJFT(){
-  const want = $('month').value;
-  let t = JFT_TERMS.find(x=>x.months.includes(want));
-  if(!t){ t = JFT_TERMS.find(x=>x.months[1]>=want) || JFT_TERMS[JFT_TERMS.length-1]; }
-  const idx = JFT_TERMS.indexOf(t);
-  let h = `<span class="step-no">けっか</span><h2>JFT-Basic ― ${t.name} ${tag(t.status)}</h2>`;
-  h += `<div class="big-date"><div class="lbl">★ [予約|よやく]が はじまる [日|ひ]</div><div class="val">${t.openLabel}</div><div class="cd">${openStatus(t.open)}</div></div>`;
-  h += `<table>
-    <tr><th>[試験|しけん]の [日|ひ]</th><td>${t.months.map(m=>`${m.slice(0,4)}年${+m.slice(5)}月`).join('・')} の [中|なか]で [自分|じぶん]で えらぶ</td></tr>
-    <tr><th>[予約|よやく]</th><td>[試験|しけん]の [日|ひ]の 3[営業日|えいぎょうび][前|まえ]まで</td></tr>
-    <tr><th>お[金|かね]</th><td>${JFT_FEE}（[日本|にほん]では [現金|げんきん]は つかえません）</td></tr>
-    <tr><th>[会場|かいじょう]</th><td>[日本|にほん]の 10[都市|とし]くらい。[九州|きゅうしゅう]は [佐賀|さが]など（[回|かい]ごとに かわります）</td></tr>
-    <tr><th>[結果|けっか]</th><td>[試験|しけん]の あと すぐ</td></tr></table>`;
-  h += `<div class="note">・[受|う]けたあと、つぎは <b>45[日|にち]</b> あけないと [受|う]けられません。<br>・[席|せき]が なくなると [予約|よやく]できません。はやめに [予約|よやく]しましょう。</div>`;
-  if(t.status!=='確定') h += `<div class="note">この [日|ひ]にちは [予想|よそう]です。[日程|にってい]は [予約|よやく]の [約|やく]1か[月|げつ][前|まえ]に [発表|はっぴょう]されます。</div>`;
-  h += `<div class="row">
-    <button class="btn" id="tzBtn">[予約|よやく]の しかたを [見|み]る →</button>
-    <button class="btn sub" id="icsBtn">カレンダーに [入|い]れる</button></div>`;
-  render(h, ()=>ics(`JFT-Basic 予約開始（${t.status}）`, t.open)); $('tzBtn').onclick=()=>showTz('jft',idx);
+function render(h, scroll, onIcs, onTz){
+  const r=$('result'); r.innerHTML=h; r.classList.remove('hidden');
+  $('icsBtn').onclick=onIcs; $('tzBtn').onclick=onTz; if(scroll) r.scrollIntoView({behavior:'smooth'});
 }
-
-function render(h, onIcs){
-  const r=$('result'); r.innerHTML=furi(h); r.classList.remove('hidden');
-  $('icsBtn').onclick=onIcs;  r.scrollIntoView({behavior:'smooth'});
-}
-/* ---- 手続きの画面 ---- */
-$('lnkJees').href=LINKS.jees; $('lnkJlpt').href=LINKS.jlptOfficial; $('lnkProm').href=LINKS.prometric; $('lnkJft').href=LINKS.jftOfficial;
-function showTz(test, si){
-  let h='';
+function showTz(test, si, keep){
+  state.tz=[test,si]; let h=`<span class="step-no">${T('mine')}</span>`;
   if(test==='jlpt'){ const s=JLPT_SESSIONS[si];
-    h=`<span class="step-no">あなたの [予定|よてい]</span><h2>JLPT ${state.level}</h2><table><tr><th>[試験|しけん]の [日|ひ]</th><td>${s.testLabel}</td></tr><tr><th>[受付|うけつけ]が はじまる [日|ひ]</th><td><b>${s.openLabel}</b>（${s.status}）</td></tr></table>`;
+    h+=`<h2>JLPT ${state.level}</h2><table><tr><th>${T('testDay')}</th><td>${F[lang].day(s.test)}</td></tr><tr><th>${T('openJ').replace('★ ','')}</th><td><b>${openL(s)}</b> ${tag(s.status)}</td></tr></table>`;
   } else { const t=JFT_TERMS[si];
-    h=`<span class="step-no">あなたの [予定|よてい]</span><h2>JFT-Basic</h2><table><tr><th>[試験|しけん]</th><td>${t.name}</td></tr><tr><th>[予約|よやく]が はじまる [日|ひ]</th><td><b>${t.openLabel}</b>（${t.status}）</td></tr></table>`; }
-  $('mine').innerHTML=furi(h); $('mine').classList.remove('hidden');
-  $('jlpt').classList.toggle('hidden', test!=='jlpt'); $('jft').classList.toggle('hidden', test!=='jft');
-  $('qview').classList.add('hidden'); $('tview').classList.remove('hidden'); window.scrollTo(0,0);
+    h+=`<h2>JFT-Basic</h2><table><tr><th>${T('testDay')}</th><td>${furi(tName(t))}</td></tr><tr><th>${T('openF').replace('★ ','')}</th><td><b>${openL(t)}</b> ${tag(t.status)}</td></tr></table>`; }
+  $('mine').innerHTML=h;
+  $('jlptTz').classList.toggle('hidden', test!=='jlpt'); $('jftTz').classList.toggle('hidden', test!=='jft');
+  $('qview').classList.add('hidden'); $('tview').classList.remove('hidden'); if(!keep) window.scrollTo(0,0);
 }
-$('backBtn').onclick=()=>{ $('tview').classList.add('hidden'); $('qview').classList.remove('hidden'); $('result').scrollIntoView(); };
+$('backBtn').onclick=()=>{ state.tz=null; $('tview').classList.add('hidden'); $('qview').classList.remove('hidden'); $('result').scrollIntoView(); };
+$('lnkJees').href=LINKS.jees; $('lnkJlpt').href=LINKS.jlptOfficial; $('lnkProm').href=LINKS.prometric; $('lnkJft').href=LINKS.jftOfficial;
+
+applyStatic();
+}
 </script>
 </body>
 </html>

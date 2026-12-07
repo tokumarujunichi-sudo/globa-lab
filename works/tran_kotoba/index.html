@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>こまったときのことば</title>
+<link href="https://fonts.googleapis.com/css2?family=BIZ+UDPGothic:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE やさしく、はっきり。IDEA 手のひらの会話カード帳。PICTURE 場面ごとの線画アイコン。COLOUR 組合の緑＋分類色。TYPE BIZ UDPゴシック、ふりがな付き。 */
+:root{color-scheme:light dark;--bg:light-dark(#f4f7f3,#101611);--card:light-dark(#fff,#19211a);--ink:light-dark(#17201a,#e8efe8);--line:light-dark(#dce4db,#2b372d);--g:#2e8b3a;--gd:light-dark(#e6f3e7,#1e3321)}
+:root{--sub:light-dark(#5a665c,#a0aea0);--cw:#2e7dd1;--ch:#d9467a;--ce:#d63a2f;--cl:#e08a00;--cs:#7a52c7}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.7 "BIZ UDPGothic","Hiragino Sans","Yu Gothic",sans-serif;overflow-x:clip}
+.wrap{max-width:920px;margin:0 auto;padding:0 max(4vw,14px)}
+rt{font-size:.55em;color:var(--sub);font-weight:400}
+button,input{font:inherit}
+button:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid #f2b705;outline-offset:2px}
+.ico{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+<symbol id="i-phone" viewBox="0 0 24 24"><path d="M5 3h4l2 5-3 2a12 12 0 0 0 6 6l2-3 5 2v4a2 2 0 0 1-2 2A18 18 0 0 1 3 5a2 2 0 0 1 2-2z"/></symbol>
+<symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+<symbol id="i-cal" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4M9 15l2 2 4-4"/></symbol>
+<symbol id="i-thermo" viewBox="0 0 24 24"><path d="M14 14V5a2 2 0 0 0-4 0v9a4 4 0 1 0 4 0z"/><path d="M12 11v6"/></symbol>
+<symbol id="i-out" viewBox="0 0 24 24"><path d="M14 4h5v16h-5M10 8l-4 4 4 4M6 12h10"/></symbol>
+<symbol id="i-q" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.7.3-1 .9-1 1.7M12 17h.01"/></symbol>
+<symbol id="i-sorry" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8 16s1.5-2 4-2 4 2 4 2M9 9.5h.01M15 9.5h.01"/></symbol>
+<symbol id="i-band" viewBox="0 0 24 24"><rect x="2" y="8" width="20" height="8" rx="4" transform="rotate(-45 12 12)"/><path d="M10.5 10.5h.01M13.5 13.5h.01M10.5 13.5h.01M13.5 10.5h.01"/></symbol>
+<symbol id="i-hosp" viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M12 7v6M9 10h6M10 21v-4h4v4"/></symbol>
+<symbol id="i-amb" viewBox="0 0 24 24"><path d="M2 7h12v9H2zM14 10h4l3 3v3h-7"/><circle cx="6" cy="17.5" r="2"/><circle cx="17" cy="17.5" r="2"/><path d="M8 9.5v4M6 11.5h4"/></symbol>
+<symbol id="i-fire" viewBox="0 0 24 24"><path d="M12 3c1 3 5 5 5 10a5 5 0 0 1-10 0c0-3 2-4 2-6 1 1 2 2 2 3 0-3 0-5 1-7z"/></symbol>
+<symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 5-4 8-8 9-4-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/></symbol>
+<symbol id="i-card" viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="13" rx="2"/><circle cx="8.5" cy="12" r="2"/><path d="M13 11h5M13 14h4M6 16.5h5"/></symbol>
+<symbol id="i-wallet" viewBox="0 0 24 24"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M5 7l11-4 1 4"/><path d="M16 13.5h2"/></symbol>
+<symbol id="i-home" viewBox="0 0 24 24"><path d="M3 11l9-7 9 7M5 10v10h14V10M10 20v-5h4v5"/></symbol>
+<symbol id="i-chat" viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/><path d="M8 9h8M8 12h5"/></symbol>
+<symbol id="i-yen" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8.5 7l3.5 5 3.5-5M12 12v6M9 13h6M9 15.5h6"/></symbol>
+<symbol id="i-plane" viewBox="0 0 24 24"><path d="M3 11l18-8-6 18-3-7z"/><path d="M12 14l9-11"/></symbol>
+<symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></symbol>
+<symbol id="i-no" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M5.6 5.6l12.8 12.8"/></symbol>
+<symbol id="i-pin" viewBox="0 0 24 24"><path d="M12 21s7-6 7-12a7 7 0 0 0-14 0c0 6 7 12 7 12z"/><circle cx="12" cy="9" r="2.5"/></symbol>
+<symbol id="i-done" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8 12l3 3 5-6"/></symbol>
+<symbol id="i-heart" viewBox="0 0 24 24"><path d="M12 20s-8-5-8-11a4 4 0 0 1 8-1 4 4 0 0 1 8 1c0 6-8 11-8 11z"/></symbol>
+<symbol id="i-dizzy" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M7.5 8.5l2 2m0-2l-2 2M14.5 8.5l2 2m0-2l-2 2M9 16h6"/></symbol>
+<symbol id="i-sound" viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11"/></symbol>
+<symbol id="i-big" viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></symbol>
+<symbol id="i-copy" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/></symbol>
+</svg>
+
+<style>
+header{background:var(--g);color:#fff;padding:22px 0 18px;position:relative;overflow:hidden}
+header h1{margin:0;font-size:clamp(28px,5.5vw,42px);line-height:1.2}
+header .s{font-size:15px;margin:2px 0 0;opacity:.95}
+header rt{color:#d8eed9}
+.deco{position:absolute;right:max(4vw,14px);top:14px;display:flex;gap:10px;opacity:.9}
+.deco span{width:52px;height:52px;border-radius:16px;background:rgba(255,255,255,.16);display:grid;place-items:center}
+.deco .ico{width:30px;height:30px;color:#fff}
+.langs{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.langs button{min-height:44px;padding:6px 14px;border-radius:99px;border:2px solid #fff;background:transparent;color:#fff;cursor:pointer}
+.langs button[aria-pressed=true]{background:#fff;color:var(--g);font-weight:700}
+@media(max-width:700px){.deco{display:none}}
+</style>
+<header><div class="wrap">
+<div class="deco"><span><svg class="ico"><use href="#i-chat"/></svg></span><span><svg class="ico"><use href="#i-phone"/></svg></span><span><svg class="ico"><use href="#i-hosp"/></svg></span></div>
+<h1 id="h1"></h1>
+<p class="s" id="sub"></p>
+<div class="langs" id="langs"></div>
+</div></header>
+
+<style>
+.tel{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:16px 0 6px}
+.tel div{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.tel b{display:block;font-size:24px;line-height:1.25;white-space:nowrap}
+.tel .e{border-color:var(--ce)}.tel .e b{color:var(--ce)}
+.tel small{font-size:13px;color:var(--sub);display:block;line-height:1.5}
+.blank{font-size:15px;color:var(--sub);font-weight:400}
+@media(max-width:640px){.tel{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+</style>
+<div class="wrap"><div class="tel" id="tel"></div></div>
+
+<style>
+.sr{position:sticky;top:0;z-index:3;background:var(--bg);padding:10px 0}
+.sr input{width:100%;font-size:18px;min-height:52px;padding:10px 16px;border:2px solid var(--g);border-radius:14px;background:var(--card);color:var(--ink)}
+.cats{display:flex;gap:8px;overflow-x:auto;padding:10px 0 2px}
+.cats button{flex:none;display:flex;align-items:center;gap:6px;min-height:44px;padding:6px 14px 6px 10px;border-radius:99px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;font-size:15px}
+.cats button .ico{width:20px;height:20px;color:var(--c,var(--g))}
+.cats button[aria-pressed=true]{background:var(--c,var(--g));border-color:var(--c,var(--g));color:#fff}
+.cats button[aria-pressed=true] .ico{color:#fff}
+</style>
+<div class="sr"><div class="wrap"><input id="q" type="search" autocomplete="off"><div class="cats" id="cats"></div></div></div>
+
+<style>
+.list{display:grid;gap:14px;margin:6px 0 30px}
+.it{background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.it summary{list-style:none;cursor:pointer;padding:14px 16px;display:flex;gap:14px;align-items:center}
+.it summary::-webkit-details-marker{display:none}
+.tile{flex:none;width:56px;height:56px;border-radius:16px;display:grid;place-items:center;background:color-mix(in srgb,var(--c) 14%,transparent);color:var(--c)}
+.tile .ico{width:32px;height:32px}
+.tt{font-weight:700;font-size:18px;line-height:1.45}
+.tt span{display:block;font-weight:400;font-size:15px;color:var(--sub)}
+.to{font-size:13px;color:var(--c);font-weight:700}
+.ph{border-top:1px solid var(--line);padding:14px 16px}
+.ja{font-size:20px;font-weight:700;line-height:2}
+.ja .v{background:color-mix(in srgb,var(--c) 18%,transparent);border-radius:6px;padding:0 4px;font-weight:400}
+.ro{font-size:14px;color:var(--sub);font-style:italic;margin:2px 0}
+.mn{font-size:16px;margin:2px 0 8px}
+.act{display:flex;gap:8px;flex-wrap:wrap}
+.act button{display:flex;align-items:center;gap:6px;min-height:44px;padding:6px 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer;font-size:14px}
+.act .ico{width:20px;height:20px;color:var(--c)}
+.tip{margin:0 16px 14px;padding:10px 12px;border-radius:10px;background:var(--gd);font-size:15px}
+.none{text-align:center;color:var(--sub);padding:30px 10px}
+.ft{font-size:13px;color:var(--sub);padding:0 0 40px}
+</style>
+<div class="wrap"><div class="list" id="list"></div><p class="ft" id="ft"></p></div>
+
+<style>
+.ov{position:fixed;inset:0;z-index:9;background:var(--card);display:none;flex-direction:column;justify-content:center;align-items:center;padding:24px;text-align:center}
+.ov.on{display:flex}
+.ov .j{font-size:clamp(30px,7vw,60px);font-weight:700;line-height:2;max-width:1000px}
+.ov .j .v{background:#ffe48a;color:#17201a;border-radius:8px;padding:0 6px}
+.ov .m{font-size:clamp(17px,3vw,24px);color:var(--sub);margin-top:16px}
+.ov button{margin-top:28px;min-height:52px;padding:8px 28px;border-radius:99px;border:0;background:var(--g);color:#fff;font-size:18px;cursor:pointer}
+</style>
+<div class="ov" id="ov" role="dialog" aria-modal="true"><div class="j" id="ovj"></div><div class="m" id="ovm"></div><button type="button" id="ovx">とじる / OK</button></div>
+
+<script>
+{
+/* ▼ 組合スタッフが記入：電話番号（空欄なら「ここに書く」と表示） */
+const CONTACT={company:"",kumiai:""};
+/* ▼ 言語を増やすとき：L と UI と CAT に1つ足し、各データの最後に訳を足す */
+const L={vi:"Tiếng Việt",id:"Bahasa Indonesia",en:"English"};
+const LI={vi:0,id:1,en:2};
+const UI={
+ vi:{h:"Những câu cần nói khi gặp chuyện",q:"Tìm tình huống… (ví dụ: nghỉ, sốt, có lương)",all:"Tất cả",co:"Công ty",ku:"Nghiệp đoàn",po:"Cảnh sát",fi:"Cứu hỏa / Cấp cứu",to:"Nói với",none:"Không tìm thấy. Hãy liên lạc nghiệp đoàn.",lis:"Nghe",big:"Cho xem",cp:"Sao chép",ok:"Đã sao chép",fill:"Chỗ tô màu: thay bằng thông tin của bạn"},
+ id:{h:"Kalimat yang diucapkan saat ada masalah",q:"Cari situasi… (contoh: libur, demam, cuti)",all:"Semua",co:"Perusahaan",ku:"Koperasi",po:"Polisi",fi:"Pemadam / Ambulans",to:"Bicara ke",none:"Tidak ditemukan. Hubungi koperasi.",lis:"Dengar",big:"Tunjukkan",cp:"Salin",ok:"Tersalin",fill:"Bagian berwarna: ganti dengan informasimu"},
+ en:{h:"What to say when something happens",q:"Search a situation… (e.g. day off, fever, paid leave)",all:"All",co:"Company",ku:"Kumiai",po:"Police",fi:"Fire / Ambulance",to:"Say to",none:"Not found. Please contact the kumiai.",lis:"Listen",big:"Show",cp:"Copy",ok:"Copied",fill:"Coloured parts: replace with your own information"}
+};
+const CAT={w:["--cw","i-cal","[仕事|しごと]・[休|やす]み","Công việc · Nghỉ","Kerja · Libur","Work · Days off"],h:["--ch","i-hosp","[病院|びょういん]・[体|からだ]","Bệnh viện · Sức khỏe","Rumah sakit · Kesehatan","Clinic · Health"],e:["--ce","i-amb","[緊急|きんきゅう]","Khẩn cấp","Darurat","Emergency"],l:["--cl","i-home","[生活|せいかつ]","Đời sống","Kehidupan","Daily life"],s:["--cs","i-chat","[相談|そうだん]","Xin tư vấn","Konsultasi","Getting help"]};
+
+/* 書き方：[漢字|よみ]＝ふりがな　{ことば}＝自分の情報に入れかえる所
+   p＝[日本語, ローマ字, vi, id, en]　t/to/tip＝[日本語, vi, id, en] */
+const D=[
+{c:"w",i:"i-thermo",k:"休む やすむ 欠勤 けっきん 熱 朝 nghỉ ốm sốt sáng libur sakit sick day off",
+ t:["[朝|あさ]、[体調|たいちょう]がわるくて[休|やす]みたい","Sáng ốm, muốn xin nghỉ làm","Pagi sakit, ingin libur kerja","Sick in the morning, need a day off"],to:["[会社|かいしゃ]（[電話|でんわ]）","Công ty (gọi điện)","Perusahaan (telepon)","Company (phone call)"],
+ p:[["おはようございます。{なまえ}です。","Ohayō gozaimasu. (Namae) desu.","Chào buổi sáng. Tôi là (tên).","Selamat pagi. Saya (nama).","Good morning. This is (name)."],
+  ["すみません、[熱|ねつ]があるので、[今日|きょう]は[休|やす]ませてください。","Sumimasen, netsu ga aru node, kyō wa yasumasete kudasai.","Xin lỗi, tôi bị sốt nên xin cho tôi nghỉ hôm nay.","Maaf, saya demam, jadi izinkan saya libur hari ini.","Sorry, I have a fever, so may I take today off?"],
+  ["[病院|びょういん]に[行|い]ってから、また[連絡|れんらく]します。","Byōin ni itte kara, mata renraku shimasu.","Tôi đi bệnh viện xong sẽ liên lạc lại.","Setelah ke rumah sakit, saya akan menghubungi lagi.","I'll contact you again after I see a doctor."]],
+ tip:["[仕事|しごと]がはじまる[前|まえ]に[電話|でんわ]します。","Gọi điện trước giờ bắt đầu làm.","Telepon sebelum jam kerja mulai.","Call before work starts."]},
+{c:"w",i:"i-clock",k:"遅刻 ちこく おくれる 電車 ねぼう đi muộn trễ terlambat late",
+ t:["[仕事|しごと]におくれる","Sẽ đi làm muộn","Akan terlambat kerja","I'll be late for work"],to:["[会社|かいしゃ]（[電話|でんわ]）","Công ty (gọi điện)","Perusahaan (telepon)","Company (phone call)"],
+ p:[["すみません、{でんしゃ}がおくれて、{10[分|ぷん]}ぐらいおくれます。","Sumimasen, (densha) ga okurete, (juppun) gurai okuremasu.","Xin lỗi, (tàu điện) bị trễ nên tôi sẽ đến muộn khoảng (10 phút).","Maaf, (kereta) terlambat, jadi saya terlambat sekitar (10 menit).","Sorry, (the train) is delayed, so I'll be about (10 minutes) late."],
+  ["すみません、ねぼうしました。{30[分|ぷん]}ぐらいおくれます。","Sumimasen, nebō shimashita. (Sanjuppun) gurai okuremasu.","Xin lỗi, tôi ngủ quên. Tôi sẽ đến muộn khoảng (30 phút).","Maaf, saya kesiangan. Saya terlambat sekitar (30 menit).","Sorry, I overslept. I'll be about (30 minutes) late."]]},
+{c:"w",i:"i-cal",k:"有給 ゆうきゅう 休暇 やすみ nghỉ phép có lương cuti berbayar paid leave yukyu",
+ t:["[有給休暇|ゆうきゅうきゅうか]をとりたい","Muốn xin nghỉ phép có lương (有給)","Ingin ambil cuti berbayar (yūkyū)","I want to take paid leave"],to:["[上司|じょうし]","Cấp trên","Atasan","Supervisor"],
+ p:[["{12[月|がつ]20[日|はつか]}に、[有給休暇|ゆうきゅうきゅうか]をとりたいです。","(Jūnigatsu hatsuka) ni, yūkyū kyūka o toritai desu.","Tôi muốn nghỉ phép có lương vào ngày (20/12).","Saya ingin ambil cuti berbayar pada (20 Desember).","I'd like to take paid leave on (December 20)."],
+  ["よろしいでしょうか。","Yoroshii deshō ka.","Như vậy có được không ạ?","Apakah boleh?","Would that be all right?"],
+  ["{[用事|ようじ]}があります。","(Yōji) ga arimasu.","Tôi có (việc riêng).","Saya ada (urusan).","I have (some personal business)."]],
+ tip:["はやめに（1[週間|しゅうかん]ぐらい[前|まえ]に）[言|い]うと、[会社|かいしゃ]もたすかります。","Nói sớm (khoảng 1 tuần trước) thì công ty dễ sắp xếp hơn.","Bilang lebih awal (sekitar 1 minggu sebelumnya) supaya perusahaan mudah mengatur.","Asking early (about a week ahead) helps your company plan."]},
+{c:"w",i:"i-out",k:"早退 そうたい 帰りたい 気分 về sớm pulang cepat leave early",
+ t:["[体調|たいちょう]がわるくて、[早|はや]く[帰|かえ]りたい","Không khỏe, muốn về sớm","Tidak enak badan, ingin pulang cepat","I feel sick and want to go home early"],to:["[上司|じょうし]","Cấp trên","Atasan","Supervisor"],
+ p:[["すみません、[気分|きぶん]がわるいです。すこし[休|やす]んでもいいですか。","Sumimasen, kibun ga warui desu. Sukoshi yasunde mo ii desu ka.","Xin lỗi, tôi thấy không khỏe. Tôi nghỉ một chút được không?","Maaf, saya merasa tidak enak. Boleh istirahat sebentar?","Sorry, I feel unwell. May I rest for a bit?"],
+  ["[早退|そうたい]してもいいですか。","Sōtai shite mo ii desu ka.","Tôi về sớm được không?","Boleh saya pulang lebih awal?","May I leave early?"]]},
+{c:"w",i:"i-moon",k:"残業 ざんぎょう 用事 できない tăng ca làm thêm lembur overtime",
+ t:["[今日|きょう]は[残業|ざんぎょう]できない","Hôm nay không tăng ca được","Hari ini tidak bisa lembur","I can't do overtime today"],to:["[上司|じょうし]","Cấp trên","Atasan","Supervisor"],
+ p:[["すみません、[今日|きょう]は[用事|ようじ]があるので、[残業|ざんぎょう]できません。","Sumimasen, kyō wa yōji ga aru node, zangyō dekimasen.","Xin lỗi, hôm nay tôi có việc nên không tăng ca được.","Maaf, hari ini saya ada urusan, jadi tidak bisa lembur.","Sorry, I have plans today, so I can't work overtime."],
+  ["[明日|あした]ならできます。","Ashita nara dekimasu.","Nếu là ngày mai thì tôi làm được.","Kalau besok saya bisa.","I can do it tomorrow."]]},
+{c:"w",i:"i-q",k:"わからない もう一度 ゆっくり 意味 không hiểu nhắc lại tidak paham ulangi don't understand",
+ t:["[言|い]われたことがわからない","Không hiểu điều được nói","Tidak paham yang dikatakan","I didn't understand"],to:["[上司|じょうし]・[先輩|せんぱい]","Cấp trên, đàn anh","Atasan, senior","Supervisor, senior"],
+ p:[["すみません、もう[一度|いちど]おねがいします。","Sumimasen, mō ichido onegai shimasu.","Xin lỗi, anh/chị nói lại lần nữa được không?","Maaf, tolong ulangi sekali lagi.","Sorry, could you say that once more?"],
+  ["ゆっくり[話|はな]してください。","Yukkuri hanashite kudasai.","Xin hãy nói chậm lại.","Tolong bicara pelan-pelan.","Please speak slowly."],
+  ["「{ことば}」は、どういう[意味|いみ]ですか。","\"(Kotoba)\" wa, dōiu imi desu ka.","「(từ)」 nghĩa là gì ạ?","\"(Kata)\" artinya apa?","What does \"(word)\" mean?"]],
+ tip:["わからないまま[仕事|しごと]をするのが、いちばんあぶないです。","Làm việc khi chưa hiểu là nguy hiểm nhất.","Bekerja tanpa paham itu paling berbahaya.","Working without understanding is the most dangerous thing."]},
+{c:"w",i:"i-sorry",k:"ミス まちがえた 失敗 こわした sai lỗi làm hỏng salah rusak mistake broke",
+ t:["まちがえた・こわしてしまった","Làm sai, làm hỏng đồ","Melakukan kesalahan / merusak","I made a mistake / broke something"],to:["[上司|じょうし]","Cấp trên","Atasan","Supervisor"],
+ p:[["すみません、まちがえました。","Sumimasen, machigaemashita.","Xin lỗi, tôi đã làm sai.","Maaf, saya salah.","Sorry, I made a mistake."],
+  ["すみません、{これ}をこわしてしまいました。","Sumimasen, (kore) o kowashite shimaimashita.","Xin lỗi, tôi đã làm hỏng (cái này).","Maaf, saya merusak (ini).","Sorry, I broke (this)."],
+  ["どうすればいいですか。","Dō sureba ii desu ka.","Tôi nên làm thế nào ạ?","Saya harus bagaimana?","What should I do?"]],
+ tip:["かくさないで、すぐ[言|い]います。","Đừng giấu, nói ngay.","Jangan disembunyikan, segera bilang.","Don't hide it. Say it right away."]},
+{c:"w",i:"i-done",k:"終わった おわった 次 つぎ xong việc tiếp theo selesai berikutnya finished next",
+ t:["[仕事|しごと]が[終|お]わった","Làm xong việc","Pekerjaan selesai","I finished the task"],to:["[上司|じょうし]","Cấp trên","Atasan","Supervisor"],
+ p:[["[終|お]わりました。[確認|かくにん]してください。","Owarimashita. Kakunin shite kudasai.","Tôi làm xong rồi. Xin anh/chị kiểm tra giúp.","Sudah selesai. Tolong dicek.","I'm done. Please check it."],
+  ["つぎは[何|なに]をしますか。","Tsugi wa nani o shimasu ka.","Tiếp theo tôi làm gì ạ?","Berikutnya saya kerjakan apa?","What should I do next?"]]},
+{c:"h",i:"i-band",k:"けが 仕事中 指 切った 労災 bị thương đứt tay luka terluka injury cut",
+ t:["[仕事中|しごとちゅう]にけがをした","Bị thương khi đang làm","Terluka saat bekerja","I got hurt at work"],to:["[上司|じょうし]","Cấp trên","Atasan","Supervisor"],
+ p:[["すみません、けがをしました。","Sumimasen, kega o shimashita.","Xin lỗi, tôi bị thương.","Maaf, saya terluka.","Excuse me, I got hurt."],
+  ["{[指|ゆび]}を{[切|き]りました}。","(Yubi) o (kirimashita).","Tôi bị (đứt) (ngón tay).","(Jari) saya (teriris).","I (cut) my (finger)."]],
+ tip:["[小|ちい]さいけがでも、すぐ[言|い]います。","Dù vết thương nhỏ cũng phải nói ngay.","Luka kecil pun, segera bilang.","Even a small injury: tell them right away."]},
+{c:"h",i:"i-hosp",k:"病院 受付 初めて 保険証 bệnh viện lễ tân rumah sakit resepsionis clinic reception",
+ t:["[病院|びょういん]の[受付|うけつけ]","Ở quầy lễ tân bệnh viện","Di resepsionis rumah sakit","At the clinic reception"],to:["[病院|びょういん]の[受付|うけつけ]","Lễ tân bệnh viện","Resepsionis","Reception staff"],
+ p:[["はじめてです。","Hajimete desu.","Đây là lần đầu tôi đến.","Ini pertama kali saya datang.","This is my first visit."],
+  ["[保険証|ほけんしょう]はこれです。","Hokenshō wa kore desu.","Đây là thẻ bảo hiểm của tôi.","Ini kartu asuransi saya.","Here is my insurance card."],
+  ["[日本語|にほんご]がすこししかわかりません。","Nihongo ga sukoshi shika wakarimasen.","Tôi chỉ hiểu một chút tiếng Nhật.","Saya hanya sedikit mengerti bahasa Jepang.","I only understand a little Japanese."]]},
+{c:"h",i:"i-dizzy",k:"症状 熱 いたい せき 頭 おなか triệu chứng đau ho gejala sakit batuk symptom pain cough",
+ t:["[体|からだ]のぐあいを[医者|いしゃ]に[伝|つた]える","Nói triệu chứng với bác sĩ","Menjelaskan gejala ke dokter","Telling the doctor your symptoms"],to:["[医者|いしゃ]","Bác sĩ","Dokter","Doctor"],
+ p:[["{きのう}から[熱|ねつ]があります。","(Kinō) kara netsu ga arimasu.","Tôi bị sốt từ (hôm qua).","Saya demam sejak (kemarin).","I've had a fever since (yesterday)."],
+  ["{[頭|あたま]}がいたいです。","(Atama) ga itai desu.","Tôi bị đau (đầu).","(Kepala) saya sakit.","My (head) hurts."],
+  ["せきが[出|で]ます。","Seki ga demasu.","Tôi bị ho.","Saya batuk.","I have a cough."],
+  ["[薬|くすり]のアレルギーがあります。","Kusuri no arerugī ga arimasu.","Tôi bị dị ứng thuốc.","Saya alergi obat.","I'm allergic to some medicine."]],
+ tip:["[頭|あたま]／おなか／のど／[歯|は]／[腰|こし]","あたま=đầu, おなか=bụng, のど=họng, は=răng, こし=lưng","あたま=kepala, おなか=perut, のど=tenggorokan, は=gigi, こし=pinggang","atama=head, onaka=stomach, nodo=throat, ha=tooth, koshi=lower back"]},
+{c:"h",i:"i-shield",k:"労災 ろうさい 仕事中 けが 病院 tai nạn lao động kecelakaan kerja work injury",
+ t:["[病院|びょういん]で：[仕事中|しごとちゅう]のけがです","Ở bệnh viện: đây là vết thương khi làm việc","Di rumah sakit: luka saat kerja","At the clinic: it's a work injury"],to:["[病院|びょういん]の[受付|うけつけ]","Lễ tân bệnh viện","Resepsionis","Reception staff"],
+ p:[["[仕事中|しごとちゅう]のけがです。[労災|ろうさい]です。","Shigotochū no kega desu. Rōsai desu.","Đây là vết thương khi làm việc. Là tai nạn lao động.","Ini luka saat bekerja. Kecelakaan kerja (rōsai).","This happened at work. It's a work injury (rōsai)."]],
+ tip:["[仕事|しごと]のけがは、[保険証|ほけんしょう]をつかいません。","Vết thương do công việc thì không dùng thẻ bảo hiểm y tế.","Luka kerja tidak memakai kartu asuransi kesehatan.","Don't use your health insurance card for work injuries."]},
+{c:"e",i:"i-amb",k:"119 救急 救急車 たおれた cấp cứu xe cấp cứu ngất ambulans pingsan ambulance collapsed",
+ t:["[救急車|きゅうきゅうしゃ]をよぶ（119）","Gọi xe cấp cứu (119)","Panggil ambulans (119)","Call an ambulance (119)"],to:["119","119","119","119"],
+ p:[["[救急|きゅうきゅう]です。","Kyūkyū desu.","Cấp cứu ạ.","Darurat medis (ambulans).","Ambulance, please."],
+  ["[人|ひと]がたおれました。","Hito ga taoremashita.","Có người bị ngã gục.","Ada orang pingsan.","Someone has collapsed."],
+  ["[住所|じゅうしょ]は{○○[市|し]○○[町|ちょう]}です。","Jūsho wa (…shi …chō) desu.","Địa chỉ là (…).","Alamatnya (…).","The address is (…)."]],
+ tip:["[住所|じゅうしょ]をスマホのメモに[入|い]れておくと[安心|あんしん]です。","Lưu sẵn địa chỉ ký túc xá và công ty trong điện thoại cho yên tâm.","Simpan alamat asrama dan perusahaan di HP.","Save your dorm and company address on your phone."]},
+{c:"e",i:"i-fire",k:"119 火事 かじ cháy kebakaran fire",
+ t:["[火事|かじ]（119）","Cháy (119)","Kebakaran (119)","Fire (119)"],to:["119","119","119","119"],
+ p:[["[火事|かじ]です！","Kaji desu!","Cháy!","Kebakaran!","Fire!"],
+  ["[住所|じゅうしょ]は{○○}です。","Jūsho wa (…) desu.","Địa chỉ là (…).","Alamatnya (…).","The address is (…)."]]},
+{c:"e",i:"i-shield",k:"110 警察 けいさつ 事故 じこ どろぼう cảnh sát tai nạn trộm polisi kecelakaan pencuri police accident thief",
+ t:["[警察|けいさつ]をよぶ（110）","Gọi cảnh sát (110)","Panggil polisi (110)","Call the police (110)"],to:["110","110","110","110"],
+ p:[["[事故|じこ]です。","Jiko desu.","Có tai nạn.","Ada kecelakaan.","There's been an accident."],
+  ["どろぼうです。","Dorobō desu.","Có trộm.","Ada pencuri.","There's a thief."],
+  ["[場所|ばしょ]は{○○}です。","Basho wa (…) desu.","Địa điểm là (…).","Tempatnya di (…).","The place is (…)."]]},
+{c:"l",i:"i-card",k:"なくした 在留カード さいふ 交番 落とした mất thẻ ví hilang dompet kartu lost wallet",
+ t:["[交番|こうばん]で：なくしました","Ở đồn cảnh sát: tôi bị mất đồ","Di pos polisi: barang hilang","At the police box: I lost something"],to:["[交番|こうばん]","Đồn cảnh sát (交番)","Pos polisi (kōban)","Police box (kōban)"],
+ p:[["{[在留|ざいりゅう]カード}をなくしました。","(Zairyū kādo) o nakushimashita.","Tôi bị mất (thẻ lưu trú).","(Kartu izin tinggal) saya hilang.","I lost my (residence card)."],
+  ["{さいふ}をおとしました。","(Saifu) o otoshimashita.","Tôi đánh rơi (ví).","(Dompet) saya jatuh.","I dropped my (wallet)."],
+  ["{きのう}、{[駅|えき]}でなくしました。","(Kinō), (eki) de nakushimashita.","Tôi làm mất (hôm qua) ở (nhà ga).","Hilang (kemarin) di (stasiun).","I lost it (yesterday) at (the station)."]],
+ tip:["[在留|ざいりゅう]カードは14[日|にち][以内|いない]に[再交付|さいこうふ]の[手続|てつづ]き。[組合|くみあい]に[連絡|れんらく]します。","Thẻ lưu trú phải làm thủ tục cấp lại trong 14 ngày. Báo cho nghiệp đoàn.","Kartu izin tinggal harus diurus ulang dalam 14 hari. Hubungi koperasi.","A lost residence card must be replaced within 14 days. Contact the kumiai."]},
+{c:"l",i:"i-home",k:"寮 部屋 こわれた エアコン 水 電気 ký túc xá hỏng điều hòa nước asrama rusak AC air dorm broken",
+ t:["[寮|りょう]のものがこわれた","Đồ trong ký túc xá bị hỏng","Barang di asrama rusak","Something in the dorm is broken"],to:["[生活指導員|せいかつしどういん]","Người hướng dẫn đời sống","Pembimbing kehidupan","Life instructor"],
+ p:[["{エアコン}がこわれました。","(Eakon) ga kowaremashita.","(Điều hòa) bị hỏng rồi.","(AC) rusak.","The (air conditioner) is broken."],
+  ["{[水|みず]}が[出|で]ません。","(Mizu) ga demasen.","Không có (nước).","(Air) tidak keluar.","There's no (water)."],
+  ["[見|み]に[来|き]てもらえますか。","Mi ni kite moraemasu ka.","Anh/chị đến xem giúp được không?","Bisa datang untuk melihat?","Could you come and look at it?"]]},
+{c:"l",i:"i-pin",k:"道 みち どこ 駅 đường ở đâu jalan di mana where",
+ t:["[道|みち]をきく","Hỏi đường","Bertanya jalan","Asking the way"],to:["まわりの[人|ひと]","Người xung quanh","Orang sekitar","People nearby"],
+ p:[["すみません、{[駅|えき]}はどこですか。","Sumimasen, (eki) wa doko desu ka.","Xin lỗi, (nhà ga) ở đâu ạ?","Permisi, (stasiun) di mana?","Excuse me, where is (the station)?"],
+  ["[地図|ちず]で[教|おし]えてください。","Chizu de oshiete kudasai.","Xin chỉ giúp tôi trên bản đồ.","Tolong tunjukkan di peta.","Please show me on the map."]]},
+{c:"l",i:"i-plane",k:"一時帰国 帰国 再入国 về nước tạm pulang sementara go home",
+ t:["[一時帰国|いちじきこく]したい","Muốn về nước tạm thời","Ingin pulang sementara","I want to go home for a while"],to:["[会社|かいしゃ]・[組合|くみあい]","Công ty, nghiệp đoàn","Perusahaan, koperasi","Company, kumiai"],
+ p:[["{3[月|がつ]}に[一時帰国|いちじきこく]したいです。","(Sangatsu) ni ichiji kikoku shitai desu.","Tôi muốn về nước tạm thời vào (tháng 3).","Saya ingin pulang sementara pada (bulan Maret).","I'd like to go home temporarily in (March)."],
+  ["{[家族|かぞく]の[結婚式|けっこんしき]}があります。","(Kazoku no kekkonshiki) ga arimasu.","Nhà tôi có (đám cưới).","Ada (pernikahan keluarga).","There's (a family wedding)."]]},
+{c:"l",i:"i-no",k:"ことわる お金 かして 口座 できない từ chối vay tiền tài khoản menolak pinjam rekening refuse lend",
+ t:["お[金|かね]や[口座|こうざ]をたのまれた：ことわる","Bị nhờ cho vay tiền, mượn tài khoản: từ chối","Diminta uang atau rekening: menolak","Asked for money or your bank account: say no"],to:["たのんだ[人|ひと]","Người nhờ","Orang yang meminta","The person asking"],
+ p:[["ごめんなさい、できません。","Gomennasai, dekimasen.","Xin lỗi, tôi không làm được.","Maaf, saya tidak bisa.","Sorry, I can't."]],
+ tip:["[口座|こうざ]・キャッシュカードを[人|ひと]にわたすのは[犯罪|はんざい]です。","Đưa tài khoản, thẻ ATM cho người khác là phạm tội.","Memberikan rekening atau kartu ATM ke orang lain adalah kejahatan.","Giving your bank account or cash card to someone is a crime."]},
+{c:"s",i:"i-chat",k:"相談 そうだん 組合 通訳 tư vấn phiên dịch konsultasi penerjemah talk interpreter",
+ t:["[組合|くみあい]に[相談|そうだん]したい","Muốn nhờ nghiệp đoàn tư vấn","Ingin konsultasi ke koperasi","I want to talk to the kumiai"],to:["[組合|くみあい]","Nghiệp đoàn","Koperasi","Kumiai"],
+ p:[["[相談|そうだん]したいことがあります。","Sōdan shitai koto ga arimasu.","Tôi có việc muốn xin tư vấn.","Ada hal yang ingin saya konsultasikan.","There's something I'd like to talk about."],
+  ["[通訳|つうやく]をおねがいします。","Tsūyaku o onegai shimasu.","Xin cho tôi người phiên dịch.","Tolong sediakan penerjemah.","I'd like an interpreter, please."]]},
+{c:"s",i:"i-yen",k:"給料 明細 わからない 少ない lương phiếu lương gaji slip salary payslip",
+ t:["[給料|きゅうりょう]のことがわからない","Không hiểu về tiền lương","Tidak paham soal gaji","I don't understand my pay"],to:["[会社|かいしゃ]・[組合|くみあい]","Công ty, nghiệp đoàn","Perusahaan, koperasi","Company, kumiai"],
+ p:[["[給料明細|きゅうりょうめいさい]で、わからないところがあります。","Kyūryō meisai de, wakaranai tokoro ga arimasu.","Có chỗ tôi không hiểu trong phiếu lương.","Ada bagian slip gaji yang tidak saya pahami.","There's a part of my payslip I don't understand."],
+  ["{[残業代|ざんぎょうだい]}について[教|おし]えてください。","(Zangyōdai) ni tsuite oshiete kudasai.","Xin giải thích giúp về (tiền tăng ca).","Tolong jelaskan tentang (uang lembur).","Please explain the (overtime pay)."]]},
+{c:"s",i:"i-heart",k:"いやなこと パワハラ つらい さびしい bắt nạt buồn cô đơn pelecehan sedih kesepian harassment sad lonely",
+ t:["いやなことをされた・つらい","Bị đối xử tệ, thấy buồn","Diperlakukan buruk, merasa sedih","Treated badly / feeling down"],to:["[組合|くみあい]","Nghiệp đoàn","Koperasi","Kumiai"],
+ p:[["[会社|かいしゃ]で、いやなことをされました。","Kaisha de, iya na koto o saremashita.","Tôi bị đối xử tệ ở công ty.","Saya diperlakukan buruk di perusahaan.","Someone treated me badly at work."],
+  ["[最近|さいきん]、つらいです。[話|はな]を[聞|き]いてほしいです。","Saikin, tsurai desu. Hanashi o kiite hoshii desu.","Dạo này tôi thấy mệt mỏi, buồn. Tôi muốn có người nghe tôi nói.","Akhir-akhir ini saya merasa berat. Saya ingin didengarkan.","I've been having a hard time. I'd like someone to listen."]],
+ tip:["ひとりでがまんしないで。[国|くに]のことばで[相談|そうだん]できます。","Đừng chịu đựng một mình. Bạn có thể nói chuyện bằng tiếng Việt.","Jangan menahan sendiri. Kamu bisa bicara dalam bahasamu.","Don't keep it to yourself. You can talk in your own language."]}
+];
+
+const $=s=>document.getElementById(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const rb=s=>s.replace(/\[([^|\]]+)\|([^\]]+)\]/g,"<ruby>$1<rt>$2</rt></ruby>").replace(/\{([^}]+)\}/g,'<span class="v">$1</span>');
+const base=s=>s.replace(/\[([^|\]]+)\|([^\]]+)\]/g,"$1").replace(/[{}]/g,"");
+const yomi=s=>s.replace(/\[([^|\]]+)\|([^\]]+)\]/g,"$2").replace(/[{}]/g,"");
+let lang="vi",cat="";
+try{lang=localStorage.getItem("kt2_lang")||"vi";if(!L[lang])lang="vi"}catch(e){}
+const T=(a)=>a[LI[lang]+1];
+const idx=D.map(d=>[d.k,yomi(d.t[0]),base(d.t[0]),...d.t.slice(1),...d.p.flat().map(base)].join(" ").toLowerCase());
+const icon=(id,c)=>`<svg class="ico"${c?` style="color:var(${c})"`:""}><use href="#${id}"/></svg>`;
+const blank=v=>v?esc(v):'<span class="blank">（ここに書く）</span>';
+function draw(){
+ const u=UI[lang];
+ $("h1").innerHTML=rb("こまったときのことば");
+ $("sub").textContent=u.h;
+ $("q").placeholder=u.q;
+ $("langs").innerHTML=Object.keys(L).map(k=>`<button type="button" data-l="${k}" aria-pressed="${k===lang}">${L[k]}</button>`).join("");
+ $("tel").innerHTML=`<div class="e"><small>${rb("[警察|けいさつ]")} / ${u.po}</small><b>110</b></div><div class="e"><small>${rb("[救急|きゅうきゅう]・[火事|かじ]")} / ${u.fi}</small><b>119</b></div><div><small>${rb("[会社|かいしゃ]")} / ${u.co}</small><b>${blank(CONTACT.company)}</b></div><div><small>${rb("[組合|くみあい]")} / ${u.ku}</small><b>${blank(CONTACT.kumiai)}</b></div>`;
+ $("cats").innerHTML=`<button type="button" data-c="" aria-pressed="${cat===""}">${icon("i-done")}${rb("ぜんぶ")} / ${u.all}</button>`+Object.keys(CAT).map(k=>{const C=CAT[k];return `<button type="button" data-c="${k}" style="--c:var(${C[0]})" aria-pressed="${cat===k}">${icon(C[1])}${rb(C[2])} / ${C[3+LI[lang]]}</button>`}).join("");
+ list();
+}
+function list(){
+ const u=UI[lang],q=$("q").value.trim().toLowerCase().split(/\s+/).filter(Boolean);
+ const hit=D.map((d,i)=>[d,i]).filter(([d,i])=>(!cat||d.c===cat)&&q.every(w=>idx[i].includes(w)));
+ $("list").innerHTML=hit.length?hit.map(([d,i])=>{const C=CAT[d.c],li=LI[lang];
+  return `<details class="it" style="--c:var(${C[0]})"${hit.length<=3?" open":""}><summary><span class="tile">${icon(d.i)}</span><div><div class="to">${u.to}：${rb(d.to[0])} / ${d.to[li+1]}</div><div class="tt">${rb(d.t[0])}<span>${d.t[li+1]}</span></div></div></summary>
+  ${d.p.map((p,j)=>`<div class="ph"><div class="ja">${rb(p[0])}</div><div class="ro">${esc(p[1])}</div><div class="mn">${esc(p[2+li])}</div><div class="act"><button type="button" data-a="say" data-i="${i}" data-j="${j}">${icon("i-sound")}${u.lis}</button><button type="button" data-a="big" data-i="${i}" data-j="${j}">${icon("i-big")}${u.big}</button><button type="button" data-a="cp" data-i="${i}" data-j="${j}">${icon("i-copy")}${u.cp}</button></div></div>`).join("")}
+  ${d.tip?`<div class="tip">${rb(d.tip[0])}<br>${esc(d.tip[li+1])}</div>`:""}</details>`}).join(""):`<p class="none">${rb("みつかりません。[組合|くみあい]に[連絡|れんらく]してください。")}<br>${u.none}</p>`;
+}
+$("langs").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;lang=b.dataset.l;try{localStorage.setItem("kt2_lang",lang)}catch(_){}draw()});
+$("cats").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;cat=b.dataset.c;draw()});
+$("q").addEventListener("input",list);
+$("list").addEventListener("click",async e=>{
+ const b=e.target.closest("button[data-a]");if(!b)return;
+ const p=D[b.dataset.i].p[b.dataset.j],a=b.dataset.a;
+ if(a==="say"){try{speechSynthesis.cancel();const s=new SpeechSynthesisUtterance(yomi(p[0]));s.lang="ja-JP";s.rate=.85;speechSynthesis.speak(s)}catch(_){}}
+ if(a==="big"){$("ovj").innerHTML=rb(p[0]);$("ovm").textContent=p[2+LI[lang]];$("ov").classList.add("on");$("ovx").focus()}
+ if(a==="cp"){try{await navigator.clipboard.writeText(base(p[0]));const o=b.innerHTML;b.innerHTML=icon("i-done")+UI[lang].ok;setTimeout(()=>b.innerHTML=o,1500)}catch(_){}}
+});
+const close=()=>$("ov").classList.remove("on");
+$("ovx").addEventListener("click",close);
+document.addEventListener("keydown",e=>{if(e.key==="Escape")close()});
+$("ft").textContent="グローバルイノベーション事業協同組合　作成：チャン（2026年12月）　色がついた所は、自分の名前・日にち・場所に入れかえて言います。";
+draw();
+}
+</script>
+</body>
+</html>

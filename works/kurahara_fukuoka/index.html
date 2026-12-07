@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>福岡おでかけガイド｜観光とレストラン</title>
 <style>
-@import url('https://fonts.googleapis.com/css2?family=BIZ+UDPGothic:wght@400;700&display=swap');
+@import url("https://fonts.googleapis.com/css2?family=BIZ+UDPGothic:wght@400;700&family=Noto+Sans:wght@400;700&family=Noto+Sans+Sinhala:wght@400;700&display=swap");
 :root{
   --green:#2e7d32; --green-d:#1b5e20; --green-l:#e8f5e9; --cream:#fffdf6;
   --ink:#24302a; --muted:#5f6d64; --line:#d7e3d9; --warn:#b45309; --warn-l:#fff4e0;
@@ -79,193 +79,63 @@ label.chk{display:flex;align-items:center;gap:8px;margin-top:10px;cursor:pointer
 label.chk input{width:20px;height:20px;accent-color:var(--green)}
 .phr{display:flex;justify-content:space-between;gap:10px;border-bottom:1px solid var(--line);padding:10px 0;flex-wrap:wrap}
 .phr span:last-child{color:var(--muted);font-size:.9rem}
+body.lang-vi{font-family:"Noto Sans","Segoe UI",Arial,sans-serif}
+body.lang-si{font-family:"Noto Sans Sinhala","Iskoola Pota","Nirmala UI",sans-serif;line-height:2}
+.langs{display:flex;gap:6px;flex-wrap:wrap}
+.lang-btn{background:transparent;color:#fff;border:2px solid rgba(255,255,255,.7);border-radius:999px;padding:4px 12px;font:inherit;font-size:.85rem;font-weight:700;cursor:pointer}
+.lang-btn.on{background:#fff;color:var(--green-d);border-color:#fff}
+.lang-btn[data-lang=vi]{font-family:"Noto Sans",sans-serif}.lang-btn[data-lang=si]{font-family:"Noto Sans Sinhala",sans-serif}
+.furi-row{margin-top:8px}
+body:not(.lang-ja) .furi-btn{display:none}
+.jp-sub{display:block;font-size:.8rem;color:var(--muted)}
+/* --- おでかけガイド：絵つきカード --- */
+.spot.pic{display:grid;grid-template-columns:92px minmax(0,1fr);gap:14px;padding:0;overflow:hidden}
+.spot.pic .thumb{display:flex;align-items:center;justify-content:center;font-size:48px;min-height:100%}
+.spot.pic .body{padding:14px 14px 14px 0}
+.spot.pic .yen{float:none;display:inline-block;margin-bottom:4px}
+.choice .ic{font-size:30px;display:block;line-height:1.3}
+.tab .ic{display:block;font-size:22px;line-height:1.2}
+.meta-ic{display:inline-block;width:1.4em}
+.hero{display:flex;gap:10px;font-size:34px;margin-top:6px;flex-wrap:wrap}
+@media(max-width:420px){.spot.pic{grid-template-columns:72px minmax(0,1fr)}.spot.pic .thumb{font-size:38px}}
 
 </style>
-<script>
-/* =========================================================
-   福岡おでかけガイド ― データ
-   ★場所やお店を足すときは、このファイルに1行ずつ足すだけ★
-   cost : 天神・博多から行って帰る「入場料＋交通費」の目安（円）
-   最終確認：2026年12月7日（料金は変わることがあります）
-   ========================================================= */
-const UPDATED = "2026年12月7日";
-
-const CATS = {
-  nature:  "[自然|しぜん]・[公園|こうえん]",
-  sea:     "[海|うみ]",
-  history: "[神社|じんじゃ]・れきし",
-  shop:    "[買|か]い[物|もの]・[町|まち]",
-  view:    "けしき・[夜景|やけい]",
-  play:    "[体験|たいけん]・あそぶ"
-};
-
-const SPOTS = [
-  { name:"大濠公園", yomi:"おおほりこうえん", cats:["nature"], cost:0,
-    desc:"[大|おお]きな [池|いけ]の まわりを [散歩|さんぽ]できます。ボートも あります。",
-    access:"[地下鉄|ちかてつ]「[大濠公園|おおほりこうえん]」すぐ／[天神|てんじん]から [歩|ある]いて 25[分|ぷん]",
-    tip:"[池|いけ]の まわりは 1[周|しゅう] [約|やく]2km。ジョギングの [人|ひと]も [多|おお]いです。" },
-  { name:"舞鶴公園・福岡城跡", yomi:"まいづるこうえん・ふくおかじょうあと", cats:["history","nature"], cost:0,
-    desc:"むかしの お[城|しろ]の あとです。[春|はる]は さくらが とても きれい。",
-    access:"[地下鉄|ちかてつ]「[赤坂|あかさか]」か「[大濠公園|おおほりこうえん]」から [歩|ある]いて 8[分|ぷん]",
-    tip:"[大濠公園|おおほりこうえん]の となり。いっしょに [行|い]けます。" },
-  { name:"櫛田神社", yomi:"くしだじんじゃ", cats:["history"], cost:0,
-    desc:"[博多|はかた]の [町|まち]の [神社|じんじゃ]。7[月|がつ]の お[祭|まつ]り「[博多祇園山笠|はかたぎおんやまかさ]」で [有名|ゆうめい]です。",
-    access:"[地下鉄|ちかてつ]「[祇園|ぎおん]」「[中洲川端|なかすかわばた]」から [歩|ある]いて 5[分|ふん]",
-    tip:"[大|おお]きな [山笠|やまかさ]の かざりを [見|み]られます。" },
-  { name:"東長寺・博多旧市街", yomi:"とうちょうじ・はかたきゅうしがい", cats:["history"], cost:0,
-    desc:"[古|ふる]い お[寺|てら]が [多|おお]い [町|まち]。[静|しず]かに [散歩|さんぽ]できます。",
-    access:"[地下鉄|ちかてつ]「[祇園|ぎおん]」すぐ",
-    tip:"お[寺|てら]では [静|しず]かに しましょう。" },
-  { name:"太宰府天満宮", yomi:"だざいふてんまんぐう", cats:["history"], cost:900,
-    desc:"[勉強|べんきょう]の [神様|かみさま]の [神社|じんじゃ]。[試験|しけん]の [前|まえ]に お[参|まい]りする [人|ひと]が [多|おお]いです。",
-    access:"[西鉄|にしてつ][天神|てんじん]から [電車|でんしゃ]で [約|やく]30〜40[分|ぷん]「[太宰府|だざいふ]」",
-    tip:"[名物|めいぶつ]「[梅|うめ]ヶ[枝|え][餅|もち]」（1こ 200[円|えん]くらい）を [食|た]べてみて！" },
-  { name:"九州国立博物館", yomi:"きゅうしゅうこくりつはくぶつかん", cats:["history","play"], cost:1600,
-    desc:"[日本|にほん]と アジアの れきしが わかる [大|おお]きな [博物館|はくぶつかん]。",
-    access:"[太宰府天満宮|だざいふてんまんぐう]から [歩|ある]いて 10[分|ぷん]",
-    tip:"[月曜日|げつようび]は お[休|やす]みが [多|おお]いです。[太宰府|だざいふ]と いっしょに。" },
-  { name:"福岡タワー", yomi:"ふくおかたわー", cats:["view"], cost:1500,
-    desc:"[高|たか]さ 234m。[海|うみ]と [町|まち]が ぜんぶ [見|み]えます。[夜景|やけい]が きれい。",
-    access:"[博多駅|はかたえき]・[天神|てんじん]から バスで [約|やく]25[分|ぷん]「[福岡|ふくおか]タワー[南口|みなみぐち]」",
-    tip:"[入場料|にゅうじょうりょう]は [大人|おとな] 1,000[円|えん]。[誕生日|たんじょうび]の [前|まえ]と あと 3[日|か]は ただ（[在留|ざいりゅう]カードを [見|み]せる）。" },
-  { name:"シーサイドももち・ももち浜", yomi:"しーさいどももち・ももちはま", cats:["sea","view"], cost:500,
-    desc:"[町|まち]の [中|なか]の [海|うみ]。すなはまを [歩|ある]いたり、[夕日|ゆうひ]を [見|み]たり。",
-    access:"[福岡|ふくおか]タワーの すぐ [前|まえ]",
-    tip:"[福岡|ふくおか]タワーと セットが おすすめ。" },
-  { name:"能古島アイランドパーク", yomi:"のこのしまあいらんどぱーく", cats:["nature","sea"], cost:3500,
-    desc:"[船|ふね]で 10[分|ぷん]の [島|しま]。[海|うみ]の [見|み]える [花畑|はなばたけ]が とても きれい。",
-    access:"「[姪浜|めいのはま][渡船場|とせんば]」から [船|ふね] → バスで [約|やく]13[分|ぷん]",
-    tip:"[入園料|にゅうえんりょう]は [大人|おとな] 1,500[円|えん]くらい。[春|はる]の [菜|な]の[花|はな]、[秋|あき]の コスモスが [人気|にんき]。" },
-  { name:"海の中道海浜公園", yomi:"うみのなかみちかいひんこうえん", cats:["nature","play"], cost:1500,
-    desc:"とても [広|ひろ]い [公園|こうえん]。[花|はな]、[動物|どうぶつ]、[自転車|じてんしゃ]で あそべます。",
-    access:"JR「[海|うみ]ノ[中道|なかみち]」すぐ（[博多|はかた]から [約|やく]30〜40[分|ぷん]）",
-    tip:"レンタサイクルで まわると たのしいです。" },
-  { name:"マリンワールド海の中道", yomi:"まりんわーるどうみのなかみち", cats:["play","sea"], cost:3500,
-    desc:"[水族館|すいぞくかん]。イルカや アシカの ショーが [人気|にんき]。",
-    access:"JR「[海|うみ]ノ[中道|なかみち]」から [歩|ある]いて 5[分|ふん]",
-    tip:"[雨|あめ]の [日|ひ]でも たのしめます。" },
-  { name:"志賀島", yomi:"しかのしま", cats:["sea","nature"], cost:1500,
-    desc:"[海|うみ]に かこまれた [島|しま]。[海|うみ]ぞいを [自転車|じてんしゃ]で 1[周|しゅう]できます。",
-    access:"[博多港|はかたこう]（ベイサイドプレイス）から [船|ふね]で [約|やく]30[分|ぷん]",
-    tip:"[船|ふね]の [時間|じかん]を [先|さき]に しらべて おきましょう。" },
-  { name:"糸島・二見ヶ浦", yomi:"いとしま・ふたみがうら", cats:["sea","view"], cost:2000,
-    desc:"[海|うみ]の [中|なか]に [白|しろ]い [鳥居|とりい]と [夫婦岩|めおといわ]。[夕日|ゆうひ]が [有名|ゆうめい]です。",
-    access:"JR で「[筑前前原|ちくぜんまえばる]」→ バスなど。[車|くるま]が べんり",
-    tip:"[冬|ふゆ]は「かき[小屋|ごや]」で [焼|や]きがきが [食|た]べられます。" },
-  { name:"キャナルシティ博多", yomi:"きゃなるしてぃはかた", cats:["shop"], cost:0,
-    desc:"[大|おお]きな ショッピングモール。[噴水|ふんすい]の ショーが あります。",
-    access:"[博多駅|はかたえき]・[天神|てんじん]から [歩|ある]いて 10〜15[分|ぷん]",
-    tip:"[雨|あめ]の [日|ひ]に べんり。[映画館|えいがかん]も あります。" },
-  { name:"天神（地下街・ショッピング）", yomi:"てんじん（ちかがい・しょっぴんぐ）", cats:["shop"], cost:0,
-    desc:"[福岡|ふくおか]で いちばん にぎやかな [町|まち]。[地下街|ちかがい]は [雨|あめ]でも だいじょうぶ。",
-    access:"[地下鉄|ちかてつ]「[天神|てんじん]」・[西鉄|にしてつ]「[天神|てんじん]」",
-    tip:"[安|やす]い [服|ふく]や [日用品|にちようひん]の お[店|みせ]も たくさん。" },
-  { name:"マリノアシティ福岡", yomi:"まりのあしてぃふくおか", cats:["shop","sea"], cost:1000,
-    desc:"アウトレット（[安|やす]く [買|か]える お[店|みせ]）。[海|うみ]の そばの [観覧車|かんらんしゃ]も。",
-    access:"[地下鉄|ちかてつ]「[姪浜|めいのはま]」から バスで [約|やく]15[分|ふん]",
-    tip:"セールの [時期|じき]が おすすめ。" },
-  { name:"福岡市動植物園", yomi:"ふくおかしどうしょくぶつえん", cats:["play","nature"], cost:1100,
-    desc:"[動物園|どうぶつえん]と [植物園|しょくぶつえん]。キリンや ゾウが います。",
-    access:"[天神|てんじん]から バスで [約|やく]20[分|ぷん]",
-    tip:"[入園料|にゅうえんりょう]は [大人|おとな] 600[円|えん]くらい。[高|たか]い [場所|ばしょ]から [町|まち]も [見|み]えます。" },
-  { name:"南蔵院", yomi:"なんぞういん", cats:["history"], cost:800,
-    desc:"[世界|せかい]で いちばん [大|おお]きい [寝|ね]ている ブロンズの [仏像|ぶつぞう]が あります。",
-    access:"JR「[城戸南蔵院前|きどなんぞういんまえ]」から [歩|ある]いて 5[分|ふん]",
-    tip:"[山|やま]の [中|なか]の お[寺|てら]。[歩|ある]きやすい くつで。" },
-  { name:"柳川 川下り", yomi:"やながわ かわくだり", cats:["play","history"], cost:4000,
-    desc:"[小|ちい]さい [船|ふね]に のって、[古|ふる]い [町|まち]の [川|かわ]を ゆっくり [進|すす]みます。",
-    access:"[西鉄|にしてつ][天神|てんじん]から [特急|とっきゅう]で [約|やく]50[分|ぷん]「[西鉄柳川|にしてつやながわ]」",
-    tip:"[名物|めいぶつ]は うなぎの せいろ[蒸|む]し（[高|たか]め）。[冬|ふゆ]は こたつ[船|ぶね]も。" },
-  { name:"福岡市博物館", yomi:"ふくおかしはくぶつかん", cats:["history"], cost:700,
-    desc:"[福岡|ふくおか]の れきしが わかります。[国宝|こくほう]の「[金印|きんいん]」が [有名|ゆうめい]。",
-    access:"[福岡|ふくおか]タワーから [歩|ある]いて 10[分|ぷん]",
-    tip:"[入場料|にゅうじょうりょう]は 200[円|えん]くらい。[月曜日|げつようび]は お[休|やす]み。" },
-  { name:"中洲の川ぞい（夜）", yomi:"なかすのかわぞい（よる）", cats:["view"], cost:0,
-    desc:"[夜|よる]、[川|かわ]に ネオンが うつって きれい。[屋台|やたい]も ならびます。",
-    access:"[地下鉄|ちかてつ]「[中洲川端|なかすかわばた]」すぐ",
-    tip:"[夜|よる]おそくは [人|ひと]が [多|おお]いので、[友|とも]だちと [行|い]きましょう。" }
-];
-
-/* ---------- レストラン ---------- */
-/* price : 1人の目安（円） / pork : 豚肉を使う料理が中心なら true */
-const GENRES = {
-  ramen:"ラーメン", udon:"うどん", teishoku:"[定食|ていしょく]・[天|てん]ぷら",
-  sea:"すし・[海鮮|かいせん]", nabe:"なべ", yatai:"[屋台|やたい]", cheap:"[安|やす]い チェーン"
-};
-
-const FOODS = [
-  { name:"一蘭 本社総本店", yomi:"いちらん", genre:"ramen", price:1100, pork:true, area:"[中洲|なかす]",
-    desc:"とんこつラーメン。1[人|ひとり]ずつの [席|せき]で [食|た]べられます。[券売機|けんばいき]で [注文|ちゅうもん]。" },
-  { name:"元祖長浜屋", yomi:"がんそながはまや", genre:"ramen", price:600, pork:true, area:"[長浜|ながはま]",
-    desc:"[安|やす]くて [有名|ゆうめい]な とんこつラーメン。「かえだま」（めんの おかわり）も できます。" },
-  { name:"博多だるま", yomi:"はかただるま", genre:"ramen", price:1000, pork:true, area:"[渡辺通|わたなべどおり]",
-    desc:"スープが こい とんこつラーメン。" },
-  { name:"牧のうどん", yomi:"まきのうどん", genre:"udon", price:700, pork:false, area:"[博多|はかた]バスターミナル など",
-    desc:"やわらかい めん。「ごぼう[天|てん]うどん」が [人気|にんき]。" },
-  { name:"資さんうどん", yomi:"すけさんうどん", genre:"udon", price:800, pork:false, area:"[福岡|ふくおか]に たくさん",
-    desc:"うどんと おでん、ぼたもち。[夜|よる]おそくまで [開|あ]いている お[店|みせ]が [多|おお]いです。" },
-  { name:"ウエスト（うどん）", yomi:"うえすと", genre:"udon", price:700, pork:false, area:"[福岡|ふくおか]に たくさん",
-    desc:"[安|やす]くて [量|りょう]が [多|おお]い うどん。そばも あります。" },
-  { name:"天ぷら ひらお", yomi:"てんぷら ひらお", genre:"teishoku", price:1000, pork:false, area:"[天神|てんじん]・[空港|くうこう]の [近|ちか]く など",
-    desc:"あげたての [天|てん]ぷらが つぎつぎ [出|で]てきます。いかの [塩辛|しおから]が [食|た]べ[放題|ほうだい]。" },
-  { name:"柳橋連合市場", yomi:"やなぎばしれんごういちば", genre:"sea", price:1500, pork:false, area:"[渡辺通|わたなべどおり]",
-    desc:"[魚|さかな]の [市場|いちば]。[海鮮丼|かいせんどん]の お[店|みせ]が あります。[朝|あさ]〜[昼|ひる]が おすすめ。" },
-  { name:"ひょうたん寿司", yomi:"ひょうたんずし", genre:"sea", price:2500, pork:false, area:"[天神|てんじん]",
-    desc:"[人気|にんき]の おすし[屋|や]さん。[昼|ひる]の セットが おとく。ならぶことが [多|おお]いです。" },
-  { name:"もつ鍋 前田屋", yomi:"もつなべ まえだや", genre:"nabe", price:2500, pork:false, area:"[博多|はかた]・[天神|てんじん] など",
-    desc:"[福岡|ふくおか]名物の もつなべ（[牛|うし]の ホルモン）。みんなで [食|た]べると たのしい。" },
-  { name:"博多 華味鳥（水炊き）", yomi:"はかた はなみどり", genre:"nabe", price:3500, pork:false, area:"[中洲|なかす]・[博多|はかた] など",
-    desc:"[鶏|とり]の なべ「[水炊|みずた]き」。スープが おいしい。とくべつな [日|ひ]に。" },
-  { name:"中洲・天神の屋台", yomi:"やたい", genre:"yatai", price:2000, pork:true, area:"[中洲|なかす]・[天神|てんじん]・[長浜|ながはま]",
-    desc:"[夜|よる]だけの [小|ちい]さな お[店|みせ]。ラーメン、おでん、やきとり。[席|せき]が せまいので [長|なが]く いない。" },
-  { name:"博多祇園 鉄なべ", yomi:"はかたぎおん てつなべ", genre:"yatai", price:1500, pork:true, area:"[祇園|ぎおん]",
-    desc:"[小|ちい]さい ぎょうざを [鉄|てつ]の なべで。" },
-  { name:"牛丼チェーン（すき家・吉野家など）", yomi:"ぎゅうどん", genre:"cheap", price:500, pork:false, area:"どこにでも",
-    desc:"[安|やす]くて はやい。24[時間|じかん] [開|あ]いている お[店|みせ]も [多|おお]いです。" }
-];
-
-/* ---------- お店で つかう ことば ---------- */
-const PHRASES = [
-  ["ぶたにくは [入|はい]っていますか？","Is there pork in it?"],
-  ["おさけは [入|はい]っていますか？","Is there alcohol in it?"],
-  ["おすすめは なんですか？","What do you recommend?"],
-  ["カードは つかえますか？","Can I pay by card?"],
-  ["おかいけい おねがいします。","Check, please."],
-  ["ごちそうさまでした。","Thank you for the meal."]
-];
-
-</script>
 </head>
-<body>
+<body class="lang-ja">
 <header>
   <div class="inner">
     <div class="topbar">
-      <h1>[福岡|ふくおか]おでかけガイド</h1>
-      <button class="furi-btn" id="furiBtn">ふりがな OFF</button>
+      <h1 data-t="title"></h1>
+      <div class="langs">
+        <button class="lang-btn" data-lang="ja">日本語</button>
+        <button class="lang-btn" data-lang="vi">Tiếng Việt</button>
+        <button class="lang-btn" data-lang="si">සිංහල</button>
+      </div>
     </div>
-    <p>お[休|やす]みの [日|ひ]、どこへ [行|い]く？ なにを [食|た]べる？</p>
+    <p data-t="sub"></p>
+    <div class="hero" aria-hidden="true">🗼 🌸 🏖️ ⛩️ 🍜 🍣 🐬</div>
+    <div class="furi-row"><button class="furi-btn" id="furiBtn"></button></div>
     <div style="height:18px"></div>
   </div>
 </header>
 <nav class="tabs">
-  <button class="tab on" data-tab="kanko">[観光|かんこう]</button>
-  <button class="tab" data-tab="food">レストラン</button>
-  <button class="tab" data-tab="kotoba">ことば</button>
+  <button class="tab on" data-tab="kanko"><span class="ic">🗺️</span><span data-t="tabK"></span></button>
+  <button class="tab" data-tab="food"><span class="ic">🍜</span><span data-t="tabF"></span></button>
+  <button class="tab" data-tab="kotoba"><span class="ic">💬</span><span data-t="tabW"></span></button>
 </nav>
 
 <main id="app">
-  <!-- 観光 -->
   <div id="kanko">
     <section class="card">
-      <span class="step-no">しつもん 1</span>
-      <h2>どんな ところへ [行|い]きたいですか？</h2>
-      <p class="count">いくつ えらんでも いいです</p>
+      <span class="step-no" data-t="q1"></span>
+      <h2 data-t="kq1"></h2>
+      <p class="count" data-t="multi"></p>
       <div class="choices" id="cats"></div>
     </section>
     <section class="card">
-      <span class="step-no">しつもん 2</span>
-      <h2>お[金|かね]は いくらまで？</h2>
-      <p class="count">[天神|てんじん]・[博多|はかた]から [行|い]って [帰|かえ]る [電車|でんしゃ]・バス[代|だい]と [入場料|にゅうじょうりょう]の [目安|めやす]です（ごはん[代|だい]は べつ）</p>
+      <span class="step-no" data-t="q2"></span>
+      <h2 data-t="kq2"></h2>
+      <p class="count" data-t="costNote"></p>
       <div class="choices" id="budgets"></div>
     </section>
     <section class="card">
@@ -274,113 +144,346 @@ const PHRASES = [
     </section>
   </div>
 
-  <!-- レストラン -->
   <div id="food" class="hidden">
     <section class="card">
-      <span class="step-no">しつもん 1</span>
-      <h2>なにを [食|た]べたいですか？</h2>
+      <span class="step-no" data-t="q1"></span>
+      <h2 data-t="fq1"></h2>
       <div class="choices" id="genres"></div>
-      <span class="step-no" style="margin-top:16px">しつもん 2</span>
-      <h2>1[人|ひとり] いくらまで？</h2>
+      <span class="step-no" style="margin-top:16px" data-t="q2"></span>
+      <h2 data-t="fq2"></h2>
       <div class="choices" id="fbudgets"></div>
-      <label class="chk"><input type="checkbox" id="noPork"><span>ぶたにくの [料理|りょうり]が [中心|ちゅうしん]の お[店|みせ]を かくす</span></label>
+      <label class="chk"><input type="checkbox" id="noPork"><span data-t="noPork"></span></label>
     </section>
     <section class="card">
       <h2 id="foodTitle"></h2>
       <div id="foods"></div>
-      <div class="note">ハラールの [人|ひと]へ：とんこつラーメンは ぶたの スープです。[日本|にほん]の [料理|りょうり]は、みりん（おさけ）や だしを つかうことが [多|おお]いです。お[店|みせ]で [聞|き]いてください（「ことば」を [見|み]てね）。</div>
+      <div class="note" data-t="halal"></div>
     </section>
   </div>
 
-  <!-- ことば -->
   <div id="kotoba" class="hidden">
     <section class="card">
-      <h2>お[店|みせ]で つかう ことば</h2>
+      <h2 data-t="wH"></h2>
+      <p class="count" data-t="wP"></p>
       <div id="phrases"></div>
     </section>
     <section class="card">
-      <h2>[日本|にほん]の お[店|みせ]の ルール</h2>
-      <ul>
-        <li>チップは いりません。</li>
-        <li>ラーメン[屋|や]や うどん[屋|や]は、[入口|いりぐち]の [券売機|けんばいき]で [食券|しょっけん]を [買|か]う お[店|みせ]が あります。</li>
-        <li>[小|ちい]さい お[店|みせ]や [屋台|やたい]は [現金|げんきん]だけの ことが あります。</li>
-        <li>[水|みず]や お[茶|ちゃ]は ただの ことが [多|おお]いです。</li>
-      </ul>
+      <h2 data-t="ruleH"></h2>
+      <ul id="rules"></ul>
     </section>
   </div>
 </main>
 
-<footer>お[金|かね]や [時間|じかん]は <span id="upd"></span> の [目安|めやす]です。[行|い]く [前|まえ]に [公式|こうしき]サイトや [地図|ちず]で たしかめてください。<br>グローバルイノベーション[事業協同組合|じぎょうきょうどうくみあい]</footer>
+<footer><span data-t="foot"></span><br>グローバルイノベーション事業協同組合</footer>
 
 <script>
-const furi = s => s.replace(/\[([^\|\]]+)\|([^\]]+)\]/g,'<ruby>$1<rt>$2</rt></ruby>');
-const $ = id => document.getElementById(id);
-const yen = n => n===0 ? '0[円|えん]（ただ）' : `[約|やく] ${n.toLocaleString()}[円|えん]`;
-const map = q => 'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(q+' 福岡');
+/* =========================================================
+   福岡おでかけガイド ― データ（日本語・ベトナム語・シンハラ語）
+   ★場所やお店を足すときは、1件ずつ足すだけ★
+   cost : 天神・博多から行って帰る「入場料＋交通費」の目安（円）
+   最終確認：2026年12月7日（料金は変わることがあります）
+   ========================================================= */
+const CATS = {
+  nature:{ja:"[自然|しぜん]・[公園|こうえん]", vi:"Thiên nhiên・Công viên", si:"සොබාදහම・උද්‍යාන"},
+  sea:{ja:"[海|うみ]", vi:"Biển", si:"මුහුද"},
+  history:{ja:"[神社|じんじゃ]・れきし", vi:"Đền chùa・Lịch sử", si:"සිද්ධස්ථාන・ඉතිහාසය"},
+  shop:{ja:"[買|か]い[物|もの]・[町|まち]", vi:"Mua sắm・Phố xá", si:"සාප්පු සවාරි・නගරය"},
+  view:{ja:"けしき・[夜景|やけい]", vi:"Ngắm cảnh・Cảnh đêm", si:"දර්ශන・රාත්‍රී දසුන"},
+  play:{ja:"[体験|たいけん]・あそぶ", vi:"Trải nghiệm・Vui chơi", si:"අත්දැකීම්・විනෝදය"}
+};
 
+const SPOTS = [
+{ name:"大濠公園", yomi:"おおほりこうえん", en:"Ohori Park", cats:["nature"], cost:0,
+  ja:["[大|おお]きな [池|いけ]の まわりを [散歩|さんぽ]できます。ボートも あります。","[地下鉄|ちかてつ]「[大濠公園|おおほりこうえん]」すぐ／[天神|てんじん]から [歩|ある]いて 25[分|ぷん]","[池|いけ]の まわりは 1[周|しゅう] [約|やく]2km。ジョギングの [人|ひと]も [多|おお]いです。"],
+  vi:["Có thể đi dạo quanh một hồ nước lớn. Có cả thuyền đạp.","Ngay ga tàu điện ngầm \"Ohori-koen\" / Đi bộ 25 phút từ Tenjin","Một vòng quanh hồ khoảng 2 km. Nhiều người chạy bộ ở đây."],
+  si:["විශාල වැවක් වටා ඇවිදිය හැක. බෝට්ටු ද ඇත.","\"Ohori-koen\" උමං දුම්රිය ස්ථානය අසල / Tenjin සිට විනාඩි 25ක් ඇවිදීම","වැව වටා එක් වටයක් කි.මී. 2ක් පමණ. ජොගිං කරන අය බොහෝය."] },
+{ name:"舞鶴公園・福岡城跡", yomi:"まいづるこうえん・ふくおかじょうあと", en:"Maizuru Park / Fukuoka Castle Ruins", cats:["history","nature"], cost:0,
+  ja:["むかしの お[城|しろ]の あとです。[春|はる]は さくらが とても きれい。","[地下鉄|ちかてつ]「[赤坂|あかさか]」か「[大濠公園|おおほりこうえん]」から [歩|ある]いて 8[分|ぷん]","[大濠公園|おおほりこうえん]の となり。いっしょに [行|い]けます。"],
+  vi:["Di tích của một lâu đài xưa. Mùa xuân hoa anh đào rất đẹp.","Đi bộ 8 phút từ ga tàu điện ngầm \"Akasaka\" hoặc \"Ohori-koen\"","Nằm cạnh công viên Ohori, có thể đi cùng lúc."],
+  si:["පැරණි මාලිගාවක නටබුන්. වසන්තයේදී සකුරා මල් ඉතා ලස්සනයි.","\"Akasaka\" හෝ \"Ohori-koen\" උමං දුම්රිය ස්ථානයේ සිට විනාඩි 8ක් ඇවිදීම","Ohori උද්‍යානය අසලම ඇත. එකට යා හැක."] },
+{ name:"櫛田神社", yomi:"くしだじんじゃ", en:"Kushida Shrine", cats:["history"], cost:0,
+  ja:["[博多|はかた]の [町|まち]の [神社|じんじゃ]。7[月|がつ]の お[祭|まつ]り「[博多祇園山笠|はかたぎおんやまかさ]」で [有名|ゆうめい]です。","[地下鉄|ちかてつ]「[祇園|ぎおん]」「[中洲川端|なかすかわばた]」から [歩|ある]いて 5[分|ふん]","[大|おお]きな [山笠|やまかさ]の かざりを [見|み]られます。"],
+  vi:["Ngôi đền của khu Hakata, nổi tiếng với lễ hội \"Hakata Gion Yamakasa\" vào tháng 7.","Đi bộ 5 phút từ ga tàu điện ngầm \"Gion\" hoặc \"Nakasu-Kawabata\"","Có thể xem kiệu trang trí Yamakasa rất lớn."],
+  si:["Hakata ප්‍රදේශයේ ෂින්තෝ සිද්ධස්ථානය. ජූලි මාසයේ \"Hakata Gion Yamakasa\" උත්සවයට ප්‍රසිද්ධයි.","\"Gion\" හෝ \"Nakasu-Kawabata\" උමං දුම්රිය ස්ථානයේ සිට විනාඩි 5ක් ඇවිදීම","විශාල Yamakasa සැරසිලි දැකිය හැක."] },
+{ name:"東長寺・博多旧市街", yomi:"とうちょうじ・はかたきゅうしがい", en:"Tochoji Temple / Hakata Old Town", cats:["history"], cost:0,
+  ja:["[古|ふる]い お[寺|てら]が [多|おお]い [町|まち]。[静|しず]かに [散歩|さんぽ]できます。","[地下鉄|ちかてつ]「[祇園|ぎおん]」すぐ","お[寺|てら]では [静|しず]かに しましょう。"],
+  vi:["Khu phố có nhiều chùa cổ, có thể đi dạo yên tĩnh.","Ngay ga tàu điện ngầm \"Gion\"","Hãy giữ yên lặng trong chùa."],
+  si:["පැරණි බෞද්ධ විහාර බොහෝ ඇති ප්‍රදේශයකි. නිහඬව ඇවිදිය හැක.","\"Gion\" උමං දුම්රිය ස්ථානය අසල","විහාරස්ථානවල නිහඬව සිටින්න."] },
+{ name:"太宰府天満宮", yomi:"だざいふてんまんぐう", en:"Dazaifu Tenmangu Shrine", cats:["history"], cost:900,
+  ja:["[勉強|べんきょう]の [神様|かみさま]の [神社|じんじゃ]。[試験|しけん]の [前|まえ]に お[参|まい]りする [人|ひと]が [多|おお]いです。","[西鉄|にしてつ][天神|てんじん]から [電車|でんしゃ]で [約|やく]30〜40[分|ぷん]「[太宰府|だざいふ]」","[名物|めいぶつ]「[梅|うめ]ヶ[枝|え][餅|もち]」（1こ 200[円|えん]くらい）を [食|た]べてみて！"],
+  vi:["Đền thờ vị thần học vấn. Nhiều người đến cầu nguyện trước kỳ thi.","Đi tàu Nishitetsu từ Tenjin khoảng 30–40 phút, xuống ga \"Dazaifu\"","Hãy thử bánh \"Umegae-mochi\" nổi tiếng (khoảng 200 yên/cái)!"],
+  si:["අධ්‍යාපනයේ දෙවියන්ගේ සිද්ධස්ථානය. විභාගයට පෙර බොහෝ අය වන්දනා කරයි.","Nishitetsu Tenjin සිට දුම්රියෙන් විනාඩි 30–40ක් පමණ, \"Dazaifu\" ස්ථානය","ප්‍රසිද්ධ \"Umegae-mochi\" කැවිල්ල (එකක් යෙන් 200ක් පමණ) රස බලන්න!"] },
+{ name:"九州国立博物館", yomi:"きゅうしゅうこくりつはくぶつかん", en:"Kyushu National Museum", cats:["history","play"], cost:1600,
+  ja:["[日本|にほん]と アジアの れきしが わかる [大|おお]きな [博物館|はくぶつかん]。","[太宰府天満宮|だざいふてんまんぐう]から [歩|ある]いて 10[分|ぷん]","[月曜日|げつようび]は お[休|やす]みが [多|おお]いです。[太宰府|だざいふ]と いっしょに。"],
+  vi:["Bảo tàng lớn giới thiệu lịch sử Nhật Bản và châu Á.","Đi bộ 10 phút từ đền Dazaifu Tenmangu","Thường đóng cửa vào thứ Hai. Nên đi cùng Dazaifu."],
+  si:["ජපානයේ සහ ආසියාවේ ඉතිහාසය දැනගත හැකි විශාල කෞතුකාගාරයකි.","Dazaifu Tenmangu සිට විනාඩි 10ක් ඇවිදීම","සඳුදා දිනවල බොහෝ විට වසා ඇත. Dazaifu සමඟ එකට යන්න."] },
+{ name:"福岡タワー", yomi:"ふくおかたわー", en:"Fukuoka Tower", cats:["view"], cost:1500,
+  ja:["[高|たか]さ 234m。[海|うみ]と [町|まち]が ぜんぶ [見|み]えます。[夜景|やけい]が きれい。","[博多駅|はかたえき]・[天神|てんじん]から バスで [約|やく]25[分|ぷん]「[福岡|ふくおか]タワー[南口|みなみぐち]」","[入場料|にゅうじょうりょう]は [大人|おとな] 1,000[円|えん]。[誕生日|たんじょうび]の [前|まえ]と あと 3[日|か]は ただ（[在留|ざいりゅう]カードを [見|み]せる）。"],
+  vi:["Cao 234 m. Nhìn thấy toàn cảnh biển và thành phố. Cảnh đêm rất đẹp.","Đi xe buýt từ ga Hakata hoặc Tenjin khoảng 25 phút, xuống \"Fukuoka Tower Minamiguchi\"","Vé vào cửa người lớn 1.000 yên. Miễn phí trong 3 ngày trước và sau sinh nhật (xuất trình thẻ lưu trú)."],
+  si:["උස මීටර් 234යි. මුහුද සහ නගරය සම්පූර්ණයෙන් පෙනේ. රාත්‍රී දසුන ලස්සනයි.","Hakata ස්ථානය හෝ Tenjin සිට බස් රථයෙන් විනාඩි 25ක් පමණ, \"Fukuoka Tower Minamiguchi\"","ප්‍රවේශ ගාස්තුව වැඩිහිටියන්ට යෙන් 1,000. උපන්දිනයට පෙර සහ පසු දින 3 නොමිලේ (නේවාසික කාඩ්පත පෙන්වන්න)."] },
+{ name:"シーサイドももち・ももち浜", yomi:"しーさいどももち・ももちはま", en:"Seaside Momochi / Momochi Beach", cats:["sea","view"], cost:500,
+  ja:["[町|まち]の [中|なか]の [海|うみ]。すなはまを [歩|ある]いたり、[夕日|ゆうひ]を [見|み]たり。","[福岡|ふくおか]タワーの すぐ [前|まえ]","[福岡|ふくおか]タワーと セットが おすすめ。"],
+  vi:["Bãi biển ngay trong thành phố. Đi dạo trên cát, ngắm hoàng hôn.","Ngay trước tháp Fukuoka","Nên đi cùng tháp Fukuoka."],
+  si:["නගරය මැද ඇති වෙරළ. වැලි මත ඇවිදීමට, හිරු බැසීම බැලීමට.","Fukuoka කුළුණ ඉදිරිපිටම","Fukuoka කුළුණ සමඟ යාම නිර්දේශිතයි."] },
+{ name:"能古島アイランドパーク", yomi:"のこのしまあいらんどぱーく", en:"Nokonoshima Island Park", cats:["nature","sea"], cost:3500,
+  ja:["[船|ふね]で 10[分|ぷん]の [島|しま]。[海|うみ]の [見|み]える [花畑|はなばたけ]が とても きれい。","「[姪浜|めいのはま][渡船場|とせんば]」から [船|ふね] → バスで [約|やく]13[分|ぷん]","[入園料|にゅうえんりょう]は [大人|おとな] 1,500[円|えん]くらい。[春|はる]の [菜|な]の[花|はな]、[秋|あき]の コスモスが [人気|にんき]。"],
+  vi:["Hòn đảo cách 10 phút đi phà. Cánh đồng hoa nhìn ra biển rất đẹp.","Đi phà từ \"Meinohama Tosenba\" → xe buýt khoảng 13 phút","Vé vào cửa người lớn khoảng 1.500 yên. Hoa cải mùa xuân và hoa cosmos mùa thu rất được yêu thích."],
+  si:["බෝට්ටුවෙන් විනාඩි 10ක දූපතක්. මුහුද පෙනෙන මල් වත්ත ඉතා ලස්සනයි.","\"Meinohama Tosenba\" සිට බෝට්ටුවෙන් → බස් රථයෙන් විනාඩි 13ක් පමණ","ප්‍රවේශ ගාස්තුව වැඩිහිටියන්ට යෙන් 1,500ක් පමණ. වසන්තයේ අබ මල් සහ සරත් සමයේ කොස්මොස් මල් ජනප්‍රියයි."] },
+{ name:"海の中道海浜公園", yomi:"うみのなかみちかいひんこうえん", en:"Uminonakamichi Seaside Park", cats:["nature","play"], cost:1500,
+  ja:["とても [広|ひろ]い [公園|こうえん]。[花|はな]、[動物|どうぶつ]、[自転車|じてんしゃ]で あそべます。","JR「[海|うみ]ノ[中道|なかみち]」すぐ（[博多|はかた]から [約|やく]30〜40[分|ぷん]）","レンタサイクルで まわると たのしいです。"],
+  vi:["Công viên rất rộng. Có hoa, động vật, có thể đạp xe vui chơi.","Ngay ga JR \"Uminonakamichi\" (khoảng 30–40 phút từ Hakata)","Thuê xe đạp đi vòng quanh rất vui."],
+  si:["ඉතා විශාල උද්‍යානයකි. මල්, සතුන්, බයිසිකල් පැදීම ආදියෙන් විනෝද විය හැක.","JR \"Uminonakamichi\" ස්ථානය අසල (Hakata සිට විනාඩි 30–40ක් පමණ)","කුලියට බයිසිකලයක් ගෙන වටේ යාම විනෝදජනකයි."] },
+{ name:"マリンワールド海の中道", yomi:"まりんわーるどうみのなかみち", en:"Marine World Uminonakamichi", cats:["play","sea"], cost:3500,
+  ja:["[水族館|すいぞくかん]。イルカや アシカの ショーが [人気|にんき]。","JR「[海|うみ]ノ[中道|なかみち]」から [歩|ある]いて 5[分|ふん]","[雨|あめ]の [日|ひ]でも たのしめます。"],
+  vi:["Thủy cung. Màn trình diễn của cá heo và sư tử biển rất được yêu thích.","Đi bộ 5 phút từ ga JR \"Uminonakamichi\"","Ngày mưa cũng có thể vui chơi."],
+  si:["මත්ස්‍යාගාරයකි. ඩොල්ෆින් සහ මුහුදු සිංහ ප්‍රදර්ශන ජනප්‍රියයි.","JR \"Uminonakamichi\" ස්ථානයේ සිට විනාඩි 5ක් ඇවිදීම","වැසි දිනවලද විනෝද විය හැක."] },
+{ name:"志賀島", yomi:"しかのしま", en:"Shikanoshima Island", cats:["sea","nature"], cost:1500,
+  ja:["[海|うみ]に かこまれた [島|しま]。[海|うみ]ぞいを [自転車|じてんしゃ]で 1[周|しゅう]できます。","[博多港|はかたこう]（ベイサイドプレイス）から [船|ふね]で [約|やく]30[分|ぷん]","[船|ふね]の [時間|じかん]を [先|さき]に しらべて おきましょう。"],
+  vi:["Hòn đảo bao quanh bởi biển. Có thể đạp xe một vòng dọc bờ biển.","Đi phà khoảng 30 phút từ cảng Hakata (Bayside Place)","Hãy xem trước giờ chạy của phà."],
+  si:["මුහුදෙන් වටවූ දූපතකි. වෙරළ දිගේ බයිසිකලයෙන් වටයක් යා හැක.","Hakata වරායේ (Bayside Place) සිට බෝට්ටුවෙන් විනාඩි 30ක් පමණ","බෝට්ටු වේලාවන් කලින් පරීක්ෂා කරන්න."] },
+{ name:"糸島・二見ヶ浦", yomi:"いとしま・ふたみがうら", en:"Itoshima / Futamigaura", cats:["sea","view"], cost:2000,
+  ja:["[海|うみ]の [中|なか]に [白|しろ]い [鳥居|とりい]と [夫婦岩|めおといわ]。[夕日|ゆうひ]が [有名|ゆうめい]です。","JR で「[筑前前原|ちくぜんまえばる]」→ バスなど。[車|くるま]が べんり","[冬|ふゆ]は「かき[小屋|ごや]」で [焼|や]きがきが [食|た]べられます。"],
+  vi:["Cổng torii trắng và \"đá vợ chồng\" giữa biển. Nổi tiếng với cảnh hoàng hôn.","Đi JR đến \"Chikuzen-Maebaru\" → xe buýt... Đi ô tô thì tiện hơn","Mùa đông có thể ăn hàu nướng ở các \"Kaki-goya\" (lều hàu)."],
+  si:["මුහුද මැද සුදු torii දොරටුවක් සහ \"යුවළ ගල්\". හිරු බැසීමට ප්‍රසිද්ධයි.","JR මඟින් \"Chikuzen-Maebaru\" → බස් ආදිය. මෝටර් රථයෙන් යාම පහසුයි","ශීත කාලයේ \"Kaki-goya\" හි පුළුස්සන ලද බෙල්ලන් (oyster) කෑ හැක."] },
+{ name:"キャナルシティ博多", yomi:"きゃなるしてぃはかた", en:"Canal City Hakata", cats:["shop"], cost:0,
+  ja:["[大|おお]きな ショッピングモール。[噴水|ふんすい]の ショーが あります。","[博多駅|はかたえき]・[天神|てんじん]から [歩|ある]いて 10〜15[分|ぷん]","[雨|あめ]の [日|ひ]に べんり。[映画館|えいがかん]も あります。"],
+  vi:["Trung tâm mua sắm lớn. Có màn trình diễn nhạc nước.","Đi bộ 10–15 phút từ ga Hakata hoặc Tenjin","Tiện lợi vào ngày mưa. Có cả rạp chiếu phim."],
+  si:["විශාල සාප්පු සංකීර්ණයකි. දිය උල්පත් ප්‍රදර්ශනයක් ඇත.","Hakata ස්ථානය හෝ Tenjin සිට විනාඩි 10–15ක් ඇවිදීම","වැසි දිනවල පහසුයි. සිනමා ශාලාවක් ද ඇත."] },
+{ name:"天神（地下街・ショッピング）", yomi:"てんじん", en:"Tenjin (Underground Mall / Shopping)", cats:["shop"], cost:0,
+  ja:["[福岡|ふくおか]で いちばん にぎやかな [町|まち]。[地下街|ちかがい]は [雨|あめ]でも だいじょうぶ。","[地下鉄|ちかてつ]「[天神|てんじん]」・[西鉄|にしてつ]「[天神|てんじん]」","[安|やす]い [服|ふく]や [日用品|にちようひん]の お[店|みせ]も たくさん。"],
+  vi:["Khu phố sầm uất nhất Fukuoka. Phố ngầm thì trời mưa cũng không sao.","Ga tàu điện ngầm \"Tenjin\" / Ga Nishitetsu \"Tenjin\"","Có nhiều cửa hàng quần áo và đồ dùng hằng ngày giá rẻ."],
+  si:["Fukuoka හි වඩාත්ම කාර්යබහුල ප්‍රදේශය. භූගත වෙළඳ මාවත වැසි දිනවලද සුදුසුයි.","\"Tenjin\" උමං දුම්රිය ස්ථානය / Nishitetsu \"Tenjin\"","ලාභ ඇඳුම් සහ එදිනෙදා භාණ්ඩ කඩ බොහෝ ඇත."] },
+{ name:"マリノアシティ福岡", yomi:"まりのあしてぃふくおか", en:"Marinoa City Fukuoka", cats:["shop","sea"], cost:1000,
+  ja:["アウトレット（[安|やす]く [買|か]える お[店|みせ]）。[海|うみ]の そばの [観覧車|かんらんしゃ]も。","[地下鉄|ちかてつ]「[姪浜|めいのはま]」から バスで [約|やく]15[分|ふん]","セールの [時期|じき]が おすすめ。"],
+  vi:["Khu outlet (mua hàng giá rẻ). Có cả vòng đu quay bên bờ biển.","Đi xe buýt khoảng 15 phút từ ga tàu điện ngầm \"Meinohama\"","Nên đi vào mùa giảm giá."],
+  si:["Outlet සාප්පු (අඩු මිලට මිලදී ගත හැක). මුහුද අසල රෝද පැදිය (Ferris wheel) ද ඇත.","\"Meinohama\" උමං දුම්රිය ස්ථානයේ සිට බස් රථයෙන් විනාඩි 15ක් පමණ","වට්ටම් කාලයේ යාම නිර්දේශිතයි."] },
+{ name:"福岡市動植物園", yomi:"ふくおかしどうしょくぶつえん", en:"Fukuoka City Zoo & Botanical Garden", cats:["play","nature"], cost:1100,
+  ja:["[動物園|どうぶつえん]と [植物園|しょくぶつえん]。キリンや ゾウが います。","[天神|てんじん]から バスで [約|やく]20[分|ぷん]","[入園料|にゅうえんりょう]は [大人|おとな] 600[円|えん]くらい。[高|たか]い [場所|ばしょ]から [町|まち]も [見|み]えます。"],
+  vi:["Vườn thú và vườn thực vật. Có hươu cao cổ và voi.","Đi xe buýt khoảng 20 phút từ Tenjin","Vé vào cửa người lớn khoảng 600 yên. Từ chỗ cao có thể nhìn thấy thành phố."],
+  si:["සත්වෝද්‍යානය සහ උද්භිද උද්‍යානය. ජිරාෆ්, අලි ඇත.","Tenjin සිට බස් රථයෙන් විනාඩි 20ක් පමණ","ප්‍රවේශ ගාස්තුව වැඩිහිටියන්ට යෙන් 600ක් පමණ. උස් තැනක සිට නගරය පෙනේ."] },
+{ name:"南蔵院", yomi:"なんぞういん", en:"Nanzoin Temple", cats:["history"], cost:800,
+  ja:["[世界|せかい]で いちばん [大|おお]きい [寝|ね]ている ブロンズの [仏像|ぶつぞう]が あります。","JR「[城戸南蔵院前|きどなんぞういんまえ]」から [歩|ある]いて 5[分|ふん]","[山|やま]の [中|なか]の お[寺|てら]。[歩|ある]きやすい くつで。"],
+  vi:["Có tượng Phật nằm bằng đồng lớn nhất thế giới.","Đi bộ 5 phút từ ga JR \"Kido-Nanzoin-mae\"","Ngôi chùa trong núi. Hãy mang giày dễ đi."],
+  si:["ලෝකයේ විශාලතම ලෝකඩ සැතපෙන බුද්ධ ප්‍රතිමාව මෙහි ඇත.","JR \"Kido-Nanzoin-mae\" ස්ථානයේ සිට විනාඩි 5ක් ඇවිදීම","කඳු අතර ඇති විහාරයකි. ඇවිදීමට පහසු සපත්තු පළඳින්න."] },
+{ name:"柳川 川下り", yomi:"やながわ かわくだり", en:"Yanagawa River Cruise", cats:["play","history"], cost:4000,
+  ja:["[小|ちい]さい [船|ふね]に のって、[古|ふる]い [町|まち]の [川|かわ]を ゆっくり [進|すす]みます。","[西鉄|にしてつ][天神|てんじん]から [特急|とっきゅう]で [約|やく]50[分|ぷん]「[西鉄柳川|にしてつやながわ]」","[名物|めいぶつ]は うなぎの せいろ[蒸|む]し（[高|たか]め）。[冬|ふゆ]は こたつ[船|ぶね]も。"],
+  vi:["Ngồi thuyền nhỏ, chầm chậm đi trên kênh của thị trấn cổ.","Đi tàu tốc hành Nishitetsu từ Tenjin khoảng 50 phút, xuống ga \"Nishitetsu-Yanagawa\"","Đặc sản là cơm lươn hấp (hơi đắt). Mùa đông có thuyền có bàn sưởi kotatsu."],
+  si:["කුඩා බෝට්ටුවකින් පැරණි නගරයේ ඇළ දිගේ සෙමින් ගමන් කරයි.","Nishitetsu Tenjin සිට ශීඝ්‍රගාමී දුම්රියෙන් විනාඩි 50ක් පමණ, \"Nishitetsu-Yanagawa\"","ප්‍රසිද්ධ ආහාරය හුමාලයෙන් තැම්බූ ආඳන් (unagi) බත් (මිල අධිකයි). ශීත කාලයේ kotatsu උණුසුම් බෝට්ටු ද ඇත."] },
+{ name:"福岡市博物館", yomi:"ふくおかしはくぶつかん", en:"Fukuoka City Museum", cats:["history"], cost:700,
+  ja:["[福岡|ふくおか]の れきしが わかります。[国宝|こくほう]の「[金印|きんいん]」が [有名|ゆうめい]。","[福岡|ふくおか]タワーから [歩|ある]いて 10[分|ぷん]","[入場料|にゅうじょうりょう]は 200[円|えん]くらい。[月曜日|げつようび]は お[休|やす]み。"],
+  vi:["Tìm hiểu lịch sử Fukuoka. Nổi tiếng với \"Ấn vàng\" là quốc bảo.","Đi bộ 10 phút từ tháp Fukuoka","Vé vào cửa khoảng 200 yên. Đóng cửa thứ Hai."],
+  si:["Fukuoka හි ඉතිහාසය දැනගත හැක. ජාතික වස්තුවක් වන \"රන් මුද්‍රාව\" ප්‍රසිද්ධයි.","Fukuoka කුළුණේ සිට විනාඩි 10ක් ඇවිදීම","ප්‍රවේශ ගාස්තුව යෙන් 200ක් පමණ. සඳුදා වසා ඇත."] },
+{ name:"中洲の川ぞい（夜）", yomi:"なかす", en:"Nakasu Riverside (Night)", cats:["view"], cost:0,
+  ja:["[夜|よる]、[川|かわ]に ネオンが うつって きれい。[屋台|やたい]も ならびます。","[地下鉄|ちかてつ]「[中洲川端|なかすかわばた]」すぐ","[夜|よる]おそくは [人|ひと]が [多|おお]いので、[友|とも]だちと [行|い]きましょう。"],
+  vi:["Ban đêm, đèn neon phản chiếu xuống sông rất đẹp. Có nhiều quán yatai.","Ngay ga tàu điện ngầm \"Nakasu-Kawabata\"","Đêm khuya rất đông người, hãy đi cùng bạn bè."],
+  si:["රාත්‍රියේ ගඟේ නියොන් ආලෝකය පිළිබිඹු වී ලස්සනයි. Yatai කඩ ද පෙළට ඇත.","\"Nakasu-Kawabata\" උමං දුම්රිය ස්ථානය අසල","රාත්‍රී කාලයේ සෙනඟ වැඩි නිසා මිතුරන් සමඟ යන්න."] }
+];
+
+const GENRES = {
+  ramen:{ja:"ラーメン",vi:"Mì ramen",si:"රාමෙන්"}, udon:{ja:"うどん",vi:"Mì udon",si:"උඩොන්"},
+  teishoku:{ja:"[定食|ていしょく]・[天|てん]ぷら",vi:"Cơm suất・Tempura",si:"කෑම සෙට්・ටෙම්පුරා"},
+  sea:{ja:"すし・[海鮮|かいせん]",vi:"Sushi・Hải sản",si:"සුෂි・මුහුදු ආහාර"},
+  nabe:{ja:"なべ",vi:"Lẩu",si:"හොට්පොට්"}, yatai:{ja:"[屋台|やたい]",vi:"Quán yatai",si:"Yatai කඩ"},
+  cheap:{ja:"[安|やす]い チェーン",vi:"Chuỗi quán rẻ",si:"ලාභ අවන්හල් දාම"}
+};
+
+/* pork:true = 豚肉の料理が中心 */
+const FOODS = [
+{ name:"一蘭 本社総本店", en:"Ichiran (Main Store)", genre:"ramen", price:1100, pork:true, area:{ja:"[中洲|なかす]",x:"Nakasu"},
+  ja:"とんこつラーメン。1[人|ひとり]ずつの [席|せき]で [食|た]べられます。[券売機|けんばいき]で [注文|ちゅうもん]。",
+  vi:"Ramen nước hầm xương heo. Ăn ở chỗ ngồi riêng từng người. Gọi món bằng máy bán vé.",
+  si:"ඌරු ඇට සුප් රාමෙන්. තනි තනි ආසනවල කෑ හැක. ටිකට් යන්ත්‍රයෙන් ඇණවුම් කරන්න." },
+{ name:"元祖長浜屋", en:"Ganso Nagahamaya", genre:"ramen", price:600, pork:true, area:{ja:"[長浜|ながはま]",x:"Nagahama"},
+  ja:"[安|やす]くて [有名|ゆうめい]な とんこつラーメン。「かえだま」（めんの おかわり）も できます。",
+  vi:"Ramen xương heo rẻ và nổi tiếng. Có thể gọi thêm mì \"kaedama\".",
+  si:"ලාභ සහ ප්‍රසිද්ධ ඌරු ඇට සුප් රාමෙන්. \"Kaedama\" (නූඩ්ල්ස් අමතරව) ඉල්ලිය හැක." },
+{ name:"博多だるま", en:"Hakata Daruma", genre:"ramen", price:1000, pork:true, area:{ja:"[渡辺通|わたなべどおり]",x:"Watanabe-dori"},
+  ja:"スープが こい とんこつラーメン。", vi:"Ramen xương heo với nước dùng đậm đà.", si:"තද රසැති ඌරු ඇට සුප් රාමෙන්." },
+{ name:"牧のうどん", en:"Maki no Udon", genre:"udon", price:700, pork:false, area:{ja:"[博多|はかた]バスターミナル など",x:"Hakata Bus Terminal etc."},
+  ja:"やわらかい めん。「ごぼう[天|てん]うどん」が [人気|にんき]。", vi:"Sợi mì mềm. Món \"udon tempura ngưu bàng\" rất được yêu thích.", si:"මෘදු නූඩ්ල්ස්. \"Gobo-ten udon\" (බර්ඩොක් ටෙම්පුරා) ජනප්‍රියයි." },
+{ name:"資さんうどん", en:"Sukesan Udon", genre:"udon", price:800, pork:false, area:{ja:"[福岡|ふくおか]に たくさん",x:"Many in Fukuoka"},
+  ja:"うどんと おでん、ぼたもち。[夜|よる]おそくまで [開|あ]いている お[店|みせ]が [多|おお]いです。",
+  vi:"Udon, oden và bánh botamochi. Nhiều quán mở cửa đến khuya.", si:"උඩොන්, ඕඩෙන් සහ බොටමොචි. බොහෝ ශාඛා රාත්‍රී පමා වන තුරු විවෘතයි." },
+{ name:"ウエスト（うどん）", en:"West (Udon)", genre:"udon", price:700, pork:false, area:{ja:"[福岡|ふくおか]に たくさん",x:"Many in Fukuoka"},
+  ja:"[安|やす]くて [量|りょう]が [多|おお]い うどん。そばも あります。", vi:"Udon rẻ, phần ăn nhiều. Có cả soba.", si:"ලාභ සහ ප්‍රමාණය වැඩි උඩොන්. සොබා ද ඇත." },
+{ name:"天ぷら ひらお", en:"Tempura Hirao", genre:"teishoku", price:1000, pork:false, area:{ja:"[天神|てんじん]・[空港|くうこう]の [近|ちか]く など",x:"Tenjin, near the airport etc."},
+  ja:"あげたての [天|てん]ぷらが つぎつぎ [出|で]てきます。いかの [塩辛|しおから]が [食|た]べ[放題|ほうだい]。",
+  vi:"Tempura vừa chiên xong được mang ra liên tục. Mực muối shiokara ăn thoải mái.", si:"අලුතින් බැදපු ටෙම්පුරා එකින් එක ලැබේ. ලුණු දැමූ දැල්ලන් (shiokara) අසීමිතව කෑ හැක." },
+{ name:"柳橋連合市場", en:"Yanagibashi Rengo Market", genre:"sea", price:1500, pork:false, area:{ja:"[渡辺通|わたなべどおり]",x:"Watanabe-dori"},
+  ja:"[魚|さかな]の [市場|いちば]。[海鮮丼|かいせんどん]の お[店|みせ]が あります。[朝|あさ]〜[昼|ひる]が おすすめ。",
+  vi:"Chợ cá. Có quán cơm hải sản kaisendon. Nên đi buổi sáng đến trưa.", si:"මාළු වෙළඳපොළ. මුහුදු ආහාර බත් (kaisendon) කඩ ඇත. උදේ සිට දවල් දක්වා යාම හොඳයි." },
+{ name:"ひょうたん寿司", en:"Hyotan Sushi", genre:"sea", price:2500, pork:false, area:{ja:"[天神|てんじん]",x:"Tenjin"},
+  ja:"[人気|にんき]の おすし[屋|や]さん。[昼|ひる]の セットが おとく。ならぶことが [多|おお]いです。",
+  vi:"Quán sushi nổi tiếng. Suất ăn trưa rất hời. Thường phải xếp hàng.", si:"ජනප්‍රිය සුෂි අවන්හලකි. දිවා කෑම සෙට් වාසිදායකයි. බොහෝ විට පෝලිම් ඇත." },
+{ name:"もつ鍋 前田屋", en:"Motsunabe Maedaya", genre:"nabe", price:2500, pork:false, area:{ja:"[博多|はかた]・[天神|てんじん] など",x:"Hakata, Tenjin etc."},
+  ja:"[福岡|ふくおか][名物|めいぶつ]の もつなべ（[牛|うし]の ホルモン）。みんなで [食|た]べると たのしい。",
+  vi:"Lẩu lòng bò motsunabe, đặc sản Fukuoka. Ăn cùng mọi người rất vui.", si:"Fukuoka හි ප්‍රසිද්ධ motsunabe (හරක් බඩවැල් හොට්පොට්). කණ්ඩායමක් ලෙස කෑම විනෝදයි." },
+{ name:"博多 華味鳥（水炊き）", en:"Hakata Hanamidori (Mizutaki)", genre:"nabe", price:3500, pork:false, area:{ja:"[中洲|なかす]・[博多|はかた] など",x:"Nakasu, Hakata etc."},
+  ja:"[鶏|とり]の なべ「[水炊|みずた]き」。スープが おいしい。とくべつな [日|ひ]に。",
+  vi:"Lẩu gà \"mizutaki\". Nước dùng rất ngon. Dành cho ngày đặc biệt.", si:"කුකුළු මස් හොට්පොට් \"mizutaki\". සුප් ඉතා රසයි. විශේෂ දිනයකට." },
+{ name:"中洲・天神の屋台", en:"Yatai stalls (Nakasu / Tenjin)", genre:"yatai", price:2000, pork:true, area:{ja:"[中洲|なかす]・[天神|てんじん]・[長浜|ながはま]",x:"Nakasu, Tenjin, Nagahama"},
+  ja:"[夜|よる]だけの [小|ちい]さな お[店|みせ]。ラーメン、おでん、やきとり。[席|せき]が せまいので [長|なが]く いない。",
+  vi:"Quán nhỏ chỉ mở buổi tối. Ramen, oden, yakitori. Chỗ ngồi hẹp nên đừng ngồi quá lâu.", si:"රාත්‍රියේ පමණක් විවෘත කුඩා කඩ. රාමෙන්, ඕඩෙන්, යකිටෝරි. ආසන අඩු නිසා වැඩි වේලාවක් රැඳී නොසිටින්න." },
+{ name:"博多祇園 鉄なべ", en:"Hakata Gion Tetsunabe", genre:"yatai", price:1500, pork:true, area:{ja:"[祇園|ぎおん]",x:"Gion"},
+  ja:"[小|ちい]さい ぎょうざを [鉄|てつ]の なべで。", vi:"Bánh gyoza nhỏ áp chảo trong chảo sắt.", si:"යකඩ තැටියේ පිසූ කුඩා gyoza." },
+{ name:"牛丼チェーン（すき家・吉野家など）", en:"Gyudon chains (Sukiya, Yoshinoya etc.)", genre:"cheap", price:500, pork:false, area:{ja:"どこにでも",x:"Everywhere"},
+  ja:"[安|やす]くて はやい。24[時間|じかん] [開|あ]いている お[店|みせ]も [多|おお]いです。",
+  vi:"Rẻ và nhanh. Nhiều quán mở cửa 24 giờ.", si:"ලාභ සහ ඉක්මන්. පැය 24 විවෘත ශාඛා බොහෝය." }
+];
+
+/* お店で使うことば：日本語は そのまま（言うため）、下に訳 */
+const PHRASES = [
+  ["ぶたにくは [入|はい]っていますか？","Có thịt heo không?","ඌරු මස් තිබේද?"],
+  ["おさけは [入|はい]っていますか？","Có rượu không?","මත්පැන් තිබේද?"],
+  ["おすすめは なんですか？","Món nào ngon nhất?","නිර්දේශ කරන්නේ කුමක්ද?"],
+  ["カードは つかえますか？","Trả bằng thẻ được không?","කාඩ්පතෙන් ගෙවිය හැකිද?"],
+  ["おかいけい おねがいします。","Cho tôi thanh toán.","කරුණාකර බිල්පත දෙන්න."],
+  ["ごちそうさまでした。","Cảm ơn vì bữa ăn.","කෑමට ස්තූතියි."]
+];
+
+/* ---------- アイコン（場所ごと・ジャンルごと） ---------- */
+const CAT_ICON = { nature:"🌳", sea:"🏖️", history:"⛩️", shop:"🛍️", view:"🌃", play:"🎡" };
+const SPOT_ICON = {
+  "大濠公園":"🦢", "舞鶴公園・福岡城跡":"🏯", "櫛田神社":"⛩️", "東長寺・博多旧市街":"🛕", "太宰府天満宮":"🌸",
+  "九州国立博物館":"🏛️", "福岡タワー":"🗼", "シーサイドももち・ももち浜":"🌅", "能古島アイランドパーク":"🌼",
+  "海の中道海浜公園":"🚲", "マリンワールド海の中道":"🐬", "志賀島":"🏝️", "糸島・二見ヶ浦":"⛱️",
+  "キャナルシティ博多":"⛲", "天神（地下街・ショッピング）":"🛍️", "マリノアシティ福岡":"🎡",
+  "福岡市動植物園":"🦒", "南蔵院":"🧘", "柳川 川下り":"🛶", "福岡市博物館":"🏺", "中洲の川ぞい（夜）":"🏮"
+};
+const GENRE_ICON = { ramen:"🍜", udon:"🥢", teishoku:"🍤", sea:"🍣", nabe:"🍲", yatai:"🏮", cheap:"🍚" };
+/* カテゴリの色（カードの絵の背景） */
+const CAT_BG = { nature:"linear-gradient(135deg,#c8e6c9,#81c784)", sea:"linear-gradient(135deg,#b3e5fc,#4fc3f7)",
+  history:"linear-gradient(135deg,#ffe0b2,#ff8a65)", shop:"linear-gradient(135deg,#f8bbd0,#ba68c8)",
+  view:"linear-gradient(135deg,#9fa8da,#3949ab)", play:"linear-gradient(135deg,#fff59d,#ffb74d)" };
+
+</script>
+<script>
+{
+const UI = {
+ja:{ title:"[福岡|ふくおか]おでかけガイド", sub:"お[休|やす]みの [日|ひ]、どこへ [行|い]く？ なにを [食|た]べる？",
+  tabK:"[観光|かんこう]", tabF:"レストラン", tabW:"ことば", q1:"しつもん 1", q2:"しつもん 2",
+  kq1:"どんな ところへ [行|い]きたいですか？", multi:"いくつ えらんでも いいです",
+  kq2:"お[金|かね]は いくらまで？", costNote:"[天神|てんじん]・[博多|はかた]から [行|い]って [帰|かえ]る [電車|でんしゃ]・バス[代|だい]と [入場料|にゅうじょうりょう]の [目安|めやす]です（ごはん[代|だい]は べつ）",
+  b0:"0[円|えん]", b0s:"ただで [行|い]ける", b1:"1,000[円|えん]まで", b3:"3,000[円|えん]まで", b5:"5,000[円|えん]まで", b5s:"ぜんぶ [見|み]る",
+  rec:"おすすめ", ken:n=>`${n}[件|けん]`, free:"0[円|えん]（ただ）", yen:n=>`[約|やく] ${n.toLocaleString()}[円|えん]`,
+  map:"[地図|ちず]を [見|み]る →", none:"[合|あ]う ところが ありません。お[金|かね]を [増|ふ]やすか、ほかの しゅるいも えらんでみてください。",
+  fq1:"なにを [食|た]べたいですか？", any:"なんでも", fq2:"1[人|ひとり] いくらまで？", fb1:"1,000[円|えん]まで", fb2:"2,000[円|えん]まで", fb3:"3,000[円|えん]まで", fbx:"いくらでも",
+  noPork:"ぶたにくの [料理|りょうり]が [中心|ちゅうしん]の お[店|みせ]を かくす", shops:"お[店|みせ]", pork:"ぶたにく あり",
+  noneF:"[合|あ]う お[店|みせ]が ありません。[条件|じょうけん]を かえてみてください。",
+  halal:"ハラールの [人|ひと]へ：とんこつラーメンは ぶたの スープです。[日本|にほん]の [料理|りょうり]は、みりん（おさけ）や だしを つかうことが [多|おお]いです。お[店|みせ]で [聞|き]いてください（「ことば」を [見|み]てね）。",
+  wH:"お[店|みせ]で つかう ことば", wP:"[日本語|にほんご]で [言|い]ってみましょう", ruleH:"[日本|にほん]の お[店|みせ]の ルール",
+  rules:["チップは いりません。","ラーメン[屋|や]や うどん[屋|や]は、[入口|いりぐち]の [券売機|けんばいき]で [食券|しょっけん]を [買|か]う お[店|みせ]が あります。","[小|ちい]さい お[店|みせ]や [屋台|やたい]は [現金|げんきん]だけの ことが あります。","[水|みず]や お[茶|ちゃ]は ただの ことが [多|おお]いです。"],
+  foot:"お[金|かね]や [時間|じかん]は 2026[年|ねん]12[月|がつ]7[日|か]の [目安|めやす]です。[行|い]く [前|まえ]に [公式|こうしき]サイトや [地図|ちず]で たしかめてください。",
+  furiOn:"ふりがな ON", furiOff:"ふりがな OFF" },
+vi:{ title:"Cẩm nang đi chơi Fukuoka", sub:"Ngày nghỉ đi đâu? Ăn gì?",
+  tabK:"Tham quan", tabF:"Nhà hàng", tabW:"Câu nói", q1:"Câu hỏi 1", q2:"Câu hỏi 2",
+  kq1:"Bạn muốn đi đến nơi như thế nào?", multi:"Có thể chọn nhiều mục",
+  kq2:"Bạn muốn tiêu tối đa bao nhiêu?", costNote:"Ước tính tiền tàu/xe buýt khứ hồi từ Tenjin・Hakata và vé vào cửa (không gồm tiền ăn)",
+  b0:"0 yên", b0s:"Đi miễn phí", b1:"Tối đa 1.000 yên", b3:"Tối đa 3.000 yên", b5:"Tối đa 5.000 yên", b5s:"Xem tất cả",
+  rec:"Gợi ý", ken:n=>`${n} địa điểm`, free:"0 yên (miễn phí)", yen:n=>`Khoảng ${n.toLocaleString('vi-VN')} yên`,
+  map:"Xem bản đồ →", none:"Không có địa điểm phù hợp. Hãy tăng ngân sách hoặc chọn thêm loại khác.",
+  fq1:"Bạn muốn ăn gì?", any:"Món gì cũng được", fq2:"Mỗi người tối đa bao nhiêu?", fb1:"Tối đa 1.000 yên", fb2:"Tối đa 2.000 yên", fb3:"Tối đa 3.000 yên", fbx:"Bao nhiêu cũng được",
+  noPork:"Ẩn các quán chủ yếu bán món thịt heo", shops:"Quán ăn", pork:"Có thịt heo",
+  noneF:"Không có quán phù hợp. Hãy thay đổi điều kiện.",
+  halal:"Dành cho người ăn Halal: Ramen tonkotsu là nước dùng xương heo. Món Nhật thường dùng mirin (có rượu) và nước dashi. Hãy hỏi quán (xem tab \"Câu nói\").",
+  wH:"Câu nói dùng ở quán ăn", wP:"Hãy thử nói bằng tiếng Nhật", ruleH:"Quy tắc ở quán ăn Nhật",
+  rules:["Không cần tiền boa.","Nhiều quán ramen, udon mua phiếu ăn ở máy bán vé gần cửa ra vào.","Quán nhỏ và quán yatai có thể chỉ nhận tiền mặt.","Nước lọc và trà thường miễn phí."],
+  foot:"Giá và thời gian là ước tính ngày 7/12/2026. Trước khi đi, hãy kiểm tra trên trang chính thức hoặc bản đồ." },
+si:{ title:"Fukuoka සංචාරක මඟපෙන්වීම", sub:"නිවාඩු දිනයේ කොහේ යමුද? මොනවා කමුද?",
+  tabK:"සංචාරය", tabF:"අවන්හල්", tabW:"වචන", q1:"ප්‍රශ්නය 1", q2:"ප්‍රශ්නය 2",
+  kq1:"ඔබට යාමට අවශ්‍ය කුමන ආකාරයේ ස්ථානයකටද?", multi:"කිහිපයක් තෝරාගත හැක",
+  kq2:"ඔබට වියදම් කළ හැක්කේ කොපමණද?", costNote:"Tenjin・Hakata සිට ගොස් ආපසු එන දුම්රිය/බස් ගාස්තු සහ ප්‍රවේශ ගාස්තුවේ ඇස්තමේන්තුව (ආහාර වියදම ඇතුළත් නැත)",
+  b0:"යෙන් 0", b0s:"නොමිලේ යා හැක", b1:"යෙන් 1,000 දක්වා", b3:"යෙන් 3,000 දක්වා", b5:"යෙන් 5,000 දක්වා", b5s:"සියල්ල බලන්න",
+  rec:"නිර්දේශිත", ken:n=>`ස්ථාන ${n}`, free:"යෙන් 0 (නොමිලේ)", yen:n=>`යෙන් ${n.toLocaleString()}ක් පමණ`,
+  map:"සිතියම බලන්න →", none:"ගැළපෙන ස්ථාන නැත. මුදල වැඩි කරන්න හෝ වෙනත් වර්ග තෝරන්න.",
+  fq1:"ඔබට කෑමට අවශ්‍ය කුමක්ද?", any:"ඕනෑම දෙයක්", fq2:"එක් අයෙකුට කොපමණ දක්වාද?", fb1:"යෙන් 1,000 දක්වා", fb2:"යෙන් 2,000 දක්වා", fb3:"යෙන් 3,000 දක්වා", fbx:"ඕනෑම මුදලක්",
+  noPork:"ප්‍රධාන වශයෙන් ඌරු මස් ආහාර ඇති කඩ සඟවන්න", shops:"අවන්හල්", pork:"ඌරු මස් ඇත",
+  noneF:"ගැළපෙන අවන්හල් නැත. කොන්දේසි වෙනස් කරන්න.",
+  halal:"හලාල් ආහාර ගන්නා අයට: Tonkotsu රාමෙන් යනු ඌරු ඇට සුප් ය. ජපන් ආහාරවල බොහෝ විට mirin (මත්පැන් සහිත) සහ dashi භාවිතා කරයි. අවන්හලෙන් අසන්න (\"වචන\" කොටස බලන්න).",
+  wH:"අවන්හලේදී භාවිතා කරන වචන", wP:"ජපන් භාෂාවෙන් කියා බලන්න", ruleH:"ජපන් අවන්හල්වල නීති",
+  rules:["ටිප්ස් අවශ්‍ය නැත.","රාමෙන් සහ උඩොන් කඩවල, දොරටුව අසල ටිකට් යන්ත්‍රයෙන් කෑම ටිකට් මිලදී ගන්නා කඩ ඇත.","කුඩා කඩ සහ yatai කඩවල මුදලින් පමණක් ගෙවිය හැකි විය හැක.","වතුර සහ තේ බොහෝ විට නොමිලේ."],
+  foot:"මිල සහ වේලාවන් 2026 දෙසැම්බර් 7 දිනට ඇස්තමේන්තුවකි. යාමට පෙර නිල වෙබ් අඩවිය හෝ සිතියම පරීක්ෂා කරන්න." }
+};
+
+const furi = s => String(s).replace(/\[([^\|\]]+)\|([^\]]+)\]/g,'<ruby>$1<rt>$2</rt></ruby>');
+const $ = id => document.getElementById(id);
+let lang='ja'; try{ const s=localStorage.getItem('odekakeLang'); if(UI[s]) lang=s; }catch(e){}
+const U = k => furi(UI[lang][k]);
+const tr = o => furi(o[lang]);
+const map = q => 'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(q+' 福岡');
 const st = { cats:new Set(), budget:5000, genre:'all', fbudget:99999 };
 
-/* 選択肢をつくる */
-$('cats').innerHTML = Object.entries(CATS).map(([k,v])=>`<button class="choice" data-cat="${k}"><b>${v}</b></button>`).join('');
-const B = [[0,'0[円|えん]','ただで [行|い]ける'],[1000,'1,000[円|えん]まで',''],[3000,'3,000[円|えん]まで',''],[5000,'5,000[円|えん]まで','ぜんぶ [見|み]る']];
-$('budgets').innerHTML = B.map(([v,l,s])=>`<button class="choice${v===5000?' on':''}" data-b="${v}"><b>${l}</b><small>${s}</small></button>`).join('');
-$('genres').innerHTML = `<button class="choice on" data-g="all"><b>なんでも</b></button>` +
-  Object.entries(GENRES).map(([k,v])=>`<button class="choice" data-g="${k}"><b>${v}</b></button>`).join('');
-const FB = [[1000,'1,000[円|えん]まで'],[2000,'2,000[円|えん]まで'],[3000,'3,000[円|えん]まで'],[99999,'いくらでも']];
-$('fbudgets').innerHTML = FB.map(([v,l])=>`<button class="choice${v===99999?' on':''}" data-fb="${v}"><b>${l}</b></button>`).join('');
-$('phrases').innerHTML = PHRASES.map(([j,e])=>`<div class="phr"><span><b>${j}</b></span><span>${e}</span></div>`).join('');
+function build(){
+  document.body.className='lang-'+lang+(document.body.classList.contains('nofuri')?' nofuri':'');
+  document.documentElement.lang=lang;
+  document.querySelectorAll('[data-t]').forEach(el=>el.innerHTML=U(el.dataset.t));
+  document.querySelectorAll('[data-lang]').forEach(b=>b.classList.toggle('on',b.dataset.lang===lang));
+  $('furiBtn').textContent=document.body.classList.contains('nofuri')?UI.ja.furiOn:UI.ja.furiOff;
 
-document.querySelectorAll('header .inner, nav, #app, footer').forEach(el=>el.innerHTML=furi(el.innerHTML));
-$('upd').textContent = UPDATED;
+  $('cats').innerHTML=Object.entries(CATS).map(([k,v])=>`<button class="choice${st.cats.has(k)?' on':''}" data-cat="${k}"><span class="ic">${CAT_ICON[k]}</span><b>${tr(v)}</b></button>`).join('');
+  const B=[[0,'b0','b0s','🆓'],[1000,'b1','','💴'],[3000,'b3','','💴💴'],[5000,'b5','b5s','💴💴💴']];
+  $('budgets').innerHTML=B.map(([v,l,s,ic])=>`<button class="choice${st.budget===v?' on':''}" data-b="${v}"><span class="ic">${ic}</span><b>${U(l)}</b><small>${s?U(s):''}</small></button>`).join('');
+  $('genres').innerHTML=`<button class="choice${st.genre==='all'?' on':''}" data-g="all"><span class="ic">😋</span><b>${U('any')}</b></button>`+
+    Object.entries(GENRES).map(([k,v])=>`<button class="choice${st.genre===k?' on':''}" data-g="${k}"><span class="ic">${GENRE_ICON[k]}</span><b>${tr(v)}</b></button>`).join('');
+  const FB=[[1000,'fb1','💴'],[2000,'fb2','💴💴'],[3000,'fb3','💴💴💴'],[99999,'fbx','✨']];
+  $('fbudgets').innerHTML=FB.map(([v,l,ic])=>`<button class="choice${st.fbudget===v?' on':''}" data-fb="${v}"><span class="ic">${ic}</span><b>${U(l)}</b></button>`).join('');
+  const li = lang==='si'?2:1;
+  $('phrases').innerHTML=PHRASES.map(p=>`<div class="phr"><span><b>🗣️ ${furi(p[0])}</b></span><span>${lang==='ja'?'':p[li]}</span></div>`).join('');
+  $('rules').innerHTML=UI[lang].rules.map(r=>`<li>${furi(r)}</li>`).join('');
 
-/* 観光の結果 */
+  document.querySelectorAll('[data-cat]').forEach(b=>b.onclick=()=>{ const k=b.dataset.cat; st.cats.has(k)?st.cats.delete(k):st.cats.add(k); b.classList.toggle('on'); drawSpots(); });
+  const single=(sel,fn)=>document.querySelectorAll(sel).forEach(b=>b.onclick=()=>{ document.querySelectorAll(sel).forEach(x=>x.classList.toggle('on',x===b)); fn(b); });
+  single('[data-b]',b=>{ st.budget=+b.dataset.b; drawSpots(); });
+  single('[data-g]',b=>{ st.genre=b.dataset.g; drawFoods(); });
+  single('[data-fb]',b=>{ st.fbudget=+b.dataset.fb; drawFoods(); });
+  drawSpots(); drawFoods();
+}
+
+const costTxt = n => n===0 ? U('free') : furi(UI[lang].yen(n));
+const nameHtml = (ja, yomi, en) => lang==='ja'
+  ? `<h3>${ja}</h3>${yomi?`<span class="jp-sub">${yomi}</span>`:''}`
+  : `<h3>${en}</h3><span class="jp-sub">${ja}</span>`;
+
 function drawSpots(){
-  const list = SPOTS.filter(s => (st.cats.size===0 || s.cats.some(c=>st.cats.has(c))) && s.cost<=st.budget)
-                    .sort((a,b)=>a.cost-b.cost);
-  $('spotTitle').innerHTML = furi(`おすすめ <span class="count">${list.length}[件|けん]</span>`);
-  $('spots').innerHTML = furi(list.length ? list.map(s=>`
-    <div class="spot">
-      <span class="yen">${yen(s.cost)}</span>
-      <h3>${s.name}</h3>${/[一-龥]/.test(s.name)?`<div class="meta">${s.yomi}</div>`:''}
-      ${s.cats.map(c=>`<span class="chip">${CATS[c]}</span>`).join('')}
-      <p>${s.desc}</p>
-      <p class="meta">🚃 ${s.access}</p>
-      <p class="meta">💡 ${s.tip}</p>
-      <a class="maplink" href="${map(s.name)}" target="_blank" rel="noopener">[地図|ちず]を [見|み]る →</a>
-    </div>`).join('') : '<p>[合|あ]う ところが ありません。お[金|かね]を [増|ふ]やすか、ほかの しゅるいも えらんでみてください。</p>');
+  const list=SPOTS.filter(s=>(st.cats.size===0||s.cats.some(c=>st.cats.has(c)))&&s.cost<=st.budget).sort((a,b)=>a.cost-b.cost);
+  $('spotTitle').innerHTML=`📍 ${U('rec')} <span class="count">${furi(UI[lang].ken(list.length))}</span>`;
+  $('spots').innerHTML=list.length?list.map(s=>{ const [d,a,t]=s[lang];
+    return `<div class="spot pic">
+      <div class="thumb" style="background:${CAT_BG[s.cats[0]]}">${SPOT_ICON[s.name]||CAT_ICON[s.cats[0]]}</div>
+      <div class="body">
+        <span class="yen">💴 ${costTxt(s.cost)}</span>
+        ${nameHtml(s.name, /[一-龥]/.test(s.name)?s.yomi:'', s.en)}
+        <div>${s.cats.map(c=>`<span class="chip">${CAT_ICON[c]} ${tr(CATS[c])}</span>`).join('')}</div>
+        <p>${furi(d)}</p>
+        <p class="meta"><span class="meta-ic">🚃</span>${furi(a)}</p>
+        <p class="meta"><span class="meta-ic">💡</span>${furi(t)}</p>
+        <a class="maplink" href="${map(s.name)}" target="_blank" rel="noopener">🗺️ ${U('map')}</a>
+      </div></div>`; }).join(''):`<p>${U('none')}</p>`;
 }
-/* レストランの結果 */
 function drawFoods(){
-  const noPork = $('noPork').checked;
-  const list = FOODS.filter(f => (st.genre==='all'||f.genre===st.genre) && f.price<=st.fbudget && !(noPork&&f.pork))
-                    .sort((a,b)=>a.price-b.price);
-  $('foodTitle').innerHTML = furi(`お[店|みせ] <span class="count">${list.length}[件|けん]</span>`);
-  $('foods').innerHTML = furi(list.length ? list.map(f=>`
-    <div class="spot">
-      <span class="yen">${yen(f.price)}</span>
-      <h3>${f.name}</h3>
-      <span class="chip">${GENRES[f.genre]}</span><span class="chip">📍 ${f.area}</span>${f.pork?'<span class="chip pork">ぶたにく あり</span>':''}
-      <p>${f.desc}</p>
-      <a class="maplink" href="${map(f.name)}" target="_blank" rel="noopener">[地図|ちず]を [見|み]る →</a>
-    </div>`).join('') : '<p>[合|あ]う お[店|みせ]が ありません。[条件|じょうけん]を かえてみてください。</p>');
+  const noPork=$('noPork').checked;
+  const list=FOODS.filter(f=>(st.genre==='all'||f.genre===st.genre)&&f.price<=st.fbudget&&!(noPork&&f.pork)).sort((a,b)=>a.price-b.price);
+  $('foodTitle').innerHTML=`🍽️ ${U('shops')} <span class="count">${furi(UI[lang].ken(list.length)).replace(/địa điểm|ස්ථාන/,lang==='vi'?'quán':'අවන්හල්')}</span>`;
+  $('foods').innerHTML=list.length?list.map(f=>`
+    <div class="spot pic">
+      <div class="thumb" style="background:linear-gradient(135deg,#fff3e0,#ffcc80)">${GENRE_ICON[f.genre]}</div>
+      <div class="body">
+        <span class="yen">💴 ${costTxt(f.price)}</span>
+        ${nameHtml(f.name,'',f.en)}
+        <div><span class="chip">${GENRE_ICON[f.genre]} ${tr(GENRES[f.genre])}</span><span class="chip">📍 ${lang==='ja'?furi(f.area.ja):f.area.x}</span>${f.pork?`<span class="chip pork">🐷 ${U('pork')}</span>`:''}</div>
+        <p>${furi(f[lang])}</p>
+        <a class="maplink" href="${map(f.name)}" target="_blank" rel="noopener">🗺️ ${U('map')}</a>
+      </div></div>`).join(''):`<p>${U('noneF')}</p>`;
 }
 
-/* クリック */
-document.querySelectorAll('[data-cat]').forEach(b=>b.onclick=()=>{
-  const k=b.dataset.cat; st.cats.has(k)?st.cats.delete(k):st.cats.add(k); b.classList.toggle('on'); drawSpots(); });
-const single = (sel, key, fn) => document.querySelectorAll(sel).forEach(b=>b.onclick=()=>{
-  document.querySelectorAll(sel).forEach(x=>x.classList.remove('on')); b.classList.add('on'); fn(b); });
-single('[data-b]', 'b', b=>{ st.budget=+b.dataset.b; drawSpots(); });
-single('[data-g]', 'g', b=>{ st.genre=b.dataset.g; drawFoods(); });
-single('[data-fb]', 'fb', b=>{ st.fbudget=+b.dataset.fb; drawFoods(); });
-$('noPork').onchange = drawFoods;
+$('noPork').onchange=drawFoods;
 document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{
-  document.querySelectorAll('[data-tab]').forEach(x=>x.classList.remove('on')); b.classList.add('on');
-  ['kanko','food','kotoba'].forEach(t=>$(t).classList.toggle('hidden', t!==b.dataset.tab)); });
-$('furiBtn').onclick=()=>{document.body.classList.toggle('nofuri');
-  $('furiBtn').textContent=document.body.classList.contains('nofuri')?'ふりがな ON':'ふりがな OFF';};
-
-drawSpots(); drawFoods();
+  document.querySelectorAll('[data-tab]').forEach(x=>x.classList.toggle('on',x===b));
+  ['kanko','food','kotoba'].forEach(t=>$(t).classList.toggle('hidden',t!==b.dataset.tab)); });
+document.querySelectorAll('[data-lang]').forEach(b=>b.onclick=()=>{ lang=b.dataset.lang; try{localStorage.setItem('odekakeLang',lang)}catch(e){} build(); });
+$('furiBtn').onclick=()=>{ document.body.classList.toggle('nofuri'); $('furiBtn').textContent=document.body.classList.contains('nofuri')?UI.ja.furiOn:UI.ja.furiOff; };
+build();
+}
 </script>
 </body>
 </html>
