@@ -1,0 +1,443 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ごみの出し方クイズ（福岡市）</title>
+<style>
+  :root{
+    --green:#2e7d4f; --green-d:#1f5c38; --green-l:#e6f3ea;
+    --ink:#22302a; --line:#cfe0d5; --bad:#c0392b; --bad-l:#fdecea; --gold:#e8a317;
+    --c-burn:#c8434f; --c-nonburn:#2a4a96; --c-plastic:#3a90c9; --c-bottle:#d98a1c;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0}
+  body{font-family:"BIZ UDPGothic","Hiragino Sans","Yu Gothic UI","Meiryo",sans-serif;color:var(--ink);
+       background:#f5faf6;line-height:1.7;-webkit-text-size-adjust:100%}
+  .wrap{max-width:560px;margin:0 auto;padding:16px 16px 40px}
+  header{text-align:center;padding:8px 0 4px}
+  h1{font-size:1.45rem;margin:.2em 0;color:var(--green-d)}
+  h1 small{display:block;font-size:.85rem;color:#5b6f63;font-weight:normal}
+  ruby rt{font-size:.5em;font-weight:normal;color:#5b6f63}
+  .card{background:#fff;border:2px solid var(--line);border-radius:16px;padding:16px;margin:14px 0}
+  .tabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:12px 0}
+  .tab{flex:1;padding:10px 4px;border:2px solid var(--green);border-radius:14px;background:#fff;color:var(--green-d);
+       font-size:.98rem;font-weight:bold;cursor:pointer;font-family:inherit;line-height:1.5}
+  .tab[aria-selected="true"]{background:var(--green);color:#fff}
+  .tab:focus-visible,.choice:focus-visible,.btn:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+  .hidden{display:none}
+  .rules{display:flex;gap:6px;margin:0 0 6px;justify-content:center}
+  .rule-btn{padding:6px 14px;border:2px solid var(--line);border-radius:999px;background:#fff;color:var(--ink);font-family:inherit;font-size:.9rem;cursor:pointer}
+  .rule-btn[aria-pressed="true"]{background:var(--gold);border-color:var(--gold);color:#fff;font-weight:bold}
+  .rule-btn[aria-pressed="true"] rt{color:#fff}
+  .tab[aria-selected="true"] rt,.cat-h rt,.btn:not(.sub) rt{color:#fff}
+  .note{font-size:.9rem;color:#5b6f63}
+  .warn{background:#fff8e1;border:2px solid var(--gold);border-radius:14px;padding:10px 14px;font-size:.95rem}
+  /* ならう */
+  .cat{border-radius:16px;overflow:hidden;border:2px solid var(--line);background:#fff;margin:14px 0;animation:fadeUp .4s ease both}
+  .cat-h{display:flex;justify-content:space-between;align-items:center;padding:10px 14px;color:#fff;font-weight:bold;font-size:1.15rem}
+  .cat-h span.freq{background:#fff;color:var(--ink);border-radius:999px;padding:0 12px;font-size:.95rem}
+  .cat-b{padding:12px 14px}
+  .cat-b ul{margin:.2em 0;padding-left:1.2em}
+  .cat-b li{margin:.15em 0}
+  .tip{margin-top:8px;padding:8px 12px;background:var(--green-l);border-radius:10px;font-size:.95rem}
+  .burn .cat-h{background:var(--c-burn)} .nonburn .cat-h{background:var(--c-nonburn)}
+  .plastic .cat-h{background:var(--c-plastic)} .bottle .cat-h{background:var(--c-bottle)}
+  .rule li{margin:.35em 0}
+  /* クイズ */
+  .progress{height:10px;background:var(--line);border-radius:999px;overflow:hidden;margin:6px 0 2px}
+  .progress i{display:block;height:100%;width:0;background:var(--green);transition:width .4s ease}
+  .count{text-align:right;font-size:.9rem;color:#5b6f63}
+  .q-label{font-size:.95rem;color:#5b6f63}
+  .pic{font-size:5.2rem;line-height:1.15;text-align:center;margin:2px 0 0;min-height:0}
+  .pic svg{width:84px;height:100px}
+  .pic:empty{display:none}
+  .q-text{text-align:center;font-size:1.4rem;font-weight:bold;margin:2px 0 12px;line-height:1.6}
+  .choices{display:grid;gap:10px}
+  .choices.grid2{grid-template-columns:1fr 1fr}
+  .choice{display:block;width:100%;text-align:left;padding:12px 12px;min-height:56px;border:2px solid var(--line);border-radius:14px;
+          background:#fff;font-size:1.05rem;font-family:inherit;color:var(--ink);cursor:pointer;
+          transition:transform .15s ease,background .2s ease,border-color .2s ease}
+  .choice small{display:block;font-size:.8rem;color:#5b6f63}
+  .choice:hover{border-color:var(--green)} .choice:active{transform:scale(.98)}
+  .choice.k-burn{border-left:10px solid var(--c-burn)} .choice.k-nonburn{border-left:10px solid var(--c-nonburn)}
+  .choice.k-plastic{border-left:10px solid var(--c-plastic)} .choice.k-bottle{border-left:10px solid var(--c-bottle)}
+  .choice.ok{background:var(--green-l);border-color:var(--green);animation:pop .45s ease}
+  .choice.ng{background:var(--bad-l);border-color:var(--bad);animation:shake .4s ease}
+  .choice[disabled]{cursor:default}
+  .feedback{margin-top:12px;padding:12px 14px;border-radius:14px;display:none;position:relative}
+  .feedback.show{display:block;animation:fadeUp .35s ease both}
+  .feedback.good{background:var(--green-l);border:2px solid var(--green)}
+  .feedback.bad{background:var(--bad-l);border:2px solid var(--bad)}
+  .feedback b{font-size:1.15rem}
+  .btn{display:block;width:100%;margin-top:12px;padding:14px;border:0;border-radius:14px;background:var(--green);color:#fff;
+       font-size:1.1rem;font-weight:bold;font-family:inherit;cursor:pointer;transition:transform .15s ease}
+  .btn:active{transform:scale(.98)}
+  .btn.sub{background:#fff;color:var(--green-d);border:2px solid var(--green)}
+  .hanamaru{position:absolute;right:8px;top:-34px;width:84px;height:84px;pointer-events:none}
+  .hanamaru svg{width:100%;height:100%;overflow:visible}
+  .hanamaru .petal{fill:#ffd1dc;stroke:#e0607e;stroke-width:2;transform-origin:50px 50px;animation:bloom .5s ease both}
+  .hanamaru .ring{fill:none;stroke:#e0607e;stroke-width:5;stroke-linecap:round;stroke-dasharray:260;stroke-dashoffset:260;animation:draw .7s .25s ease forwards}
+  .result{text-align:center}
+  .score{font-size:2.6rem;font-weight:bold;color:var(--green-d);margin:.1em 0}
+  @keyframes fadeUp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+  @keyframes pop{0%{transform:scale(1)}50%{transform:scale(1.04)}100%{transform:scale(1)}}
+  @keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+  @keyframes bloom{from{opacity:0;transform:scale(.2) rotate(var(--r,0deg))}to{opacity:1;transform:scale(1) rotate(var(--r,0deg))}}
+  @keyframes draw{to{stroke-dashoffset:0}}
+  @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>ごみの出し方クイズ<small>福岡市のルールを おぼえよう</small></h1>
+  </header>
+
+  <div class="rules" id="rules" role="group" aria-label="ルール"></div>
+  <div class="tabs" role="tablist">
+    <button class="tab" role="tab" id="tab-learn" aria-selected="true" data-tab="learn"></button>
+    <button class="tab" role="tab" id="tab-sort" aria-selected="false" data-tab="sort"></button>
+    <button class="tab" role="tab" id="tab-time" aria-selected="false" data-tab="time"></button>
+    <button class="tab" role="tab" id="tab-day" aria-selected="false" data-tab="day"></button>
+  </div>
+
+  <section id="learn" role="tabpanel"></section>
+
+  <section id="quiz" role="tabpanel" class="hidden">
+    <div id="quiz-body">
+      <div class="count"><span id="qnum">1</span> / <span id="qtotal">8</span></div>
+      <div class="progress"><i id="bar"></i></div>
+      <div class="card">
+        <div class="q-label" id="qlabel"></div>
+        <div class="pic" id="qpic" aria-hidden="true"></div>
+        <div class="q-text" id="qtext"></div>
+        <div class="choices" id="choices"></div>
+        <div class="feedback" id="feedback" aria-live="polite"></div>
+      </div>
+      <button class="btn hidden" id="next">つぎへ</button>
+    </div>
+    <div id="result" class="card result hidden">
+      <div>けっか</div>
+      <div class="score"><span id="score">0</span> / <span id="total2">8</span></div>
+      <p id="msg"></p>
+      <button class="btn" id="again">もういちど</button>
+      <button class="btn sub" id="goLearn"></button>
+    </div>
+  </section>
+
+  <p class="note" style="margin-top:24px">
+    このページは、福岡市のごみ出しルール（2026年12月時点）をもとに作りました。
+    ごみを出す日は、地域によってちがいます。ごみの日は、市のホームページか、区の生活環境課で確認してください。
+  </p>
+</div>
+
+<script>
+(function(){
+  // 漢字《よみ》 → ruby
+  function R(s){
+    return s.replace(/([一-龠々〇]+)《([^》]+)》/g, '<ruby>$1<rt>$2</rt></ruby>');
+  }
+  function $(id){ return document.getElementById(id); }
+  function shuffle(a){ a=a.slice(); for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t;} return a; }
+
+  // ===== 福岡市の いまの ルール（2026年12月） =====
+  var CATS = {
+    burn:    { name:'燃《も》えるごみ',            freq:'週《しゅう》2回《かい》', cls:'k-burn' },
+    nonburn: { name:'燃《も》えないごみ',          freq:'月《つき》1回《かい》', cls:'k-nonburn' },
+    bottle:  { name:'空《あ》きびん・ペットボトル', freq:'月《つき》1回《かい》', cls:'k-bottle' },
+    plastic: { name:'プラスチック', freq:'週《しゅう》1回《かい》', cls:'k-plastic' }
+  };
+  var RULE = 'new';   // 'new' = 2027年2月から（はじめに出す）/ 'now' = いまのルール
+  var PLASTICS = ['お弁当《べんとう》のトレイ','カップ麺《めん》の容器《ようき》','ビニールぶくろ','洗剤《せんざい》のボトル','お菓子《かし》のふくろ','ペットボトルのキャップ・ラベル'];
+  var NEWNOTE = {
+    'ペットボトルのキャップ・ラベル':'キャップとラベルは、プラスチックです。ペットボトルは、はずして出《だ》します。',
+    '水《みず》のペットボトル':'キャップとラベルをはずし、中《なか》を軽《かる》くすすいで、横《よこ》につぶします。キャップとラベルは、プラスチックです。',
+    'しょうゆのペットボトル':'キャップとラベルをはずし、中《なか》を軽《かる》くすすいで、横《よこ》につぶします。しょうゆのペットボトルも、ここです。'
+  };
+  var NEWPLA = 'プラスチックだけでできたものは、プラスチックです。よごれは、ふき取《と》るか、軽《かる》く水《みず》ですすぎます。';
+  function itemCat(it){ return (RULE==='new' && PLASTICS.indexOf(it[0])>=0) ? 'plastic' : it[1]; }
+  function itemNote(it){
+    if (RULE!=='new') return it[2];
+    if (NEWNOTE[it[0]]) return NEWNOTE[it[0]];
+    if (PLASTICS.indexOf(it[0])>=0) return NEWPLA;
+    return it[2];
+  }
+  var PLA = 'プラスチックのごみは、いまは燃《も》えるごみです。';
+  var ITEMS = [
+    ['野菜《やさい》くず','burn','台所《だいどころ》のごみは、燃《も》えるごみです。水《みず》をよく切《き》ります。'],
+    ['魚《さかな》の骨《ほね》','burn','台所《だいどころ》のごみは、燃《も》えるごみです。水《みず》をよく切《き》ります。'],
+    ['卵《たまご》のから','burn','台所《だいどころ》のごみは、燃《も》えるごみです。'],
+    ['お茶《ちゃ》パック','burn','台所《だいどころ》のごみは、燃《も》えるごみです。'],
+    ['紙《かみ》くず','burn',''],
+    ['落《お》ち葉《ば》','burn',''],
+    ['ゴム手袋《てぶくろ》','burn','ゴムのものは、燃《も》えるごみです。'],
+    ['ゴムの長靴《ながぐつ》','burn','ゴムのものは、燃《も》えるごみです。'],
+    ['くつ・かばん','burn','くつや、布《ぬの》・革《かわ》のかばんは、燃《も》えるごみです。金属《きんぞく》のかばんは、燃《も》えないごみです。'],
+    ['お弁当《べんとう》のトレイ','burn',PLA],
+    ['カップ麺《めん》の容器《ようき》','burn',PLA],
+    ['ビニールぶくろ','burn',PLA],
+    ['洗剤《せんざい》のボトル','burn',PLA+'ペットボトルのマークがついた飲《の》み物《もの》のボトルだけ、びん・ペットボトルです。'],
+    ['お菓子《かし》のふくろ','burn',PLA],
+    ['ペットボトルのキャップ・ラベル','burn','キャップとラベルは、燃《も》えるごみです。ペットボトルは、はずして出《だ》します。'],
+    ['空《あ》き缶《かん》（中《なか》は空《から》）','nonburn','アルミ缶《かん》・スチール缶《かん》は、燃《も》えないごみです。'],
+    ['ガラスのコップ','nonburn','割《わ》れたものは、厚《あつ》い紙《かみ》で包《つつ》んで、「危険《きけん》」と書《か》きます。'],
+    ['なべ・フライパン','nonburn','金属《きんぞく》のものは、燃《も》えないごみです。'],
+    ['包丁《ほうちょう》','nonburn','厚《あつ》い紙《かみ》で包《つつ》んで、「危険《きけん》」と大《おお》きく書《か》きます。'],
+    ['茶《ちゃ》わん・おさら','nonburn','割《わ》れたものは、厚《あつ》い紙《かみ》で包《つつ》んで、「危険《きけん》」と書《か》きます。'],
+    ['かさ','nonburn',''],
+    ['乾電池《かんでんち》','nonburn','端子《たんし》にテープをはって出《だ》します。'],
+    ['水《みず》のペットボトル','bottle','キャップとラベルをはずし、中《なか》を軽《かる》くすすいで、横《よこ》につぶします。キャップとラベルは、燃《も》えるごみです。'],
+    ['しょうゆのペットボトル','bottle','キャップとラベルをはずし、中《なか》を軽《かる》くすすいで、横《よこ》につぶします。しょうゆのペットボトルも、ここです。'],
+    ['ワインのびん','bottle','ふたをはずし、中《なか》を軽《かる》くすすぎます。金属《きんぞく》のふたは燃《も》えないごみ、プラスチックのふたは燃《も》えるごみです。']
+  ];
+  function pet(label){
+    return '<svg viewBox="0 0 60 100"><rect x="22" y="2" width="16" height="10" rx="3" fill="#4a6fa5"/><path d="M20 12h20l6 14v62a8 8 0 0 1-8 8H22a8 8 0 0 1-8-8V26z" fill="#e8f4fb" stroke="#4a6fa5" stroke-width="3"/><rect x="14" y="40" width="32" height="28" fill="'+label+'"/></svg>';
+  }
+  var ICON = {
+    '野菜《やさい》くず':'🥬','魚《さかな》の骨《ほね》':'🐟','卵《たまご》のから':'🥚','お茶《ちゃ》パック':'🍵',
+    '紙《かみ》くず':'📄','落《お》ち葉《ば》':'🍂','ゴム手袋《てぶくろ》':'🧤','ゴムの長靴《ながぐつ》':'👢','くつ・かばん':'👟👜',
+    'お弁当《べんとう》のトレイ':'🍱','カップ麺《めん》の容器《ようき》':'🍜','ビニールぶくろ':'🛍️','洗剤《せんざい》のボトル':'🧴','お菓子《かし》のふくろ':'🍬','ペットボトルのキャップ・ラベル':'🏷️',
+    '空《あ》き缶《かん》（中《なか》は空《から》）':'🥫','ガラスのコップ':'🥛','なべ・フライパン':'🍳','包丁《ほうちょう》':'🔪','茶《ちゃ》わん・おさら':'🍽️','かさ':'☂️','乾電池《かんでんち》':'🔋',
+    '水《みず》のペットボトル':pet('#7fc4e8'),'しょうゆのペットボトル':pet('#5a3a22'),'ワインのびん':'🍾'
+  };
+
+  // ===== 出す日 =====
+  var FREQ = ['週《しゅう》2回《かい》','週《しゅう》1回《かい》','月《つき》1回《かい》','まいにち'];
+  function freqQ(name, right, note){
+    return { key:true, q:name+'は、いつ出《だ》せますか？', o:FREQ, a:FREQ.indexOf(right), n:note };
+  }
+  var HOW = '出《だ》す日《ひ》は、住《す》んでいる地域《ちいき》で決《き》まっています。市《し》のホームページか、区《く》の生活環境課《せいかつかんきょうか》で調《しら》べます。';
+  var DAYQ_BASE = [
+    freqQ('燃《も》えるごみ','週《しゅう》2回《かい》','燃《も》えるごみは、1週間《しゅうかん》に2回《かい》（決《き》められた曜日《ようび》）です。'+HOW),
+    freqQ('燃《も》えないごみ','月《つき》1回《かい》','燃《も》えないごみは、月《つき》に1回《かい》だけ（決《き》められた日《ひ》）です。'+HOW),
+    freqQ('空《あ》きびん・ペットボトル','月《つき》1回《かい》','空《あ》きびん・ペットボトルは、月《つき》に1回《かい》だけ（決《き》められた日《ひ》）です。'+HOW),
+    { q:'ごみを出《だ》す日《ひ》は、どこに住《す》んでいても同《おな》じですか？', o:['地域《ちいき》によって、ちがう','福岡市《ふくおかし》は、ぜんぶ同《おな》じ','会社《かいしゃ》が決《き》める','毎日《まいにち》同《おな》じ'], a:0, n:HOW },
+    { q:'ごみを出《だ》す日《ひ》は、どこで調《しら》べますか？', o:['市《し》のホームページ、または区《く》の生活環境課《せいかつかんきょうか》','どこにも書《か》いていない','友《とも》だちに聞《き》くだけ','決《き》まっていない'], a:0, n:'ごみの日《ひ》は、市《し》のホームページか、区《く》の生活環境課《せいかつかんきょうか》で調《しら》べます。' },
+    { q:'ごみの日《ひ》を、スマホで知《し》らせてくれるのは、どれですか？', o:['福岡市《ふくおかし》のLINE公式《こうしき》アカウント','新聞《しんぶん》','ラジオ','お知《し》らせはない'], a:0, n:'福岡市《ふくおかし》のLINEで、住所《じゅうしょ》（町名《ちょうめい》）を設定《せってい》すると、ごみの日《ひ》のお知《し》らせが届《とど》きます。' }
+  ];
+
+  function getDayQ(){
+    if (RULE!=='new') return DAYQ_BASE;
+    return DAYQ_BASE.concat([freqQ('プラスチック','週《しゅう》1回《かい》','プラスチックは、週《しゅう》1回《かい》（決《き》められた曜日《ようび》）です。'+HOW)]);
+  }
+
+  // ===== 出す時間・出し方 =====
+  var OKNG = ['出《だ》してもいい','出《だ》してはいけない'];
+  function tq(t, ok, note){ return { q:t, o:OKNG, a: ok?0:1, n:note }; }
+  var TN = 'ごみは、日没《にちぼつ》（暗《くら》くなって）から、夜《よる》12時《じ》までの間《あいだ》に出《だ》します。';
+  var TIMEQ = [
+    { q:'ごみを出《だ》す時間《じかん》は、いつですか？', o:['日没《にちぼつ》（暗《くら》くなって）から、夜《よる》12時《じ》までの間《あいだ》','朝《あさ》、起《お》きてすぐ','昼《ひる》の12時《じ》から3時《じ》','1日中《にちじゅう》、いつでもいい'], a:0, n:TN },
+    tq('朝《あさ》7時《じ》に、ごみを出《だ》します。出《だ》してもいいですか？', false, TN+'朝《あさ》は、だめです。'),
+    tq('昼《ひる》の1時《じ》に、ごみを出《だ》します。出《だ》してもいいですか？', false, TN+'昼《ひる》は、だめです。'),
+    tq('夜《よる》8時《じ》に、ごみを出《だ》します。出《だ》してもいいですか？', true, TN+'夜《よる》8時《じ》は、いい時間《じかん》です。'),
+    tq('夜《よる》11時《じ》に、ごみを出《だ》します。出《だ》してもいいですか？', true, TN+'夜《よる》11時《じ》は、まだ大丈夫《だいじょうぶ》です。'),
+    tq('夜中《よなか》の1時《じ》に、ごみを出《だ》します。出《だ》してもいいですか？', false, TN+'夜《よる》12時《じ》をすぎると、だめです。'),
+    { q:'ごみは、どんな袋《ふくろ》に入《い》れて出《だ》しますか？', o:['福岡市《ふくおかし》の指定《してい》のごみ袋《ぶくろ》に入《い》れて、口《くち》をしっかり結《むす》ぶ','好《す》きな袋《ふくろ》に入《い》れる','袋《ふくろ》に入《い》れない','口《くち》は結《むす》ばない'], a:0, n:'福岡市《ふくおかし》の指定《してい》のごみ袋《ぶくろ》に入《い》れて、口《くち》をしっかり結《むす》んで出《だ》します。' },
+    { q:'空《あ》きびんとペットボトルは、どうやって出《だ》しますか？', o:['同《おな》じ袋《ふくろ》に、一緒《いっしょ》に入《い》れる','びんだけ別《べつ》の日《ひ》に出《だ》す','ペットボトルは、燃《も》えるごみの袋《ふくろ》に入《い》れる','袋《ふくろ》を分《わ》ける'], a:0, n:'空《あ》きびんとペットボトルは、袋《ふくろ》を分《わ》けないで、一緒《いっしょ》に入《い》れて出《だ》します。' },
+    { q:'1回《かい》に出《だ》せる量《りょう》は、どれですか？', o:['大《だい》（45リットル）の指定袋《していぶくろ》で、10袋《ふくろ》まで','何袋《なんぶくろ》でもいい','1袋《ふくろ》だけ','100袋《ふくろ》まで'], a:0, n:'1回《かい》に出《だ》せるのは、大《だい》（45リットル）の指定袋《していぶくろ》で、10袋《ふくろ》までです。' }
+  ];
+
+  // ===== ならう =====
+  function renderLearn(){
+    var isNew = (RULE==='new');
+    var h = '';
+    if (isNew){
+      h += '<div class="warn">' + R('これは、2027年《ねん》2月《がつ》からのルールです。それまでは、プラスチックは燃《も》えるごみです。') + '</div>';
+    }
+    h += cat('burn','燃《も》えるごみ','週《しゅう》2回《かい》',
+      ['台所《だいどころ》のごみ（野菜《やさい》くず、魚《さかな》の骨《ほね》、卵《たまご》のから、お茶《ちゃ》パック）','紙《かみ》くず、落《お》ち葉《ば》','ゴム手袋《てぶくろ》、長靴《ながぐつ》','くつ、かばん、財布《さいふ》、ベルト']
+        .concat(isNew ? ['金属《きんぞく》やゴムがついたプラスチック製品《せいひん》、50cm以上《いじょう》のもの、よごれがひどいもの'] : ['プラスチックのごみ（お弁当《べんとう》のトレイ、カップ麺《めん》の容器《ようき》、ビニールぶくろ、洗剤《せんざい》のボトル）','ペットボトルのキャップとラベル']),
+      isNew ? '福岡市《ふくおかし》の指定袋《していぶくろ》に入《い》れて、口《くち》をしっかり結《むす》びます。' : 'いまは、プラスチックも燃《も》えるごみです。福岡市《ふくおかし》の指定袋《していぶくろ》に入《い》れて、口《くち》をしっかり結《むす》びます。');
+    if (isNew){
+      h += cat('plastic','プラスチック','週《しゅう》1回《かい》',
+        ['パック・カップ・トレイ（卵《たまご》のパック、カップ麺《めん》の容器《ようき》、お弁当《べんとう》のトレイ）','ふくろ（お菓子《かし》のふくろ、ビニールぶくろ）','ボトル・チューブ（洗剤《せんざい》や食用油《しょくようあぶら》の容器《ようき》、マヨネーズ）','ペットボトルのキャップとラベル','プラスチックだけでできたもの（ハンガー、おもちゃ）。50cm未満《みまん》'],
+        '「プラスチック」用《よう》の指定袋《していぶくろ》（水色《みずいろ》）に入《い》れて、口《くち》をしっかり結《むす》びます。よごれは、ふき取《と》るか、軽《かる》く水《みず》ですすぎます。二重袋《にじゅうぶくろ》はしません。');
+    }
+    h += cat('nonburn','燃《も》えないごみ','月《つき》1回《かい》',
+      ['空《あ》き缶《かん》（中《なか》は空《から》）','ガラスのコップ・窓《まど》ガラス','茶《ちゃ》わん・おさら・植木鉢《うえきばち》','なべ・やかん・フライパン','包丁《ほうちょう》','かさ','乾電池《かんでんち》、スプレー缶《かん》、使《つか》い捨《す》てカイロ'],
+      '割《わ》れたものと包丁《ほうちょう》は、厚《あつ》い紙《かみ》で包《つつ》んで、「危険《きけん》」と書《か》きます。スプレー缶《かん》は、中身《なかみ》を使《つか》い切《き》ります。');
+    h += cat('bottle','空《あ》きびん・ペットボトル','月《つき》1回《かい》',
+      ['飲《の》み物《もの》・調味料《ちょうみりょう》のびん（ワイン、しょうゆなど）','ペットボトル（飲《の》み物《もの》、しょうゆなど。PETマークがついたもの）'],
+      'ペットボトルは、①キャップとラベルをはずす（' + (isNew ? 'プラスチック' : '燃《も》えるごみ') + '） ②中《なか》を軽《かる》くすすぐ ③横《よこ》につぶす。びんは、ふたをはずして、中《なか》を軽《かる》くすすぎます。びんとペットボトルは、同《おな》じ袋《ふくろ》に一緒《いっしょ》に入《い》れます。');
+    h += '<div class="card"><b>' + R('出《だ》す時間《じかん》') + '</b><ul class="rule">' +
+      '<li>' + R('日没《にちぼつ》（暗《くら》くなって）から、夜《よる》12時《じ》までの間《あいだ》') + '</li>' +
+      '<li>' + R('朝《あさ》や昼《ひる》に出《だ》してはいけません。') + '</li></ul></div>';
+    h += '<div class="warn"><b>' + R('出《だ》す日《ひ》') + '</b><ul class="rule">' +
+      '<li>' + R('燃《も》えるごみ：週《しゅう》2回《かい》（決《き》められた曜日《ようび》）') + '</li>' +
+      (isNew ? '<li>' + R('プラスチック：週《しゅう》1回《かい》（決《き》められた曜日《ようび》）') + '</li>' : '') +
+      '<li>' + R('燃《も》えないごみ：月《つき》1回《かい》（決《き》められた日《ひ》）') + '</li>' +
+      '<li>' + R('空《あ》きびん・ペットボトル：月《つき》1回《かい》（決《き》められた日《ひ》）') + '</li>' +
+      '<li>' + R('出《だ》す日《ひ》は、地域《ちいき》によってちがいます。市《し》のホームページか、区《く》の生活環境課《せいかつかんきょうか》で調《しら》べます。福岡市《ふくおかし》のLINEでも、お知《し》らせが届《とど》きます。') + '</li></ul></div>';
+    if (!isNew){
+      h += '<div class="card note">' + R('お知《し》らせ：福岡市《ふくおかし》は、2027年《ねん》2月《がつ》から、プラスチックを分《わ》けて集《あつ》める予定《よてい》です。上《うえ》の「2027年《ねん》2月《がつ》から」のボタンで、新《あたら》しいルールを見《み》られます。') + '</div>';
+    }
+    h += '<button class="btn" id="toSort">' + R('絵《え》を見《み》て分《わ》けるクイズ') + '</button>';
+    h += '<button class="btn sub" id="toTime">' + R('出《だ》す時間《じかん》・出《だ》し方《かた》のクイズ') + '</button>';
+    h += '<button class="btn sub" id="toDay">' + R('出《だ》す日《ひ》のクイズ') + '</button>';
+    $('learn').innerHTML = h;
+    $('toSort').onclick = function(){ showTab('sort'); };
+    $('toTime').onclick = function(){ showTab('time'); };
+    $('toDay').onclick = function(){ showTab('day'); };
+  }
+  function cat(key,name,freq,items,tip){
+    return '<div class="cat ' + key + '"><div class="cat-h"><span>' + R(name) + '</span><span class="freq">' + R(freq) + '</span></div>' +
+      '<div class="cat-b"><ul>' + items.map(function(i){return '<li>'+R(i)+'</li>';}).join('') + '</ul>' +
+      '<div class="tip">' + R(tip) + '</div></div></div>';
+  }
+
+  // ===== タブ =====
+  $('tab-learn').innerHTML = R('習《なら》う');
+  $('tab-sort').innerHTML  = R('絵《え》を見《み》て分《わ》ける');
+  $('tab-time').innerHTML  = R('出《だ》す時間《じかん》・出《だ》し方《かた》');
+  $('tab-day').innerHTML   = R('出《だ》す日《ひ》');
+  $('goLearn').innerHTML   = R('もういちど 習《なら》う');
+  var mode = 'learn';
+  function showTab(name){
+    mode = name;
+    ['learn','sort','time','day'].forEach(function(t){
+      $('tab-'+t).setAttribute('aria-selected', String(t===name));
+    });
+    $('learn').classList.toggle('hidden', name!=='learn');
+    $('quiz').classList.toggle('hidden', name==='learn');
+    if (name!=='learn') startQuiz(name);
+    window.scrollTo({top:0});
+  }
+  document.querySelectorAll('.tab').forEach(function(b){
+    b.onclick = function(){ showTab(b.getAttribute('data-tab')); };
+  });
+
+  // ===== クイズ共通 =====
+  var qs = [], idx = 0, score = 0, answered = false;
+  var HANAMARU =
+    '<div class="hanamaru" aria-hidden="true"><svg viewBox="0 0 100 100">' +
+    [0,60,120,180,240,300].map(function(r){
+      return '<ellipse class="petal" style="--r:'+r+'deg" cx="50" cy="22" rx="9" ry="14" transform="rotate('+r+' 50 50)"/>';
+    }).join('') +
+    '<path class="ring" d="M50 14 C 78 12, 90 40, 84 62 C 78 84, 40 92, 22 72 C 6 52, 20 18, 52 16 C 62 15, 70 20, 74 26"/>' +
+    '</svg></div>';
+
+  function toChoiceQ(d){
+    var opts = d.o.map(function(t,i){ return {t:t, ok:i===d.a}; });
+    var fixed = (d.o === OKNG);
+    return { kind:'day', text:d.q, opts: fixed ? opts : shuffle(opts), n:d.n };
+  }
+  function buildQuestions(m){
+    if (m === 'sort'){
+      var pool = ITEMS.filter(function(it){ return ICON[it[0]]; });
+      return shuffle(pool).slice(0,8).map(function(it){
+        return { kind:'sort', text:it[0], icon:ICON[it[0]], a:itemCat(it), n:itemNote(it) };
+      });
+    }
+    if (m === 'time'){
+      return shuffle(TIMEQ).slice(0,8).map(toChoiceQ);
+    }
+    var DQ = getDayQ();
+    var key = DQ.filter(function(d){return d.key;});
+    var rest = shuffle(DQ.filter(function(d){return !d.key;})).slice(0,4);
+    return shuffle(key).concat(rest).map(toChoiceQ);
+  }
+
+  function startQuiz(m){
+    qs = buildQuestions(m); idx = 0; score = 0;
+    $('qtotal').textContent = qs.length; $('total2').textContent = qs.length;
+    $('result').classList.add('hidden'); $('quiz-body').classList.remove('hidden');
+    showQuestion();
+  }
+
+  function showQuestion(){
+    answered = false;
+    var q = qs[idx];
+    $('qnum').textContent = idx+1;
+    $('bar').style.width = (idx/qs.length*100)+'%';
+    var fb = $('feedback'); fb.className='feedback'; fb.innerHTML='';
+    $('next').classList.add('hidden');
+    $('next').textContent = (idx===qs.length-1) ? 'けっかを みる' : 'つぎへ';
+    var box = $('choices'); box.innerHTML='';
+    if (q.kind==='sort'){
+      $('qlabel').innerHTML = R('この絵《え》を見《み》てください。どのごみ？');
+      $('qpic').innerHTML = q.icon;
+      $('qtext').innerHTML = R(q.text);
+      box.className = (RULE==='new') ? 'choices grid2' : 'choices';
+      (RULE==='new' ? ['burn','nonburn','plastic','bottle'] : ['burn','nonburn','bottle']).forEach(function(k){
+        var b=document.createElement('button'); b.type='button';
+        b.className='choice '+CATS[k].cls;
+        b.innerHTML = R(CATS[k].name) + '<small>' + R(CATS[k].freq) + '</small>';
+        b.onclick=function(){ answer(b, k===q.a, q); };
+        b.setAttribute('data-k',k);
+        box.appendChild(b);
+      });
+    } else {
+      $('qlabel').innerHTML = R('えらんでください');
+      $('qpic').innerHTML = '';
+      $('qtext').innerHTML = R(q.text);
+      box.className='choices';
+      q.opts.forEach(function(o){
+        var b=document.createElement('button'); b.type='button'; b.className='choice';
+        b.innerHTML = R(o.t);
+        b.setAttribute('data-ok', o.ok ? '1':'0');
+        b.onclick=function(){ answer(b, o.ok, q); };
+        box.appendChild(b);
+      });
+    }
+  }
+
+  function answer(btn, ok, q){
+    if (answered) return; answered = true;
+    var all = document.querySelectorAll('.choice');
+    all.forEach(function(c){ c.disabled = true; });
+    var fb = $('feedback');
+    var note = q.n ? ('<br>' + R(q.n)) : '';
+    if (ok){
+      score++; btn.classList.add('ok');
+      fb.className='feedback show good';
+      fb.innerHTML = HANAMARU + '<b>せいかい！</b>' + note;
+    } else {
+      btn.classList.add('ng');
+      var right='';
+      all.forEach(function(c){
+        var isRight = (q.kind==='sort') ? c.getAttribute('data-k')===q.a : c.getAttribute('data-ok')==='1';
+        if (isRight){ c.classList.add('ok'); right = (q.kind==='sort') ? R(CATS[q.a].name) : c.innerHTML; }
+      });
+      fb.className='feedback show bad';
+      fb.innerHTML = '<b>ざんねん。</b><br>' + R('正《ただ》しい答《こた》えは、') + '「' + right + '」です。' + note;
+    }
+    $('next').classList.remove('hidden');
+    $('bar').style.width = ((idx+1)/qs.length*100)+'%';
+  }
+
+  $('next').onclick = function(){
+    if (idx < qs.length-1){ idx++; showQuestion(); } else { showResult(); }
+  };
+  function showResult(){
+    $('quiz-body').classList.add('hidden'); $('result').classList.remove('hidden');
+    $('score').textContent = score;
+    var m;
+    if (score===qs.length) m='ぜんぶ せいかい！ すばらしいです。<br>今日《きょう》から、ほんとうに使《つか》ってみましょう。';
+    else if (score>=qs.length-2) m='もう すこしです！<br>まちがえた ところを もういちど 見《み》ましょう。';
+    else m='だいじょうぶ。<br>「習《なら》う」を見《み》てから、もういちど やってみましょう。';
+    $('msg').innerHTML = R(m);
+  }
+  $('again').onclick = function(){ startQuiz(mode); };
+  $('goLearn').onclick = function(){ showTab('learn'); };
+
+  function renderRules(){
+    var h = '';
+    [['new','2027年《ねん》2月《がつ》から'],['now','いまのルール']].forEach(function(r){
+      h += '<button type="button" class="rule-btn" data-r="'+r[0]+'" aria-pressed="'+(RULE===r[0])+'">'+R(r[1])+'</button>';
+    });
+    $('rules').innerHTML = h;
+    document.querySelectorAll('.rule-btn').forEach(function(b){
+      b.onclick = function(){
+        RULE = b.getAttribute('data-r');
+        renderRules(); renderLearn();
+        if (mode!=='learn') startQuiz(mode);
+      };
+    });
+  }
+  renderRules();
+  renderLearn();
+})();
+</script>
+</body>
+</html>

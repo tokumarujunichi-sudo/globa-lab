@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>福岡おでかけガイド｜観光とレストラン</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=BIZ+UDPGothic:wght@400;700&display=swap');
+:root{
+  --green:#2e7d32; --green-d:#1b5e20; --green-l:#e8f5e9; --cream:#fffdf6;
+  --ink:#24302a; --muted:#5f6d64; --line:#d7e3d9; --warn:#b45309; --warn-l:#fff4e0;
+}
+*{box-sizing:border-box}
+body{margin:0;font-family:"BIZ UDPGothic","Hiragino Kaku Gothic ProN",Meiryo,sans-serif;
+  color:var(--ink);background:var(--cream);line-height:1.9;font-size:17px}
+rt{font-size:.55em;color:var(--muted)}
+body.nofuri rt{display:none}
+header{background:var(--green);color:#fff;padding:18px 20px 22px}
+header .inner,main{max-width:720px;margin:0 auto}
+header h1{margin:0;font-size:1.5rem;letter-spacing:.04em}
+header p{margin:4px 0 0;opacity:.9;font-size:.95rem}
+header rt{color:#d8f0da}
+.topbar{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.furi-btn{background:#fff;color:var(--green-d);border:0;border-radius:999px;padding:6px 14px;
+  font:inherit;font-size:.85rem;font-weight:700;cursor:pointer}
+main{padding:20px 16px 60px}
+.card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:20px;margin-bottom:18px;
+  box-shadow:0 2px 0 rgba(46,125,50,.06)}
+.step-no{display:inline-block;background:var(--green);color:#fff;border-radius:999px;
+  font-size:.8rem;font-weight:700;padding:2px 12px;margin-bottom:6px}
+h2{font-size:1.25rem;margin:0 0 12px}
+h3{font-size:1.08rem;margin:18px 0 6px;color:var(--green-d)}
+.choices{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.choice{border:2px solid var(--line);background:#fff;border-radius:14px;padding:14px 12px;
+  font:inherit;text-align:left;cursor:pointer;transition:.15s;color:var(--ink)}
+.choice:hover{border-color:var(--green)}
+.choice.on{border-color:var(--green);background:var(--green-l)}
+.choice b{display:block;font-size:1.05rem}
+.choice small{color:var(--muted);font-size:.82rem;line-height:1.6;display:block}
+select{font:inherit;padding:10px 12px;border-radius:12px;border:2px solid var(--line);width:100%;background:#fff}
+.btn{display:inline-block;background:var(--green);color:#fff;border:0;border-radius:999px;
+  padding:12px 26px;font:inherit;font-weight:700;cursor:pointer;text-decoration:none;margin-top:6px}
+.btn:hover{background:var(--green-d)}
+.btn.sub{background:#fff;color:var(--green-d);border:2px solid var(--green)}
+.hidden{display:none}
+.big-date{background:var(--green-l);border-radius:14px;padding:16px;margin:12px 0;text-align:center}
+.big-date .lbl{font-size:.9rem;color:var(--green-d);font-weight:700}
+.big-date .val{font-size:1.6rem;font-weight:700;color:var(--green-d);line-height:1.5}
+.big-date .cd{font-size:.95rem}
+table{width:100%;border-collapse:collapse;margin:8px 0;font-size:.95rem}
+td,th{border-bottom:1px solid var(--line);padding:8px 6px;text-align:left;vertical-align:top}
+th{width:38%;color:var(--muted);font-weight:700}
+.tag{display:inline-block;font-size:.75rem;border-radius:6px;padding:0 8px;margin-left:6px;vertical-align:middle;font-weight:700}
+.tag.ok{background:var(--green);color:#fff}
+.tag.est{background:var(--warn-l);color:var(--warn);border:1px solid #f3c98b}
+.note{background:var(--warn-l);border-left:5px solid var(--warn);border-radius:8px;padding:10px 14px;margin:12px 0;font-size:.95rem}
+.info{background:var(--green-l);border-left:5px solid var(--green);border-radius:8px;padding:10px 14px;margin:12px 0;font-size:.95rem}
+ol.steps{padding-left:0;list-style:none;counter-reset:s}
+ol.steps li{counter-increment:s;position:relative;padding:4px 0 12px 46px}
+ol.steps li::before{content:counter(s);position:absolute;left:0;top:4px;width:32px;height:32px;border-radius:50%;
+  background:var(--green);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700}
+a{color:var(--green-d)}
+footer{text-align:center;color:var(--muted);font-size:.8rem;padding:20px}
+.row{display:flex;gap:10px;flex-wrap:wrap;margin-top:10px}
+.tabs{display:flex;gap:6px;max-width:720px;margin:-18px auto 0;padding:0 16px}
+.tab{flex:1;background:#fff;border:1px solid var(--line);border-bottom:0;border-radius:14px 14px 0 0;
+  padding:10px 4px;font:inherit;font-weight:700;color:var(--muted);cursor:pointer}
+.tab.on{color:var(--green-d);box-shadow:0 -3px 0 var(--green) inset}
+.spot{border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin:12px 0;background:#fff}
+.spot h3{margin:0 0 2px;color:var(--ink)}
+.spot .yen{float:right;background:var(--green-l);color:var(--green-d);border-radius:999px;padding:0 12px;font-weight:700;font-size:.9rem}
+.spot p{margin:6px 0;font-size:.95rem}
+.spot .meta{font-size:.85rem;color:var(--muted)}
+.chip{display:inline-block;font-size:.75rem;background:#f1f5f2;border-radius:6px;padding:0 8px;margin:2px 4px 2px 0;color:var(--muted)}
+.chip.pork{background:#fdecea;color:#b3261e}
+.maplink{font-size:.9rem;font-weight:700}
+.count{color:var(--muted);font-size:.9rem}
+label.chk{display:flex;align-items:center;gap:8px;margin-top:10px;cursor:pointer}
+label.chk input{width:20px;height:20px;accent-color:var(--green)}
+.phr{display:flex;justify-content:space-between;gap:10px;border-bottom:1px solid var(--line);padding:10px 0;flex-wrap:wrap}
+.phr span:last-child{color:var(--muted);font-size:.9rem}
+
+</style>
+<script>
+/* =========================================================
+   福岡おでかけガイド ― データ
+   ★場所やお店を足すときは、このファイルに1行ずつ足すだけ★
+   cost : 天神・博多から行って帰る「入場料＋交通費」の目安（円）
+   最終確認：2026年12月7日（料金は変わることがあります）
+   ========================================================= */
+const UPDATED = "2026年12月7日";
+
+const CATS = {
+  nature:  "[自然|しぜん]・[公園|こうえん]",
+  sea:     "[海|うみ]",
+  history: "[神社|じんじゃ]・れきし",
+  shop:    "[買|か]い[物|もの]・[町|まち]",
+  view:    "けしき・[夜景|やけい]",
+  play:    "[体験|たいけん]・あそぶ"
+};
+
+const SPOTS = [
+  { name:"大濠公園", yomi:"おおほりこうえん", cats:["nature"], cost:0,
+    desc:"[大|おお]きな [池|いけ]の まわりを [散歩|さんぽ]できます。ボートも あります。",
+    access:"[地下鉄|ちかてつ]「[大濠公園|おおほりこうえん]」すぐ／[天神|てんじん]から [歩|ある]いて 25[分|ぷん]",
+    tip:"[池|いけ]の まわりは 1[周|しゅう] [約|やく]2km。ジョギングの [人|ひと]も [多|おお]いです。" },
+  { name:"舞鶴公園・福岡城跡", yomi:"まいづるこうえん・ふくおかじょうあと", cats:["history","nature"], cost:0,
+    desc:"むかしの お[城|しろ]の あとです。[春|はる]は さくらが とても きれい。",
+    access:"[地下鉄|ちかてつ]「[赤坂|あかさか]」か「[大濠公園|おおほりこうえん]」から [歩|ある]いて 8[分|ぷん]",
+    tip:"[大濠公園|おおほりこうえん]の となり。いっしょに [行|い]けます。" },
+  { name:"櫛田神社", yomi:"くしだじんじゃ", cats:["history"], cost:0,
+    desc:"[博多|はかた]の [町|まち]の [神社|じんじゃ]。7[月|がつ]の お[祭|まつ]り「[博多祇園山笠|はかたぎおんやまかさ]」で [有名|ゆうめい]です。",
+    access:"[地下鉄|ちかてつ]「[祇園|ぎおん]」「[中洲川端|なかすかわばた]」から [歩|ある]いて 5[分|ふん]",
+    tip:"[大|おお]きな [山笠|やまかさ]の かざりを [見|み]られます。" },
+  { name:"東長寺・博多旧市街", yomi:"とうちょうじ・はかたきゅうしがい", cats:["history"], cost:0,
+    desc:"[古|ふる]い お[寺|てら]が [多|おお]い [町|まち]。[静|しず]かに [散歩|さんぽ]できます。",
+    access:"[地下鉄|ちかてつ]「[祇園|ぎおん]」すぐ",
+    tip:"お[寺|てら]では [静|しず]かに しましょう。" },
+  { name:"太宰府天満宮", yomi:"だざいふてんまんぐう", cats:["history"], cost:900,
+    desc:"[勉強|べんきょう]の [神様|かみさま]の [神社|じんじゃ]。[試験|しけん]の [前|まえ]に お[参|まい]りする [人|ひと]が [多|おお]いです。",
+    access:"[西鉄|にしてつ][天神|てんじん]から [電車|でんしゃ]で [約|やく]30〜40[分|ぷん]「[太宰府|だざいふ]」",
+    tip:"[名物|めいぶつ]「[梅|うめ]ヶ[枝|え][餅|もち]」（1こ 200[円|えん]くらい）を [食|た]べてみて！" },
+  { name:"九州国立博物館", yomi:"きゅうしゅうこくりつはくぶつかん", cats:["history","play"], cost:1600,
+    desc:"[日本|にほん]と アジアの れきしが わかる [大|おお]きな [博物館|はくぶつかん]。",
+    access:"[太宰府天満宮|だざいふてんまんぐう]から [歩|ある]いて 10[分|ぷん]",
+    tip:"[月曜日|げつようび]は お[休|やす]みが [多|おお]いです。[太宰府|だざいふ]と いっしょに。" },
+  { name:"福岡タワー", yomi:"ふくおかたわー", cats:["view"], cost:1500,
+    desc:"[高|たか]さ 234m。[海|うみ]と [町|まち]が ぜんぶ [見|み]えます。[夜景|やけい]が きれい。",
+    access:"[博多駅|はかたえき]・[天神|てんじん]から バスで [約|やく]25[分|ぷん]「[福岡|ふくおか]タワー[南口|みなみぐち]」",
+    tip:"[入場料|にゅうじょうりょう]は [大人|おとな] 1,000[円|えん]。[誕生日|たんじょうび]の [前|まえ]と あと 3[日|か]は ただ（[在留|ざいりゅう]カードを [見|み]せる）。" },
+  { name:"シーサイドももち・ももち浜", yomi:"しーさいどももち・ももちはま", cats:["sea","view"], cost:500,
+    desc:"[町|まち]の [中|なか]の [海|うみ]。すなはまを [歩|ある]いたり、[夕日|ゆうひ]を [見|み]たり。",
+    access:"[福岡|ふくおか]タワーの すぐ [前|まえ]",
+    tip:"[福岡|ふくおか]タワーと セットが おすすめ。" },
+  { name:"能古島アイランドパーク", yomi:"のこのしまあいらんどぱーく", cats:["nature","sea"], cost:3500,
+    desc:"[船|ふね]で 10[分|ぷん]の [島|しま]。[海|うみ]の [見|み]える [花畑|はなばたけ]が とても きれい。",
+    access:"「[姪浜|めいのはま][渡船場|とせんば]」から [船|ふね] → バスで [約|やく]13[分|ぷん]",
+    tip:"[入園料|にゅうえんりょう]は [大人|おとな] 1,500[円|えん]くらい。[春|はる]の [菜|な]の[花|はな]、[秋|あき]の コスモスが [人気|にんき]。" },
+  { name:"海の中道海浜公園", yomi:"うみのなかみちかいひんこうえん", cats:["nature","play"], cost:1500,
+    desc:"とても [広|ひろ]い [公園|こうえん]。[花|はな]、[動物|どうぶつ]、[自転車|じてんしゃ]で あそべます。",
+    access:"JR「[海|うみ]ノ[中道|なかみち]」すぐ（[博多|はかた]から [約|やく]30〜40[分|ぷん]）",
+    tip:"レンタサイクルで まわると たのしいです。" },
+  { name:"マリンワールド海の中道", yomi:"まりんわーるどうみのなかみち", cats:["play","sea"], cost:3500,
+    desc:"[水族館|すいぞくかん]。イルカや アシカの ショーが [人気|にんき]。",
+    access:"JR「[海|うみ]ノ[中道|なかみち]」から [歩|ある]いて 5[分|ふん]",
+    tip:"[雨|あめ]の [日|ひ]でも たのしめます。" },
+  { name:"志賀島", yomi:"しかのしま", cats:["sea","nature"], cost:1500,
+    desc:"[海|うみ]に かこまれた [島|しま]。[海|うみ]ぞいを [自転車|じてんしゃ]で 1[周|しゅう]できます。",
+    access:"[博多港|はかたこう]（ベイサイドプレイス）から [船|ふね]で [約|やく]30[分|ぷん]",
+    tip:"[船|ふね]の [時間|じかん]を [先|さき]に しらべて おきましょう。" },
+  { name:"糸島・二見ヶ浦", yomi:"いとしま・ふたみがうら", cats:["sea","view"], cost:2000,
+    desc:"[海|うみ]の [中|なか]に [白|しろ]い [鳥居|とりい]と [夫婦岩|めおといわ]。[夕日|ゆうひ]が [有名|ゆうめい]です。",
+    access:"JR で「[筑前前原|ちくぜんまえばる]」→ バスなど。[車|くるま]が べんり",
+    tip:"[冬|ふゆ]は「かき[小屋|ごや]」で [焼|や]きがきが [食|た]べられます。" },
+  { name:"キャナルシティ博多", yomi:"きゃなるしてぃはかた", cats:["shop"], cost:0,
+    desc:"[大|おお]きな ショッピングモール。[噴水|ふんすい]の ショーが あります。",
+    access:"[博多駅|はかたえき]・[天神|てんじん]から [歩|ある]いて 10〜15[分|ぷん]",
+    tip:"[雨|あめ]の [日|ひ]に べんり。[映画館|えいがかん]も あります。" },
+  { name:"天神（地下街・ショッピング）", yomi:"てんじん（ちかがい・しょっぴんぐ）", cats:["shop"], cost:0,
+    desc:"[福岡|ふくおか]で いちばん にぎやかな [町|まち]。[地下街|ちかがい]は [雨|あめ]でも だいじょうぶ。",
+    access:"[地下鉄|ちかてつ]「[天神|てんじん]」・[西鉄|にしてつ]「[天神|てんじん]」",
+    tip:"[安|やす]い [服|ふく]や [日用品|にちようひん]の お[店|みせ]も たくさん。" },
+  { name:"マリノアシティ福岡", yomi:"まりのあしてぃふくおか", cats:["shop","sea"], cost:1000,
+    desc:"アウトレット（[安|やす]く [買|か]える お[店|みせ]）。[海|うみ]の そばの [観覧車|かんらんしゃ]も。",
+    access:"[地下鉄|ちかてつ]「[姪浜|めいのはま]」から バスで [約|やく]15[分|ふん]",
+    tip:"セールの [時期|じき]が おすすめ。" },
+  { name:"福岡市動植物園", yomi:"ふくおかしどうしょくぶつえん", cats:["play","nature"], cost:1100,
+    desc:"[動物園|どうぶつえん]と [植物園|しょくぶつえん]。キリンや ゾウが います。",
+    access:"[天神|てんじん]から バスで [約|やく]20[分|ぷん]",
+    tip:"[入園料|にゅうえんりょう]は [大人|おとな] 600[円|えん]くらい。[高|たか]い [場所|ばしょ]から [町|まち]も [見|み]えます。" },
+  { name:"南蔵院", yomi:"なんぞういん", cats:["history"], cost:800,
+    desc:"[世界|せかい]で いちばん [大|おお]きい [寝|ね]ている ブロンズの [仏像|ぶつぞう]が あります。",
+    access:"JR「[城戸南蔵院前|きどなんぞういんまえ]」から [歩|ある]いて 5[分|ふん]",
+    tip:"[山|やま]の [中|なか]の お[寺|てら]。[歩|ある]きやすい くつで。" },
+  { name:"柳川 川下り", yomi:"やながわ かわくだり", cats:["play","history"], cost:4000,
+    desc:"[小|ちい]さい [船|ふね]に のって、[古|ふる]い [町|まち]の [川|かわ]を ゆっくり [進|すす]みます。",
+    access:"[西鉄|にしてつ][天神|てんじん]から [特急|とっきゅう]で [約|やく]50[分|ぷん]「[西鉄柳川|にしてつやながわ]」",
+    tip:"[名物|めいぶつ]は うなぎの せいろ[蒸|む]し（[高|たか]め）。[冬|ふゆ]は こたつ[船|ぶね]も。" },
+  { name:"福岡市博物館", yomi:"ふくおかしはくぶつかん", cats:["history"], cost:700,
+    desc:"[福岡|ふくおか]の れきしが わかります。[国宝|こくほう]の「[金印|きんいん]」が [有名|ゆうめい]。",
+    access:"[福岡|ふくおか]タワーから [歩|ある]いて 10[分|ぷん]",
+    tip:"[入場料|にゅうじょうりょう]は 200[円|えん]くらい。[月曜日|げつようび]は お[休|やす]み。" },
+  { name:"中洲の川ぞい（夜）", yomi:"なかすのかわぞい（よる）", cats:["view"], cost:0,
+    desc:"[夜|よる]、[川|かわ]に ネオンが うつって きれい。[屋台|やたい]も ならびます。",
+    access:"[地下鉄|ちかてつ]「[中洲川端|なかすかわばた]」すぐ",
+    tip:"[夜|よる]おそくは [人|ひと]が [多|おお]いので、[友|とも]だちと [行|い]きましょう。" }
+];
+
+/* ---------- レストラン ---------- */
+/* price : 1人の目安（円） / pork : 豚肉を使う料理が中心なら true */
+const GENRES = {
+  ramen:"ラーメン", udon:"うどん", teishoku:"[定食|ていしょく]・[天|てん]ぷら",
+  sea:"すし・[海鮮|かいせん]", nabe:"なべ", yatai:"[屋台|やたい]", cheap:"[安|やす]い チェーン"
+};
+
+const FOODS = [
+  { name:"一蘭 本社総本店", yomi:"いちらん", genre:"ramen", price:1100, pork:true, area:"[中洲|なかす]",
+    desc:"とんこつラーメン。1[人|ひとり]ずつの [席|せき]で [食|た]べられます。[券売機|けんばいき]で [注文|ちゅうもん]。" },
+  { name:"元祖長浜屋", yomi:"がんそながはまや", genre:"ramen", price:600, pork:true, area:"[長浜|ながはま]",
+    desc:"[安|やす]くて [有名|ゆうめい]な とんこつラーメン。「かえだま」（めんの おかわり）も できます。" },
+  { name:"博多だるま", yomi:"はかただるま", genre:"ramen", price:1000, pork:true, area:"[渡辺通|わたなべどおり]",
+    desc:"スープが こい とんこつラーメン。" },
+  { name:"牧のうどん", yomi:"まきのうどん", genre:"udon", price:700, pork:false, area:"[博多|はかた]バスターミナル など",
+    desc:"やわらかい めん。「ごぼう[天|てん]うどん」が [人気|にんき]。" },
+  { name:"資さんうどん", yomi:"すけさんうどん", genre:"udon", price:800, pork:false, area:"[福岡|ふくおか]に たくさん",
+    desc:"うどんと おでん、ぼたもち。[夜|よる]おそくまで [開|あ]いている お[店|みせ]が [多|おお]いです。" },
+  { name:"ウエスト（うどん）", yomi:"うえすと", genre:"udon", price:700, pork:false, area:"[福岡|ふくおか]に たくさん",
+    desc:"[安|やす]くて [量|りょう]が [多|おお]い うどん。そばも あります。" },
+  { name:"天ぷら ひらお", yomi:"てんぷら ひらお", genre:"teishoku", price:1000, pork:false, area:"[天神|てんじん]・[空港|くうこう]の [近|ちか]く など",
+    desc:"あげたての [天|てん]ぷらが つぎつぎ [出|で]てきます。いかの [塩辛|しおから]が [食|た]べ[放題|ほうだい]。" },
+  { name:"柳橋連合市場", yomi:"やなぎばしれんごういちば", genre:"sea", price:1500, pork:false, area:"[渡辺通|わたなべどおり]",
+    desc:"[魚|さかな]の [市場|いちば]。[海鮮丼|かいせんどん]の お[店|みせ]が あります。[朝|あさ]〜[昼|ひる]が おすすめ。" },
+  { name:"ひょうたん寿司", yomi:"ひょうたんずし", genre:"sea", price:2500, pork:false, area:"[天神|てんじん]",
+    desc:"[人気|にんき]の おすし[屋|や]さん。[昼|ひる]の セットが おとく。ならぶことが [多|おお]いです。" },
+  { name:"もつ鍋 前田屋", yomi:"もつなべ まえだや", genre:"nabe", price:2500, pork:false, area:"[博多|はかた]・[天神|てんじん] など",
+    desc:"[福岡|ふくおか]名物の もつなべ（[牛|うし]の ホルモン）。みんなで [食|た]べると たのしい。" },
+  { name:"博多 華味鳥（水炊き）", yomi:"はかた はなみどり", genre:"nabe", price:3500, pork:false, area:"[中洲|なかす]・[博多|はかた] など",
+    desc:"[鶏|とり]の なべ「[水炊|みずた]き」。スープが おいしい。とくべつな [日|ひ]に。" },
+  { name:"中洲・天神の屋台", yomi:"やたい", genre:"yatai", price:2000, pork:true, area:"[中洲|なかす]・[天神|てんじん]・[長浜|ながはま]",
+    desc:"[夜|よる]だけの [小|ちい]さな お[店|みせ]。ラーメン、おでん、やきとり。[席|せき]が せまいので [長|なが]く いない。" },
+  { name:"博多祇園 鉄なべ", yomi:"はかたぎおん てつなべ", genre:"yatai", price:1500, pork:true, area:"[祇園|ぎおん]",
+    desc:"[小|ちい]さい ぎょうざを [鉄|てつ]の なべで。" },
+  { name:"牛丼チェーン（すき家・吉野家など）", yomi:"ぎゅうどん", genre:"cheap", price:500, pork:false, area:"どこにでも",
+    desc:"[安|やす]くて はやい。24[時間|じかん] [開|あ]いている お[店|みせ]も [多|おお]いです。" }
+];
+
+/* ---------- お店で つかう ことば ---------- */
+const PHRASES = [
+  ["ぶたにくは [入|はい]っていますか？","Is there pork in it?"],
+  ["おさけは [入|はい]っていますか？","Is there alcohol in it?"],
+  ["おすすめは なんですか？","What do you recommend?"],
+  ["カードは つかえますか？","Can I pay by card?"],
+  ["おかいけい おねがいします。","Check, please."],
+  ["ごちそうさまでした。","Thank you for the meal."]
+];
+
+</script>
+</head>
+<body>
+<header>
+  <div class="inner">
+    <div class="topbar">
+      <h1>[福岡|ふくおか]おでかけガイド</h1>
+      <button class="furi-btn" id="furiBtn">ふりがな OFF</button>
+    </div>
+    <p>お[休|やす]みの [日|ひ]、どこへ [行|い]く？ なにを [食|た]べる？</p>
+    <div style="height:18px"></div>
+  </div>
+</header>
+<nav class="tabs">
+  <button class="tab on" data-tab="kanko">[観光|かんこう]</button>
+  <button class="tab" data-tab="food">レストラン</button>
+  <button class="tab" data-tab="kotoba">ことば</button>
+</nav>
+
+<main id="app">
+  <!-- 観光 -->
+  <div id="kanko">
+    <section class="card">
+      <span class="step-no">しつもん 1</span>
+      <h2>どんな ところへ [行|い]きたいですか？</h2>
+      <p class="count">いくつ えらんでも いいです</p>
+      <div class="choices" id="cats"></div>
+    </section>
+    <section class="card">
+      <span class="step-no">しつもん 2</span>
+      <h2>お[金|かね]は いくらまで？</h2>
+      <p class="count">[天神|てんじん]・[博多|はかた]から [行|い]って [帰|かえ]る [電車|でんしゃ]・バス[代|だい]と [入場料|にゅうじょうりょう]の [目安|めやす]です（ごはん[代|だい]は べつ）</p>
+      <div class="choices" id="budgets"></div>
+    </section>
+    <section class="card">
+      <h2 id="spotTitle"></h2>
+      <div id="spots"></div>
+    </section>
+  </div>
+
+  <!-- レストラン -->
+  <div id="food" class="hidden">
+    <section class="card">
+      <span class="step-no">しつもん 1</span>
+      <h2>なにを [食|た]べたいですか？</h2>
+      <div class="choices" id="genres"></div>
+      <span class="step-no" style="margin-top:16px">しつもん 2</span>
+      <h2>1[人|ひとり] いくらまで？</h2>
+      <div class="choices" id="fbudgets"></div>
+      <label class="chk"><input type="checkbox" id="noPork"><span>ぶたにくの [料理|りょうり]が [中心|ちゅうしん]の お[店|みせ]を かくす</span></label>
+    </section>
+    <section class="card">
+      <h2 id="foodTitle"></h2>
+      <div id="foods"></div>
+      <div class="note">ハラールの [人|ひと]へ：とんこつラーメンは ぶたの スープです。[日本|にほん]の [料理|りょうり]は、みりん（おさけ）や だしを つかうことが [多|おお]いです。お[店|みせ]で [聞|き]いてください（「ことば」を [見|み]てね）。</div>
+    </section>
+  </div>
+
+  <!-- ことば -->
+  <div id="kotoba" class="hidden">
+    <section class="card">
+      <h2>お[店|みせ]で つかう ことば</h2>
+      <div id="phrases"></div>
+    </section>
+    <section class="card">
+      <h2>[日本|にほん]の お[店|みせ]の ルール</h2>
+      <ul>
+        <li>チップは いりません。</li>
+        <li>ラーメン[屋|や]や うどん[屋|や]は、[入口|いりぐち]の [券売機|けんばいき]で [食券|しょっけん]を [買|か]う お[店|みせ]が あります。</li>
+        <li>[小|ちい]さい お[店|みせ]や [屋台|やたい]は [現金|げんきん]だけの ことが あります。</li>
+        <li>[水|みず]や お[茶|ちゃ]は ただの ことが [多|おお]いです。</li>
+      </ul>
+    </section>
+  </div>
+</main>
+
+<footer>お[金|かね]や [時間|じかん]は <span id="upd"></span> の [目安|めやす]です。[行|い]く [前|まえ]に [公式|こうしき]サイトや [地図|ちず]で たしかめてください。<br>グローバルイノベーション[事業協同組合|じぎょうきょうどうくみあい]</footer>
+
+<script>
+const furi = s => s.replace(/\[([^\|\]]+)\|([^\]]+)\]/g,'<ruby>$1<rt>$2</rt></ruby>');
+const $ = id => document.getElementById(id);
+const yen = n => n===0 ? '0[円|えん]（ただ）' : `[約|やく] ${n.toLocaleString()}[円|えん]`;
+const map = q => 'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(q+' 福岡');
+
+const st = { cats:new Set(), budget:5000, genre:'all', fbudget:99999 };
+
+/* 選択肢をつくる */
+$('cats').innerHTML = Object.entries(CATS).map(([k,v])=>`<button class="choice" data-cat="${k}"><b>${v}</b></button>`).join('');
+const B = [[0,'0[円|えん]','ただで [行|い]ける'],[1000,'1,000[円|えん]まで',''],[3000,'3,000[円|えん]まで',''],[5000,'5,000[円|えん]まで','ぜんぶ [見|み]る']];
+$('budgets').innerHTML = B.map(([v,l,s])=>`<button class="choice${v===5000?' on':''}" data-b="${v}"><b>${l}</b><small>${s}</small></button>`).join('');
+$('genres').innerHTML = `<button class="choice on" data-g="all"><b>なんでも</b></button>` +
+  Object.entries(GENRES).map(([k,v])=>`<button class="choice" data-g="${k}"><b>${v}</b></button>`).join('');
+const FB = [[1000,'1,000[円|えん]まで'],[2000,'2,000[円|えん]まで'],[3000,'3,000[円|えん]まで'],[99999,'いくらでも']];
+$('fbudgets').innerHTML = FB.map(([v,l])=>`<button class="choice${v===99999?' on':''}" data-fb="${v}"><b>${l}</b></button>`).join('');
+$('phrases').innerHTML = PHRASES.map(([j,e])=>`<div class="phr"><span><b>${j}</b></span><span>${e}</span></div>`).join('');
+
+document.querySelectorAll('header .inner, nav, #app, footer').forEach(el=>el.innerHTML=furi(el.innerHTML));
+$('upd').textContent = UPDATED;
+
+/* 観光の結果 */
+function drawSpots(){
+  const list = SPOTS.filter(s => (st.cats.size===0 || s.cats.some(c=>st.cats.has(c))) && s.cost<=st.budget)
+                    .sort((a,b)=>a.cost-b.cost);
+  $('spotTitle').innerHTML = furi(`おすすめ <span class="count">${list.length}[件|けん]</span>`);
+  $('spots').innerHTML = furi(list.length ? list.map(s=>`
+    <div class="spot">
+      <span class="yen">${yen(s.cost)}</span>
+      <h3>${s.name}</h3>${/[一-龥]/.test(s.name)?`<div class="meta">${s.yomi}</div>`:''}
+      ${s.cats.map(c=>`<span class="chip">${CATS[c]}</span>`).join('')}
+      <p>${s.desc}</p>
+      <p class="meta">🚃 ${s.access}</p>
+      <p class="meta">💡 ${s.tip}</p>
+      <a class="maplink" href="${map(s.name)}" target="_blank" rel="noopener">[地図|ちず]を [見|み]る →</a>
+    </div>`).join('') : '<p>[合|あ]う ところが ありません。お[金|かね]を [増|ふ]やすか、ほかの しゅるいも えらんでみてください。</p>');
+}
+/* レストランの結果 */
+function drawFoods(){
+  const noPork = $('noPork').checked;
+  const list = FOODS.filter(f => (st.genre==='all'||f.genre===st.genre) && f.price<=st.fbudget && !(noPork&&f.pork))
+                    .sort((a,b)=>a.price-b.price);
+  $('foodTitle').innerHTML = furi(`お[店|みせ] <span class="count">${list.length}[件|けん]</span>`);
+  $('foods').innerHTML = furi(list.length ? list.map(f=>`
+    <div class="spot">
+      <span class="yen">${yen(f.price)}</span>
+      <h3>${f.name}</h3>
+      <span class="chip">${GENRES[f.genre]}</span><span class="chip">📍 ${f.area}</span>${f.pork?'<span class="chip pork">ぶたにく あり</span>':''}
+      <p>${f.desc}</p>
+      <a class="maplink" href="${map(f.name)}" target="_blank" rel="noopener">[地図|ちず]を [見|み]る →</a>
+    </div>`).join('') : '<p>[合|あ]う お[店|みせ]が ありません。[条件|じょうけん]を かえてみてください。</p>');
+}
+
+/* クリック */
+document.querySelectorAll('[data-cat]').forEach(b=>b.onclick=()=>{
+  const k=b.dataset.cat; st.cats.has(k)?st.cats.delete(k):st.cats.add(k); b.classList.toggle('on'); drawSpots(); });
+const single = (sel, key, fn) => document.querySelectorAll(sel).forEach(b=>b.onclick=()=>{
+  document.querySelectorAll(sel).forEach(x=>x.classList.remove('on')); b.classList.add('on'); fn(b); });
+single('[data-b]', 'b', b=>{ st.budget=+b.dataset.b; drawSpots(); });
+single('[data-g]', 'g', b=>{ st.genre=b.dataset.g; drawFoods(); });
+single('[data-fb]', 'fb', b=>{ st.fbudget=+b.dataset.fb; drawFoods(); });
+$('noPork').onchange = drawFoods;
+document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{
+  document.querySelectorAll('[data-tab]').forEach(x=>x.classList.remove('on')); b.classList.add('on');
+  ['kanko','food','kotoba'].forEach(t=>$(t).classList.toggle('hidden', t!==b.dataset.tab)); });
+$('furiBtn').onclick=()=>{document.body.classList.toggle('nofuri');
+  $('furiBtn').textContent=document.body.classList.contains('nofuri')?'ふりがな ON':'ふりがな OFF';};
+
+drawSpots(); drawFoods();
+</script>
+</body>
+</html>

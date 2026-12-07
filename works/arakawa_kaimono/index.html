@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>かいもの の ことば</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:"BIZ UDPGothic","Hiragino Sans",sans-serif;background:#f3f8f2;color:#223;max-width:520px;margin:auto;padding-bottom:90px}
+header{background:#2e7d4f;color:#fff;padding:18px 16px;text-align:center}
+header h1{font-size:22px}header p{font-size:13px;opacity:.9;margin-top:4px}
+nav{display:flex;position:fixed;bottom:0;left:0;right:0;max-width:520px;margin:auto;background:#fff;border-top:1px solid #ddd;z-index:5}
+nav button{flex:1;border:0;background:none;padding:10px 0 12px;font-size:13px;color:#666}
+nav button b{display:block;font-size:22px}
+nav button.on{color:#2e7d4f;font-weight:bold}
+section{display:none;padding:14px;animation:fade .35s}
+section.on{display:block}
+@keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1}}
+.tabs{display:flex;gap:6px;overflow-x:auto;margin-bottom:12px}
+.tabs button{border:2px solid #2e7d4f;background:#fff;color:#2e7d4f;border-radius:20px;padding:6px 14px;font-size:14px;white-space:nowrap}
+.tabs button.on{background:#2e7d4f;color:#fff}
+.card{background:#fff;border-radius:14px;padding:14px;margin-bottom:10px;box-shadow:0 2px 6px #0001;transition:transform .2s,background .3s;cursor:pointer}
+.card:active{transform:scale(.97)}
+.card.pop{background:#e3f4e8}
+.jp{font-size:20px;font-weight:bold}
+.rd{font-size:13px;color:#2e7d4f;margin-top:2px}
+.en{font-size:16px;color:#333;margin-top:6px;padding-top:6px;border-top:1px dashed #cde3d3;line-height:1.6;transition:opacity .3s}
+.en.fade{opacity:0}
+.lang{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin-top:10px}
+.lang button{border:0;border-radius:16px;padding:5px 11px;font-size:13px;background:#ffffff33;color:#fff;transition:all .25s}
+.lang button.on{background:#fff;color:#2e7d4f;font-weight:bold;transform:scale(1.08)}
+.hint{font-size:12px;color:#888;text-align:center;margin:6px 0 12px}
+.q{background:#fff;border-radius:14px;padding:18px;text-align:center;box-shadow:0 2px 6px #0001;position:relative}
+.q .sit{font-size:15px;color:#555;margin-bottom:12px}
+.opts button{display:block;width:100%;margin:8px 0;padding:14px;font-size:17px;border:2px solid #cfd8cf;border-radius:12px;background:#fff;transition:all .25s}
+.opts button.ok{background:#d9f2df;border-color:#2e7d4f}
+.opts button.ng{background:#fde2e2;border-color:#d33;animation:shake .3s}
+@keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.hanamaru{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;pointer-events:none;opacity:0}
+.hanamaru.show{animation:hm 1.2s}
+@keyframes hm{0%{opacity:0;transform:scale(.3) rotate(-30deg)}30%{opacity:1;transform:scale(1.1)}70%{opacity:1;transform:scale(1)}100%{opacity:0}}
+.score{text-align:center;margin:10px 0;font-size:15px}
+.btn{background:#2e7d4f;color:#fff;border:0;border-radius:12px;padding:12px 18px;font-size:16px;width:100%;margin-top:10px}
+input{width:100%;padding:12px;font-size:16px;border:2px solid #cfd8cf;border-radius:10px;margin-top:6px}
+.row{display:flex;gap:8px}.row input{flex:1}
+.item{display:flex;align-items:center;background:#fff;border-radius:12px;padding:12px;margin-top:8px;box-shadow:0 1px 4px #0001;transition:opacity .3s}
+.item.done{opacity:.45;text-decoration:line-through}
+.item span{flex:1;font-size:17px;margin-left:10px}
+.item input[type=checkbox]{width:24px;height:24px;margin:0}
+.item button{border:0;background:#eef6f0;color:#2e7d4f;border-radius:8px;padding:6px 10px;font-size:13px;margin-left:6px}
+.say{background:#fff8e1;border-radius:12px;padding:12px;margin-top:8px;font-size:15px;display:none}
+.total{font-size:30px;font-weight:bold;text-align:center;color:#2e7d4f;margin:10px 0;transition:transform .25s}
+.total.bump{transform:scale(1.15)}
+label{font-size:14px;display:block;margin-top:12px}
+</style>
+</head>
+<body>
+<header><h1>🛒 かいもの の ことば</h1><p id="sub" style="transition:opacity .3s">Shopping Japanese ／ タップすると 声が でます</p>
+<div class="lang" id="lang"></div></header>
+
+<section id="s1" class="on">
+<div class="tabs" id="tabs"></div>
+<p class="hint">カードを タップ → 声 と いみ が でます</p>
+<div id="cards"></div>
+</section>
+
+<section id="s2">
+<div class="q">
+<div class="sit" id="sit"></div>
+<div class="opts" id="opts"></div>
+<div class="hanamaru" id="hm"><svg width="200" height="200" viewBox="0 0 200 200"><g fill="none" stroke="#e53935" stroke-width="7" stroke-linecap="round"><path d="M100 30c45 0 70 30 68 68-2 40-35 66-72 64-36-2-62-30-60-66 2-30 25-56 64-60"/><path d="M70 75c10-14 35-16 45-2 8 12-4 28-20 26-14-2-18-18-8-26"/></g><text x="100" y="185" font-size="20" text-anchor="middle" fill="#e53935" font-weight="bold">せいかい！</text></svg></div>
+</div>
+<div class="score" id="score"></div>
+<button class="btn" id="next" style="display:none">つぎ へ ▶</button>
+</section>
+
+<section id="s3">
+<p style="font-size:15px">かいたい もの を いれてください。<br><small style="color:#777">Type what you want to buy.</small></p>
+<div class="row"><input id="newItem" placeholder="れい：たまご / eggs"><button class="btn" style="width:auto;margin:6px 0 0" id="add">＋</button></div>
+<div id="list"></div>
+</section>
+
+<section id="s4">
+<p style="font-size:15px">ねだん を いれると 合計（ごうけい）が でます。</p>
+<label>ねだん（えん）<input id="price" type="number" inputmode="numeric" placeholder="198"></label>
+<label>いくつ<input id="qty" type="number" inputmode="numeric" value="1"></label>
+<button class="btn" id="addp">かごに いれる</button>
+<div class="total" id="total">0 えん</div>
+<p class="hint" id="tax">税込（ぜいこみ）8%：0 えん</p>
+<button class="btn" style="background:#999" id="clr">リセット</button>
+<div class="say" style="display:block;margin-top:14px">💬 レジで：「<b>カード で お願いします</b>」「<b>ふくろ は いりません</b>」</div>
+</section>
+
+<nav>
+<button class="on" data-s="s1"><b>💬</b>ことば</button>
+<button data-s="s2"><b>⭕</b>クイズ</button>
+<button data-s="s3"><b>📝</b>メモ</button>
+<button data-s="s4"><b>🧮</b>けいさん</button>
+</nav>
+
+<script>
+const P={
+"さがす":[["〇〇 は どこ ですか？","〇〇 wa doko desu ka","Where is 〇〇?"],["これ を ください","kore o kudasai","I'll take this, please."],["もっと 大きい の は ありますか？","motto ookii no wa arimasu ka","Do you have a bigger one?"],["これ は 何 ですか？","kore wa nan desu ka","What is this?"]],
+"ねだん":[["いくら ですか？","ikura desu ka","How much is it?"],["税込（ぜいこみ）ですか？","zeikomi desu ka","Is tax included?"],["わりびき","waribiki","Discount (◯◯% OFF)"],["半額（はんがく）","hangaku","Half price"]],
+"レジ":[["ふくろ は いりません","fukuro wa irimasen","I don't need a bag."],["ふくろ を ください","fukuro o kudasai","A bag, please."],["カード で お願いします","kaado de onegai shimasu","By card, please."],["ポイントカード は ありません","pointo kaado wa arimasen","I don't have a point card."],["あたためますか？ → はい / いいえ","atatamemasu ka","Shall I heat it up? (at konbini)"]],
+"こまった":[["もう いちど お願いします","mou ichido onegai shimasu","Once more, please."],["ゆっくり 話して ください","yukkuri hanashite kudasai","Please speak slowly."],["わかりません","wakarimasen","I don't understand."],["日本語 が すこし わかります","nihongo ga sukoshi wakarimasu","I understand a little Japanese."]]
+};
+const L={en:"English",vi:"Tiếng Việt",si:"සිංහල",my:"မြန်မာ",tl:"Tagalog"};
+const T={
+vi:["〇〇 ở đâu?","Cho tôi cái này.","Có cái lớn hơn không?","Cái này là gì?","Bao nhiêu tiền?","Đã bao gồm thuế chưa?","Giảm giá","Giảm nửa giá","Tôi không cần túi.","Cho tôi xin cái túi.","Tôi trả bằng thẻ.","Tôi không có thẻ tích điểm.","Có hâm nóng không? (Có / Không)","Xin nói lại một lần nữa.","Xin nói chậm lại.","Tôi không hiểu.","Tôi hiểu một chút tiếng Nhật."],
+si:["〇〇 කොහෙද?","මට මේක දෙන්න.","මීට වඩා ලොකු එකක් තියෙනවද?","මේ මොකක්ද?","මේක කීයද?","බද්ද ඇතුළත්ද?","වට්ටම්","භාග මිල","මට බෑග් එකක් එපා.","කරුණාකර බෑග් එකක් දෙන්න.","කාඩ් එකෙන් ගෙවන්නම්.","මට පොයින්ට් කාඩ් එකක් නැහැ.","රත් කරන්නද? (ඔව් / නැහැ)","කරුණාකර ආයෙත් කියන්න.","කරුණාකර හෙමින් කතා කරන්න.","මට තේරෙන්නේ නැහැ.","මට ජපන් ටිකක් තේරෙනවා."],
+my:["〇〇 ဘယ်မှာလဲ။","ဒါကို ပေးပါ။","ဒီထက်ကြီးတာ ရှိလား။","ဒါ ဘာလဲ။","ဘယ်လောက်လဲ။","အခွန် ပါပြီးသားလား။","လျှော့စျေး","တစ်ဝက်စျေး","အိတ် မလိုပါဘူး။","အိတ် ပေးပါ။","ကတ်နဲ့ ပေးချေမယ်။","ပွိုင့်ကတ် မရှိပါဘူး။","အပူပေးမလား။ (ဟုတ် / မဟုတ်)","နောက်တစ်ခါ ပြောပေးပါ။","ဖြည်းဖြည်း ပြောပေးပါ။","နားမလည်ပါဘူး။","ဂျပန်စကား နည်းနည်း နားလည်ပါတယ်။"],
+tl:["Nasaan po ang 〇〇?","Ito po ang kukunin ko.","May mas malaki po ba?","Ano po ito?","Magkano po?","Kasama na po ba ang buwis?","Diskwento","Kalahating presyo","Hindi ko na po kailangan ng supot.","Pahingi po ng supot.","Sa card po ako magbabayad.","Wala po akong point card.","Iinitin po ba? (Oo / Hindi)","Pakiulit po.","Pakibagalan po ang pagsasalita.","Hindi ko po naintindihan.","Nakakaintindi po ako ng kaunting Hapon."]
+};
+const H={en:"Shopping Japanese",vi:"Tiếng Nhật khi đi mua sắm",si:"සාප්පු යාමේදී ජපන් භාෂාව",my:"ဈေးဝယ်ရာတွင် သုံးသော ဂျပန်စကား",tl:"Hapon para sa pamimili"};
+let n=0;Object.values(P).forEach(a=>a.forEach(p=>p.i=n++));
+let lg='en';try{lg=localStorage.getItem('kaimonoLang')||'en'}catch(e){}
+const tr=p=>lg=='en'?p[2]:T[lg][p.i];
+const lb=document.getElementById('lang');
+Object.entries(L).forEach(([k,v])=>{const b=document.createElement('button');b.textContent=v;b.dataset.k=k;b.onclick=()=>setLang(k);lb.appendChild(b)});
+function setLang(k){lg=k;try{localStorage.setItem('kaimonoLang',k)}catch(e){}
+[...lb.children].forEach(b=>b.classList.toggle('on',b.dataset.k==k));
+const sb=document.getElementById('sub');sb.style.opacity=0;setTimeout(()=>{sb.textContent=H[k]+' ／ タップすると 声が でます';sb.style.opacity=1},200);
+document.querySelectorAll('.en').forEach(e=>{e.classList.add('fade');setTimeout(()=>{e.textContent=tr(e.p);e.classList.remove('fade')},200)})}
+const speak=t=>{try{const u=new SpeechSynthesisUtterance(t.replace(/〇〇|→.*|（.*?）/g,''));u.lang='ja-JP';u.rate=.8;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}};
+const tabs=document.getElementById('tabs'),cards=document.getElementById('cards');
+function showCat(c){[...tabs.children].forEach(b=>b.classList.toggle('on',b.textContent==c));
+cards.innerHTML='';P[c].forEach(p=>{const d=document.createElement('div');d.className='card';
+d.innerHTML=`<div class="jp">${p[0]}</div><div class="rd">${p[1]}</div><div class="en"></div>`;
+const e=d.querySelector('.en');e.p=p;e.textContent=tr(p);
+d.onclick=()=>{d.classList.add('pop');setTimeout(()=>d.classList.remove('pop'),300);speak(p[0])};cards.appendChild(d)})}
+Object.keys(P).forEach(c=>{const b=document.createElement('button');b.textContent=c;b.onclick=()=>showCat(c);tabs.appendChild(b)});showCat('さがす');setLang(lg);
+
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{
+document.querySelectorAll('nav button,section').forEach(x=>x.classList.remove('on'));b.classList.add('on');document.getElementById(b.dataset.s).classList.add('on')});
+
+const Q=[
+["🧴 シャンプー を さがして います。店の人 に 聞きます。","シャンプー は どこ ですか？",["シャンプー は どこ ですか？","シャンプー を ください です","シャンプー は いくら いりません"]],
+["🛍 レジで「ふくろ は いりますか？」と 聞かれました。いりません。","いりません",["いりません","いただきます","ごちそうさま"]],
+["💴 ねだん が わかりません。","いくら ですか？",["いくら ですか？","どこ ですか？","だれ ですか？"]],
+["🍱 コンビニで「あたためますか？」。あたためて ほしい。","はい、お願いします",["はい、お願いします","いいえ、けっこうです","わかりません"]],
+["👂 店の人 の 話 が はやくて わかりません。","ゆっくり 話して ください",["ゆっくり 話して ください","もっと 大きい の は ありますか？","ポイントカード は ありません"]],
+["💳 カードで はらいたい。","カード で お願いします",["カード で お願いします","カード を ください","カード は どこ ですか？"]]
+];
+let qi=0,sc=0;const opts=document.getElementById('opts'),nx=document.getElementById('next'),hm=document.getElementById('hm');
+function loadQ(){const q=Q[qi];document.getElementById('sit').textContent=`Q${qi+1}. ${q[0]}`;opts.innerHTML='';nx.style.display='none';
+[...q[2]].sort(()=>Math.random()-.5).forEach(o=>{const b=document.createElement('button');b.textContent=o;b.onclick=()=>{
+if(opts.dataset.done)return;if(o==q[1]){b.classList.add('ok');sc++;hm.classList.remove('show');void hm.offsetWidth;hm.classList.add('show');speak(o);opts.dataset.done=1;nx.style.display='block'}
+else{b.classList.add('ng');setTimeout(()=>b.classList.remove('ng'),400)}
+document.getElementById('score').textContent=`せいかい ${sc} ／ ${Q.length}`};opts.appendChild(b)});delete opts.dataset.done}
+nx.onclick=()=>{qi++;if(qi>=Q.length){document.getElementById('sit').innerHTML=`🎉 おわり！ ${sc} もん せいかい<br>よく がんばりました！`;opts.innerHTML='';nx.style.display='none';
+const r=document.createElement('button');r.className='btn';r.textContent='もう いちど';r.onclick=()=>{qi=0;sc=0;document.getElementById('score').textContent='';loadQ()};opts.appendChild(r);return}loadQ()};loadQ();
+
+const list=document.getElementById('list'),ni=document.getElementById('newItem');
+function addItem(){const v=ni.value.trim();if(!v)return;const d=document.createElement('div');d.className='item';
+d.innerHTML=`<input type="checkbox"><span></span><button>💬</button><button>✕</button>`;d.querySelector('span').textContent=v;
+const say=document.createElement('div');say.className='say';say.textContent=`🗣「すみません、${v} は どこ ですか？」`;
+d.querySelector('input').onchange=e=>d.classList.toggle('done',e.target.checked);
+const [b1,b2]=d.querySelectorAll('button');b1.onclick=()=>{say.style.display=say.style.display=='block'?'none':'block';speak(`すみません、${v} は どこ ですか`)};
+b2.onclick=()=>{d.remove();say.remove()};list.append(d,say);ni.value=''}
+document.getElementById('add').onclick=addItem;ni.onkeydown=e=>{if(e.key=='Enter')addItem()};
+
+let sum=0;const tt=document.getElementById('total');
+function show(){tt.textContent=sum.toLocaleString()+' えん';document.getElementById('tax').textContent=`税込（ぜいこみ）8%：${Math.floor(sum*1.08).toLocaleString()} えん`;tt.classList.add('bump');setTimeout(()=>tt.classList.remove('bump'),250)}
+document.getElementById('addp').onclick=()=>{const p=+document.getElementById('price').value,q=+document.getElementById('qty').value||1;if(p>0){sum+=p*q;show();document.getElementById('price').value=''}};
+document.getElementById('clr').onclick=()=>{sum=0;show()};
+</script>
+</body>
+</html>
