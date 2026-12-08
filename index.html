@@ -4,6 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>組合スタッフの作品一覧</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#339933">
+<link rel="icon" href="app/icon-192.png">
+<link rel="apple-touch-icon" href="app/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-title" content="スタッフ作品">
+<meta name="apple-mobile-web-app-capable" content="yes">
 <style>
 :root{--green:#339933;--green-deep:#548135;--green-pale:#EAF5E4;--ink:#1f2a1f;--ink-2:#4e5a4e;--paper:#fff;--line:#d6e3d0}
 @media (prefers-color-scheme:dark){:root{--green:#6fbf6f;--green-deep:#A9D18E;--green-pale:#1e2a1e;--ink:#e8efe6;--ink-2:#b3c0b0;--paper:#141a14;--line:#33402f}}
@@ -21,6 +27,9 @@ main{max-width:800px;margin:0 auto;padding:20px 16px 40px}
 .works .name{display:block;color:var(--green-deep);font-weight:bold;font-size:1.05rem}
 .by{display:block;color:var(--ink-2);font-size:.9rem}
 .open{flex:none;color:var(--green-deep);font-weight:bold;white-space:nowrap}
+.install{display:none;margin:0 0 16px;padding:12px 14px;border:1px dashed var(--green);border-radius:8px;font-size:.95rem}
+.install.show{display:block}
+.install button{font:inherit;font-weight:bold;background:var(--green);color:#fff;border:0;border-radius:6px;padding:8px 14px;cursor:pointer}
 footer{color:var(--ink-2);font-size:.8rem;text-align:center;padding:16px}
 </style>
 </head>
@@ -30,6 +39,8 @@ footer{color:var(--ink-2);font-size:.8rem;text-align:center;padding:16px}
 <p>月例会議でナビ太郎と作ったページです。</p>
 </header>
 <main>
+<div class="install" id="install"><button type="button" id="installBtn">アプリとして入れる</button></div>
+<div class="install" id="iosHint">iPhoneでアプリにするには：下の［共有］ボタン →［ホーム画面に追加］</div>
 <!-- 作品は1作品1行。下の <li>…</li> を1行まるごと写して、リンク先（href）・作品名・作者の表示名の3か所だけ書き換える。「開く ›」はそのまま -->
 <ul class="works">
 <li><a href="works/mihon_sample/"><span class="txt"><span class="name">見本の作品</span><span class="by">作者：見本</span></span><span class="open">開く ›</span></a></li>
@@ -49,5 +60,18 @@ footer{color:var(--ink-2);font-size:.8rem;text-align:center;padding:16px}
 </ul>
 </main>
 <footer>グローバルイノベーション事業協同組合</footer>
+<script>
+// アプリとして入れるための仕組み（作品の追加とは関係ないので、さわらなくてよい）
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
+let deferred;
+const box = document.getElementById('install');
+addEventListener('beforeinstallprompt', e => { e.preventDefault(); deferred = e; box.classList.add('show'); });
+document.getElementById('installBtn').addEventListener('click', async () => {
+  if (!deferred) return; deferred.prompt(); await deferred.userChoice; deferred = null; box.classList.remove('show');
+});
+addEventListener('appinstalled', () => box.classList.remove('show'));
+const standalone = matchMedia('(display-mode: standalone)').matches || navigator.standalone;
+if (/iphone|ipad|ipod/i.test(navigator.userAgent) && !standalone) document.getElementById('iosHint').classList.add('show');
+</script>
 </body>
 </html>
